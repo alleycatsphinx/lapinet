@@ -34,7 +34,7 @@ header{height:67px;display:flex;justify-content:space-between;align-items:center
 </style>
 </head>
 <body>
-<header><div><h1>LATTICE LABORATORY</h1><small>CYCLES / E8 + E6 + Q6 · EXACT GEOMETRY</small></div><nav><a href="https://alleycatsphinx.github.io/lapinet/">Overview</a><a href="https://alleycatsphinx.github.io/lapinet/springs.html">Springs V2</a><a href="https://alleycatsphinx.github.io/lapinet/noether-h4-62/reversible-lattice.html">Scheduled collisions</a><a href="./e6-transport.html">E6 transport</a><a href="./hamiltonian.html">Hamiltonian cycles</a></nav></header><main class="layout"><div class="viewer"><canvas id="view" aria-label="Three-dimensional lattice projection"></canvas><button id="menuToggle" type="button" aria-controls="panel" aria-expanded="true" title="Hide options">Hide controls</button><div class="viewnote">Drag to orbit · Scroll to zoom</div></div><aside id="panel">
+<header><div><h1>LATTICE LABORATORY</h1><small>NOETHER + HELIOS + TESSERA / E8 + E6 + Q6 · EXACT GEOMETRY · R2</small></div><nav><a href="https://alleycatsphinx.github.io/lapinet/">Overview</a><a href="https://alleycatsphinx.github.io/lapinet/springs.html">Springs V2</a><a href="https://alleycatsphinx.github.io/lapinet/noether-h4-62/reversible-lattice.html">Scheduled collisions</a><a href="./e6-transport.html">E6 transport</a><a href="./hamiltonian.html">Hamiltonian cycles</a></nav></header><main class="layout"><div class="viewer"><canvas id="view" aria-label="Three-dimensional lattice projection"></canvas><button id="menuToggle" type="button" aria-controls="panel" aria-expanded="true" title="Hide options">Hide controls</button><div class="viewnote">Drag to orbit · Scroll to zoom</div></div><aside id="panel">
   <h2>01 / Lattice geometry</h2><div class="row wide"><label for="geometry">Geometry</label><select id="geometry"><option value="e8" selected>Full E8 lattice</option><option value="e6">E6 root lattice</option><option value="q6">Q6 recursive multigrid</option></select></div><div id="e8Controls"><p id="rootDescription">Exact finite root-lattice patch. Edges are selected before projecting into three dimensions.</p><div class="row wide"><label for="e8Shell">Squared radius</label><select id="e8Shell"><option value="2">2 · 241 sites</option><option value="4">4 · 2,401 sites</option><option value="6" selected>6 · 9,121 sites</option></select></div><div class="row wide"><label for="e8Projection">Spatial projection</label><select id="e8Projection"><option value="golden" selected>Golden · H4 shadow</option><option value="orthogonal">Ambient orthogonal XYZ</option></select></div></div><p id="q6Description" hidden>One continuous reflected-product lattice path with global traversal-index coloring. Every recursion adds six binary coordinates. Consecutive samples differ by one bit at one hierarchy scale.</p><h2 class="sectionline">02 / Display and camera</h2>
 
   <div class="row wide"><label for="preset">Word</label><select id="preset"><option value="Requested seed">Requested seed</option><option value="Central basin">Central basin</option><option value="Earlier canonical">Earlier canonical</option><option value="Recent valid seed">Recent valid seed</option><option value="Custom">Custom</option></select></div>
@@ -285,8 +285,8 @@ void main(){
   float depthT=smoothstep(fogNear,fogFar,vEyeDepth);
   float fogAmount=clamp(depthT*fogStrength,0.0,1.0);
   vec3 base=rainbow?c:solidColor.rgb;
-  vec3 rgb=mix(base,fogColor,fogAmount);
-  float a=opacity*(rainbow?1.0:solidColor.a)*mix(1.0,0.16,fogAmount);
+  vec3 rgb=mix(base,fogColor,rainbow?fogAmount:0.20*fogAmount);
+  float a=opacity*(rainbow?1.0:solidColor.a)*mix(1.0,rainbow?0.16:0.65,fogAmount);
   outColor=vec4(rgb,a);
 }`;
 function shader(type,src){const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));return s;}
@@ -888,8 +888,8 @@ function render(now,schedule=true){if(schedule)requestAnimationFrame(render);res
  gl.useProgram(prog);gl.bindVertexArray(lineVao);
  const aspect=canvas.width/canvas.height;const pr=$('orthographic').checked?ortho(-zoom*aspect*.58,zoom*aspect*.58,-zoom*.58,zoom*.58,-zoom*5,zoom*5):perspective(Math.PI/4,aspect,.01,zoom*10);const mv=view();const mvp=matMul(pr,mv);gl.uniformMatrix4fv(loc.mvp,false,mvp);gl.uniformMatrix4fv(loc.mv,false,mv);gl.uniform1f(loc.zBias,0);gl.uniform1f(loc.opacity,+$('opacity').value);gl.uniform1f(loc.fogStrength,+$('fog').value);gl.uniform1f(loc.fogNear,Math.max(0.001,zoom-radius*1.15));gl.uniform1f(loc.fogFar,zoom+radius*1.15);gl.uniform1f(loc.darkLift,+$('darkLift').value);gl.uniform1f(loc.colorOffset,+$('colorOffset').value);gl.uniform3f(loc.fogColor,.949,.969,.973);gl.uniform1f(loc.lineMorph,+$('lineMorph').value);gl.uniform1i(loc.useMorph,0);
  if($('geometry').value!=='q6'){
-   gl.depthMask(false);gl.uniform1i(loc.useMorph,0);gl.uniform1i(loc.rainbow,0);
-   if($('showLattice').checked){gl.bindVertexArray(latticeVao);gl.uniform4f(loc.solidColor,.10,.11,.12,1);gl.uniform1f(loc.opacity,+$('latticeOpacity').value);gl.drawArrays(gl.LINES,0,Math.floor(latticeVertices.length/8*(+$('reveal').value/100))*2);}
+   gl.depthMask(true);gl.uniform1i(loc.useMorph,0);gl.uniform1i(loc.rainbow,0);
+   if($('showLattice').checked){gl.bindVertexArray(latticeVao);gl.uniform4f(loc.solidColor,.06,.06,.06,1);gl.uniform1f(loc.opacity,+$('latticeOpacity').value);gl.drawArrays(gl.LINES,0,Math.floor(latticeVertices.length/8*(+$('reveal').value/100))*2);}
    if($('showVertices').checked&&+$('pointSize').value>0){gl.bindVertexArray(pointVao);gl.uniform4f(loc.solidColor,.09,.22,.29,1);gl.uniform1f(loc.opacity,.65);gl.uniform1f(loc.pointSize,+$('pointSize').value);gl.drawArrays(gl.POINTS,0,points.length/3);}
    gl.depthMask(true);return;
  }
@@ -899,7 +899,7 @@ function render(now,schedule=true){if(schedule)requestAnimationFrame(render);res
  if(showLattice&&latticeVertices.length){
    gl.bindVertexArray(latticeVao);
    gl.uniform1i(loc.rainbow,0);
-   gl.uniform4f(loc.solidColor,.10,.11,.12,1.0);
+   gl.uniform4f(loc.solidColor,.06,.06,.06,1);
    gl.uniform1f(loc.opacity,+$('latticeOpacity').value);
    gl.uniform1f(loc.pointSize,0);
    gl.drawArrays(gl.LINES,0,latticeVertices.length/4);
