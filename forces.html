@@ -2,7 +2,18 @@
 <html lang="en">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="A small reversible integer springs and flocking demonstration">
-<title>Lapinet · Reversible Forces</title><link rel="stylesheet" href="./springs-v2.css?v=6"></head>
+<title>Lapinet · Reversible Forces</title><link rel="stylesheet" href="./springs-v2.css?v=6"><script>if(new URLSearchParams(location.search).get('embed')==='1')document.documentElement.classList.add('forces-embed');</script><style>
+html.forces-embed,html.forces-embed body{height:100%;margin:0;overflow:hidden;background:white}
+.forces-embed header,.forces-embed .camera-tools,.forces-embed aside>section:not(:first-child),.forces-embed aside>section:first-child>h3,.forces-embed aside>section:first-child>p,.forces-embed aside>section:first-child>.buttonrow:not(:nth-child(2)){display:none!important}
+.forces-embed .layout{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;height:100%;min-height:0}
+.forces-embed .viewer{height:auto;min-height:0;background:white}
+.forces-embed aside{border:0;background:white;padding:8px 14px 12px;overflow:visible}
+.forces-embed aside>section:first-child{padding:0;margin:0;border:0}
+.forces-embed .buttonrow{max-width:320px;margin:0 auto;display:flex;gap:6px}
+.forces-embed #play,.forces-embed #reverse{min-width:0}
+.forces-embed #status:not(.preview-notice){position:absolute;width:1px;height:1px;min-height:0;overflow:hidden;clip-path:inset(50%);padding:0;border:0}
+.forces-embed #status.preview-notice{max-width:320px;margin:6px auto 0;min-height:0}
+</style></head>
 <body>
 <header><div><h1>REVERSIBLE FORCES</h1><small>NOETHER + HELIOS / FORCES V2 · NAVIGATION: TESSERA</small></div><nav aria-label="Lapinet navigation"><a href="./">Overview</a><a href="./scheduled-transport.html?mode=e8">Scheduled transport</a><a href="./lattice.html?v=4">Lattices</a><a href="./hamiltonian.html">Hamiltonian cycles</a></nav></header>
 <main class="layout">
@@ -168,5 +179,5 @@ Linear particles can instead receive an optional uniform negative-Y gravity kick
    <section><p class="subtle">Noether + Helios · Reversible Forces V2. Physics and GPU kernels inherited from the existing Lapinet Springs implementation; the original page is unchanged.</p><a href="./docs/REVERSIBLE_SPRINGS_LIVE_COEFFICIENTS_2026-11-14.md">Coefficient history notes</a></section>
  </aside>
 </main>
-<script type="module" src="./src/systems/reversible-springs/springs-view-v2.js?v=11"></script>
+<script type="module" src="./src/systems/reversible-springs/springs-view-v2.js?v=12"></script>
 </body></html>
