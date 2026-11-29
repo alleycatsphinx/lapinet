@@ -15,11 +15,11 @@ Public experiments in exact lattice motion and reversible particle systems.
 
 ## Usage
 
-Serve this directory with python3 -m http.server 8000 and navigate to http://localhost:8000/. Springs V2 requires browser WebGPU support. The scheduled collision viewer uses browser JavaScript modules.
+Serve this directory with python3 -m http.server 8000 and navigate to http://localhost:8000/. Reversible Forces requires browser WebGPU support. The scheduled collision viewer uses browser JavaScript modules.
 
 ## Methods
 
-The Forces page switches between the existing Cartesian WebGPU force solver and the E8/E6 scheduled transport experiments. The scheduled modes do not apply the Cartesian spring or flock force kernels. The original demo URLs remain available.
+The Forces page runs the standalone reversible Cartesian WebGPU force solver (Springs, Flock, Dynamic and Linear presets). Scheduled transport opens in E8 mode by default, with E6 available as an alternative. The original demo URLs remain available.
 
 ## Scope
 
