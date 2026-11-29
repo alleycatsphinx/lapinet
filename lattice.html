@@ -1,0 +1,1032 @@
+<!DOCTYPE html>
+<!-- saved from url=(0050)https://www.secantastronomy.com/vibes/lattice.html -->
+<html lang="en"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lapinet · E8, E6 & Q6 Lattice Laboratory</title>
+<style>
+:root{color-scheme:dark;font-family:ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#05070b;color:#edf4ff}
+canvas{display:block;width:100%;height:100%;cursor:grab}canvas:active{cursor:grabbing}
+#menuToggle{position:fixed;z-index:4;left:14px;top:14px;width:38px;height:34px;padding:0;display:grid;place-items:center;cursor:pointer;background:rgba(7,10,17,.9);border:1px solid rgba(255,255,255,.18);border-radius:9px;box-shadow:0 8px 24px rgba(0,0,0,.35);backdrop-filter:blur(10px);font-size:18px;line-height:1}
+#menuToggle:hover{background:#18233a}
+#panel{position:fixed;z-index:2;left:14px;top:58px;width:min(430px,calc(100vw - 28px));max-height:calc(100dvh - 72px);overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;scrollbar-gutter:stable;padding:13px 14px;background:rgba(7,10,17,.88);border:1px solid rgba(255,255,255,.15);border-radius:14px;box-shadow:0 18px 50px rgba(0,0,0,.45);backdrop-filter:blur(12px)}
+#panel::-webkit-scrollbar{width:10px}
+#panel::-webkit-scrollbar-track{background:rgba(255,255,255,.035);border-radius:999px}
+#panel::-webkit-scrollbar-thumb{background:rgba(180,205,235,.28);border:2px solid transparent;background-clip:padding-box;border-radius:999px}
+#panel::-webkit-scrollbar-thumb:hover{background:rgba(180,205,235,.42);border:2px solid transparent;background-clip:padding-box}
+h1{font-size:15px;margin:0 0 5px}p{font-size:11.5px;line-height:1.4;color:rgba(237,244,255,.7);margin:0 0 10px}
+.row{display:grid;grid-template-columns:105px 1fr 54px;gap:8px;align-items:center;margin:7px 0;font-size:12px}.row.wide{grid-template-columns:105px 1fr}.row label{color:rgba(237,244,255,.83)}
+select,input,textarea,button{font:inherit;color:inherit;background:#111827;border:1px solid rgba(255,255,255,.17);border-radius:7px}select,input,button{height:29px;padding:0 8px}input[type=range]{padding:0;width:100%}textarea{width:100%;height:62px;padding:7px;resize:vertical;line-height:1.25;word-break:break-all}
+.buttons{display:flex;gap:7px;margin-top:8px}.buttons button{flex:1;cursor:pointer}.buttons button:hover{background:#18233a}.checks{display:grid;grid-template-columns:1fr 1fr;gap:5px 10px;margin-top:8px;font-size:12px}.checks label{display:flex;gap:6px;align-items:center}
+.axischecks{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;margin:7px 0 2px;font-size:11px}.axischecks label{display:flex;justify-content:center;gap:4px;align-items:center;padding:5px 2px;border:1px solid rgba(255,255,255,.12);border-radius:6px;background:rgba(255,255,255,.025)}
+.toggleRow{display:flex;align-items:center;gap:8px;min-height:29px;padding:0 8px;border:1px solid rgba(255,255,255,.14);border-radius:7px;background:rgba(255,255,255,.025);color:rgba(237,244,255,.9)!important}.toggleRow input{width:auto;height:auto;margin:0}
+#status{font:11px ui-monospace,SFMono-Regular,Menlo,monospace;white-space:pre-wrap;margin-top:9px;color:rgba(237,244,255,.72)}
+#error{font-size:11px;color:#ff9c9c;min-height:15px;margin-top:5px}.badge{display:inline-block;padding:2px 6px;border-radius:999px;background:rgba(92,210,255,.12);border:1px solid rgba(92,210,255,.24);font-size:10px;color:#aeeeff}
+#panel.menu-hidden{display:none}
+@media(max-width:600px){#panel{max-height:calc(100dvh - 72px)}}
+
+:root{color-scheme:light;--paper:#f2f7f8;--ink:#1d3440;--muted:#65717d;--line:#d5e3e7;--panel:#fff;--blue:#267c94;font:12px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+html,body{background:var(--paper);color:var(--ink);overflow:hidden}
+header{height:67px;display:flex;justify-content:space-between;align-items:center;padding:13px 22px;gap:16px;border-bottom:1px solid var(--line);background:var(--panel)}header h1{font-size:16px;letter-spacing:-.04em;margin:0;font-weight:750}header small{display:block;font-size:10px;letter-spacing:.08em;color:var(--muted);margin-top:5px}header nav{display:flex;gap:14px;align-items:center;font-size:10px;flex-wrap:wrap}a{color:var(--ink);text-decoration:underline;text-decoration-color:#b3bdbb;text-underline-offset:4px}a:hover{color:#16678e}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 360px;height:calc(100dvh - 67px);min-height:0}.viewer{position:relative;overflow:hidden;min-height:0}#view{position:absolute;inset:0;width:100%;height:100%;touch-action:none}#menuToggle{position:absolute;left:auto;right:19px;top:20px;width:auto;height:auto;padding:8px 10px;box-shadow:none;backdrop-filter:none;font-size:12px;background:var(--panel);border:1px solid var(--line);border-radius:5px;color:var(--ink)}#panel{position:static;width:auto;max-height:none;height:100%;padding:20px 19px;background:var(--panel);border:0;border-left:1px solid var(--line);border-radius:0;box-shadow:none;backdrop-filter:none;scrollbar-gutter:auto;overflow:auto}#panel.menu-hidden{display:none}.layout:has(#panel.menu-hidden){grid-template-columns:1fr}#panel h2{font-size:11px;text-transform:uppercase;letter-spacing:.1em;margin:0 0 13px}p{font-size:10px;line-height:1.7;color:var(--muted)}.row{font-size:11px;grid-template-columns:112px minmax(0,1fr) 48px;gap:7px;margin:12px 0}.row.wide{grid-template-columns:112px minmax(0,1fr)}.row label{color:var(--ink)}select,input,textarea,button{font:inherit;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-radius:5px;min-width:0}select,button{padding:6px 8px;height:auto;min-height:29px}input[type=range],input[type=checkbox]{accent-color:var(--ink)}button:hover,#menuToggle:hover,.buttons button:hover{border-color:#91a4a9;background:#f5f7f4}button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--blue);outline-offset:2px}.toggleRow,.axischecks label{background:#fff;border:1px solid var(--line);color:var(--ink)!important}.checks{font-size:11px}.checks input,.axischecks input{height:auto}#status{color:var(--muted);background:#f1f3f0;border:1px solid #e0e6e2;border-radius:5px;padding:10px;line-height:1.6;overflow-wrap:anywhere}#error{color:#a83838}.badge{background:#eef4f5;color:var(--blue);border-color:var(--line)}#panel::-webkit-scrollbar-thumb{background:#bccbd0}#panel::-webkit-scrollbar-track{background:#f4f7f7}[hidden]{display:none!important}.sectionline{border-top:1px solid #e0e6e3;padding-top:16px;margin-top:18px}.viewnote{position:absolute;left:19px;bottom:19px;pointer-events:none;color:var(--muted);font-size:10px;background:#ffffffd9;padding:8px 10px;border:1px solid var(--line);border-radius:5px}
+@media(max-width:950px){html,body{overflow:auto}.layout{display:block;height:auto}.viewer{height:65dvh;min-height:320px}#panel{height:auto;border-top:1px solid var(--line)}header{height:auto;min-height:67px;flex-wrap:wrap}}
+</style>
+</head>
+<body>
+<header><div><h1>LATTICE LABORATORY</h1><small>CYCLES / E8 + E6 + Q6 · EXACT GEOMETRY</small></div><nav><a href="https://alleycatsphinx.github.io/lapinet/">Overview</a><a href="https://alleycatsphinx.github.io/lapinet/springs.html">Springs V2</a><a href="https://alleycatsphinx.github.io/lapinet/noether-h4-62/reversible-lattice.html">Scheduled collisions</a></nav></header><main class="layout"><div class="viewer"><canvas id="view" aria-label="Three-dimensional lattice projection"></canvas><button id="menuToggle" type="button" aria-controls="panel" aria-expanded="true" title="Hide options">Hide controls</button><div class="viewnote">Drag to orbit · Scroll to zoom</div></div><aside id="panel">
+  <h2>01 / Lattice geometry</h2><div class="row wide"><label for="geometry">Geometry</label><select id="geometry"><option value="e8" selected>Full E8 lattice</option><option value="e6">E6 root lattice</option><option value="q6">Q6 recursive multigrid</option></select></div><div id="e8Controls"><p id="rootDescription">Exact finite root-lattice patch. Edges are selected before projecting into three dimensions.</p><div class="row wide"><label for="e8Shell">Squared radius</label><select id="e8Shell"><option value="2">2 · 241 sites</option><option value="4">4 · 2,401 sites</option><option value="6" selected>6 · 9,121 sites</option></select></div><div class="row wide"><label for="e8Projection">Spatial projection</label><select id="e8Projection"><option value="golden" selected>Golden · H4 shadow</option><option value="orthogonal">Ambient orthogonal XYZ</option></select></div></div><p id="q6Description" hidden>One continuous reflected-product lattice path with global traversal-index coloring. Every recursion adds six binary coordinates. Consecutive samples differ by one bit at one hierarchy scale.</p><h2 class="sectionline">02 / Display and camera</h2>
+
+  <div class="row wide"><label for="preset">Word</label><select id="preset"><option value="Requested seed">Requested seed</option><option value="Central basin">Central basin</option><option value="Earlier canonical">Earlier canonical</option><option value="Recent valid seed">Recent valid seed</option><option value="Custom">Custom</option></select></div>
+  <div class="row wide"><label for="word">Seed word</label><textarea id="word" spellcheck="false"></textarea></div>
+  <div class="row"><label for="level">Recursion</label><input id="level" type="range" min="0" max="2" step="1" value="2"><output id="levelOut">2</output></div>
+  <div class="row"><label for="shrink">Hierarchy scale</label><input id="shrink" type="range" min="0.08" max="1.00" step="0.001" value="0.5"><output id="shrinkOut">0.500</output></div>
+  <div class="row wide"><label for="scalePreset">Scale preset</label><select id="scalePreset">
+    <option value="1">1</option>
+    <option value="0.5" selected="">1/2</option>
+    <option value="0.6180339887498948">1/φ</option>
+    <option value="0.3819660112501051">1/φ²</option>
+    <option value="0.2360679774997897">1/φ³</option>
+  </select></div>
+  <div class="row wide"><label for="showCycle">Cycle</label><label class="toggleRow"><input id="showCycle" type="checkbox"> show Hamiltonian cycle</label></div>
+  <div class="row wide"><label for="showLattice">Lattice</label><label class="toggleRow"><input id="showLattice" type="checkbox" checked=""> show lattice edges</label></div>
+  <div class="row wide"><label for="latticeType">Lattice type</label><select id="latticeType">
+    <option value="full" selected="">Full nearest-neighbor lattice</option>
+    <option value="outer">Minimal outer skeleton</option>
+    <option value="surface">Convex-hull face lattice</option>
+  </select></div>
+  <div class="row wide"><label for="showOuterVerts">Hull vertices</label><label class="toggleRow"><input id="showOuterVerts" type="checkbox"> show vertices lying on projected convex-hull planes</label></div>
+  <div class="row wide"><label for="showOppositeHull">Opposite chords</label><label class="toggleRow"><input id="showOppositeHull" type="checkbox"> connect every hull vertex to its central opposite</label></div>
+  <div class="row wide"><label for="showAlignedFaces">Aligned face pairs</label><label class="toggleRow"><input id="showAlignedFaces" type="checkbox"> connect each hull vertex to its matching point on every opposite face</label></div>
+  <div class="row wide"><label for="showHullCurve">Hull-scale curve</label><label class="toggleRow"><input id="showHullCurve" type="checkbox"> connect hull vertices in recursive scale order</label></div>
+  <div class="row wide"><label for="showVertices">Vertices</label><label class="toggleRow"><input id="showVertices" type="checkbox"> show every lattice vertex</label></div>
+  <div class="row"><label for="pointSize">Point size</label><input id="pointSize" type="range" min="0" max="12" step="0.1" value="0"><output id="pointSizeOut">0.0</output></div>
+  <div class="row"><label for="lineMorph">Lex line morph</label><input id="lineMorph" type="range" min="0" max="1" step="0.001" value="0"><output id="lineMorphOut">0.000</output></div>
+  <div class="row"><label for="reveal">Visible edges</label><input id="reveal" type="range" min="0" max="100" step="0.1" value="100"><output id="revealOut">100.0%</output></div>
+  <div class="row"><label for="opacity">Cycle opacity</label><input id="opacity" type="range" min="0.08" max="1" step="0.01" value="0.62"><output id="opacityOut">0.62</output></div>
+  <div class="row"><label for="latticeOpacity">Lattice opacity</label><input id="latticeOpacity" type="range" min="0" max="1" step="0.01" value="0.08"><output id="latticeOpacityOut">0.08</output></div>
+  <div class="row wide"><label>Lattice axes</label><div class="axischecks">
+    <label><input id="axis0" type="checkbox" checked="">x</label>
+    <label><input id="axis1" type="checkbox" checked="">y</label>
+    <label><input id="axis2" type="checkbox" checked="">z</label>
+    <label><input id="axis3" type="checkbox" checked="">u</label>
+    <label><input id="axis4" type="checkbox" checked="">v</label>
+    <label><input id="axis5" type="checkbox" checked="">w</label>
+  </div></div>
+  <div class="row"><label for="fog">Depth fog</label><input id="fog" type="range" min="0" max="1" step="0.01" value="0.65"><output id="fogOut">0.65</output></div>
+  <div class="row"><label for="darkLift">Rainbow lift</label><input id="darkLift" type="range" min="0" max="0.35" step="0.005" value="0.18"><output id="darkLiftOut">0.180</output></div>
+  <div class="row"><label for="colorOffset">Color offset</label><input id="colorOffset" type="range" min="0" max="1" step="0.005" value="0.14"><output id="colorOffsetOut">0.140</output></div>
+  <div class="row wide"><label for="alignFamily">View family</label><select id="alignFamily"><option value="spin">2D/3D spin locks</option><option value="axis5d">5D axis / decagonal</option><option value="all" selected="">all alignments</option></select></div>
+  <div class="row"><label>Camera preset</label><button id="prevAlign">Prev</button><button id="nextAlign">Next</button></div>
+  <div class="row"><label for="alignIndex">Preset index</label><input id="alignIndex" type="range" min="0" max="19" step="1" value="0"><output id="alignIndexOut">9/20</output></div>
+
+  <div class="checks">
+    <label><input id="closeBase" type="checkbox" checked=""> include closing edge</label>
+    <label><input id="rainbow" type="checkbox" checked=""> path gradient</label>
+    <label><input id="showGrid" type="checkbox"> multigrid axes</label>
+    <label><input id="animate" type="checkbox"> auto rotate</label>
+    <label><input id="orthographic" type="checkbox"> orthographic</label>
+    <label><input id="showBreaks" type="checkbox"> mark cell boundaries</label>
+  </div>
+
+  <div class="buttons"><button id="apply">Apply word</button><button id="fit">Fit view</button><button id="export">Export PNG</button></div>
+  <div id="error"></div><div id="status" role="status">Initializing lattice…</div>
+</aside></main>
+<script>
+(()=>{
+'use strict';
+const PHI=(1+Math.sqrt(5))/2;
+const canvas=document.getElementById('view');
+const gl=canvas.getContext('webgl2',{antialias:true,preserveDrawingBuffer:true});
+if(!gl){document.body.innerHTML='<p style="padding:2rem">WebGL 2 is required.</p>';return;}
+
+const DEFAULT='0102010301050121412101213012024020321302040503013202321303141013';
+const PRESETS={
+  'Requested seed':DEFAULT,
+  'Central basin':'0102030102010501030102010541030153212023132340104021510301032342',
+  'Earlier canonical':'5434543254534541243453432434534012324543423532124325324235254130',
+  'Recent valid seed':'0102013040102104012024302012024501030102412024030402012023024305',
+  'Custom':''
+};
+const $=id=>document.getElementById(id);
+$('preset').replaceChildren();for(const name of Object.keys(PRESETS)){const o=document.createElement('option');o.textContent=name;o.value=name;$('preset').appendChild(o);}
+$('word').value=DEFAULT;
+
+// Columns of the fixed 6D -> 3D golden multigrid projection.
+const AXES=new Float32Array([
+  1,PHI,0,
+  PHI,0,1,
+  0,1,PHI,
+ -1,PHI,0,
+  PHI,0,-1,
+  0,-1,PHI
+]);
+
+
+function alignmentScore(theta){
+  const c=Math.cos(theta),ss=Math.sin(theta),dirs=[];
+  for(let a=0;a<6;a++){
+    const x=c*AXES[a*3]+ss*AXES[a*3+2],y=AXES[a*3+1],len=Math.hypot(x,y);
+    dirs.push(len>1e-9?[x/len,y/len]:[0,0]);
+  }
+  let score=0;for(let i=0;i<6;i++)for(let j=i+1;j<6;j++){const d=Math.abs(dirs[i][0]*dirs[j][0]+dirs[i][1]*dirs[j][1]);score+=Math.pow(d,10);}return score;
+}
+function viewAnglesLookingAlong(dir){
+  const x=dir[0],y=dir[1],z=dir[2];
+  return {yaw:Math.atan2(x,z),pitch:Math.atan2(y,Math.hypot(x,z))};
+}
+function generateAlignments(){
+  const N=2160,scores=new Array(N),candidates=[];
+  for(let i=0;i<N;i++)scores[i]=alignmentScore(2*Math.PI*i/N);
+  for(let i=0;i<N;i++){const a=scores[(i-1+N)%N],b=scores[i],c=scores[(i+1)%N];if(b>=a&&b>=c)candidates.push({theta:2*Math.PI*i/N,score:b});}
+  candidates.sort((a,b)=>b.score-a.score);const chosen=[];
+  for(const q of candidates){if(chosen.every(x=>Math.abs(Math.atan2(Math.sin(q.theta-x.theta),Math.cos(q.theta-x.theta)))>Math.PI/36)){chosen.push(q);if(chosen.length>=24)break;}}
+  chosen.sort((a,b)=>a.theta-b.theta);
+  allAlignments=chosen.map((q,i)=>({family:'spin',label:`spin lock ${i+1}`,yaw:q.theta,pitch:0}));
+  const names=['x','y','z','u','v','w'];
+  for(let a=0;a<6;a++)for(const sign of [1,-1]){const d=[sign*AXES[a*3],sign*AXES[a*3+1],sign*AXES[a*3+2]],v=viewAnglesLookingAlong(d);allAlignments.push({family:'axis5d',label:`5D ${sign>0?'+':'−'}${names[a]} decagonal`,yaw:v.yaw,pitch:v.pitch});}
+  rebuildAlignmentSubset();
+}
+function rebuildAlignmentSubset(){
+  const family=$('alignFamily').value;alignments=allAlignments.filter(a=>family==='all'||a.family===family);currentAlignment=Math.min(currentAlignment,Math.max(0,alignments.length-1));
+  $('alignIndex').max=Math.max(0,alignments.length-1);$('alignIndex').value=currentAlignment;$('alignIndexOut').value=alignments.length?`${currentAlignment+1}/${alignments.length}`:'0/0';
+}
+function applyAlignment(i){
+  // A view preset changes orientation only. Projection mode, zoom, rendering,
+  // recursion, and every other option remain exactly as the user set them.
+  if(!alignments.length)return;
+  currentAlignment=((i%alignments.length)+alignments.length)%alignments.length;
+  const a=alignments[currentAlignment];
+  yaw=a.yaw;
+  pitch=a.pitch;
+  $('alignIndex').value=currentAlignment;
+  $('alignIndexOut').value=`${currentAlignment+1}/${alignments.length}`;
+}
+const vs=`#version 300 es
+precision highp float;
+layout(location=0) in vec3 p;
+layout(location=1) in float edgeT;
+layout(location=2) in vec3 lineP;
+uniform mat4 mvp;
+uniform mat4 mv;
+uniform float pointSize;
+uniform float zBias;
+uniform float totalCount;
+uniform float lineMorph;
+uniform bool useMorph;
+out float uCurve;
+out float vEyeDepth;
+void main(){
+  vec3 q=useMorph?mix(p,lineP,lineMorph):p;
+  vec4 eye=mv*vec4(q,1.0);
+  gl_Position=mvp*vec4(q,1.0);
+  gl_Position.z+=zBias;
+  uCurve=edgeT;
+  vEyeDepth=-eye.z;
+  gl_PointSize=pointSize;
+}`;
+const procVs=`#version 300 es
+precision highp float;
+uniform mat4 mvp;
+uniform mat4 mv;
+uniform float pointSize;
+uniform float zBias;
+uniform int procLevel;
+uniform float procShrink;
+uniform int procSampleCount;
+uniform int procTotalEdges;
+uniform int procMode;
+uniform int seedVerts[64];
+out float uCurve;
+out float vEyeDepth;
+const float PHI=1.6180339887498948482;
+vec3 axis3(int a){
+  if(a==0)return vec3(1.0,PHI,0.0);
+  if(a==1)return vec3(PHI,0.0,1.0);
+  if(a==2)return vec3(0.0,1.0,PHI);
+  if(a==3)return vec3(-1.0,PHI,0.0);
+  if(a==4)return vec3(PHI,0.0,-1.0);
+  return vec3(0.0,-1.0,PHI);
+}
+vec3 pointAt(int sample){
+  if(sample>=procSampleCount)sample=0;
+  int factors=procLevel+1;
+  int reversed=0;
+  float w=1.0;
+  vec3 p=vec3(0.0);
+  for(int d=0;d<4;d++){
+    if(d>=factors)break;
+    int shift=6*(factors-1-d);
+    int k=(sample>>shift)&63;
+    int idx=(reversed!=0)?(63-k):k;
+    int mask=seedVerts[idx];
+    for(int a=0;a<6;a++)if((mask&(1<<a))!=0)p+=w*axis3(a);
+    reversed^=(idx&1);
+    w*=procShrink;
+  }
+  return p;
+}
+void main(){
+  int sample;
+  float t;
+  if(procMode==0){
+    int e=gl_VertexID>>1;
+    sample=e+(gl_VertexID&1);
+    int localEdge=e&63;
+    t=float(localEdge)/64.0;
+  }else if(procMode==1){
+    sample=gl_VertexID;
+    t=procSampleCount<=1?0.0:float(sample)/float(procSampleCount-1);
+  }else{
+    sample=gl_VertexID*64;
+    t=procSampleCount<=1?0.0:float(sample)/float(procSampleCount-1);
+  }
+  vec3 p=pointAt(sample);
+  vec4 eye=mv*vec4(p,1.0);
+  gl_Position=mvp*vec4(p,1.0);
+  gl_Position.z+=zBias;
+  uCurve=t;
+  vEyeDepth=-eye.z;
+  gl_PointSize=pointSize;
+}`;
+const fs=`#version 300 es
+precision highp float;
+uniform bool rainbow;
+uniform vec4 solidColor;
+uniform float opacity;
+uniform float fogStrength;
+uniform float fogNear;
+uniform float fogFar;
+uniform float darkLift;
+uniform float colorOffset;
+uniform vec3 fogColor;
+in float uCurve;
+in float vEyeDepth;
+out vec4 outColor;
+vec3 bump3y(vec3 x,vec3 yoffset){
+  vec3 y=vec3(1.0)-x*x;
+  return clamp(y-yoffset,0.0,1.0);
+}
+vec3 zucconi6(float x){
+  const vec3 c1=vec3(3.54585104,2.93225262,2.41593945);
+  const vec3 x1=vec3(0.69549072,0.49228336,0.27699880);
+  const vec3 y1=vec3(0.02312639,0.15225084,0.52607955);
+  const vec3 c2=vec3(3.90307140,3.21182957,3.96587128);
+  const vec3 x2=vec3(0.11748627,0.86755042,0.66077860);
+  const vec3 y2=vec3(0.84897130,0.88445281,0.73949448);
+  return bump3y(c1*(x-x1),y1)+bump3y(c2*(x-x2),y2);
+}
+void main(){
+  float phase=fract(colorOffset+clamp(uCurve,0.0,1.0));
+  vec3 c=zucconi6(phase);
+  float lum=dot(c,vec3(0.2126,0.7152,0.0722));
+  c+=darkLift*(1.0-lum);
+  c=clamp(c,0.0,1.0);
+  float depthT=smoothstep(fogNear,fogFar,vEyeDepth);
+  float fogAmount=clamp(depthT*fogStrength,0.0,1.0);
+  vec3 base=rainbow?c:solidColor.rgb;
+  vec3 rgb=mix(base,fogColor,fogAmount);
+  float a=opacity*(rainbow?1.0:solidColor.a)*mix(1.0,0.16,fogAmount);
+  outColor=vec4(rgb,a);
+}`;
+function shader(type,src){const s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));return s;}
+const prog=gl.createProgram();gl.attachShader(prog,shader(gl.VERTEX_SHADER,vs));gl.attachShader(prog,shader(gl.FRAGMENT_SHADER,fs));gl.linkProgram(prog);if(!gl.getProgramParameter(prog,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(prog));
+const loc={mvp:gl.getUniformLocation(prog,'mvp'),mv:gl.getUniformLocation(prog,'mv'),pointSize:gl.getUniformLocation(prog,'pointSize'),zBias:gl.getUniformLocation(prog,'zBias'),totalCount:gl.getUniformLocation(prog,'totalCount'),lineMorph:gl.getUniformLocation(prog,'lineMorph'),useMorph:gl.getUniformLocation(prog,'useMorph'),rainbow:gl.getUniformLocation(prog,'rainbow'),solidColor:gl.getUniformLocation(prog,'solidColor'),opacity:gl.getUniformLocation(prog,'opacity'),fogStrength:gl.getUniformLocation(prog,'fogStrength'),fogNear:gl.getUniformLocation(prog,'fogNear'),fogFar:gl.getUniformLocation(prog,'fogFar'),darkLift:gl.getUniformLocation(prog,'darkLift'),colorOffset:gl.getUniformLocation(prog,'colorOffset'),fogColor:gl.getUniformLocation(prog,'fogColor')};
+// Level 3 GPU procedural rendering was removed: some WebGL2 drivers reject the
+// large integer-array vertex shader at page startup, preventing even levels 0–2
+// from rendering. Recursion remains 0–2; φ⁻³ is available as a recession scale.
+const procProg=null, procLoc={};
+const emptyVao=gl.createVertexArray();
+
+const lineVao=gl.createVertexArray(), lineBuf=gl.createBuffer(), lineTargetBuf=gl.createBuffer();
+gl.bindVertexArray(lineVao);gl.bindBuffer(gl.ARRAY_BUFFER,lineBuf);
+gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,3,gl.FLOAT,false,16,0);
+gl.enableVertexAttribArray(1);gl.vertexAttribPointer(1,1,gl.FLOAT,false,16,12);
+gl.bindBuffer(gl.ARRAY_BUFFER,lineTargetBuf);gl.enableVertexAttribArray(2);gl.vertexAttribPointer(2,3,gl.FLOAT,false,12,0);
+const latticeVao=gl.createVertexArray(), latticeBuf=gl.createBuffer();
+gl.bindVertexArray(latticeVao);gl.bindBuffer(gl.ARRAY_BUFFER,latticeBuf);
+gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,3,gl.FLOAT,false,16,0);
+gl.enableVertexAttribArray(1);gl.vertexAttribPointer(1,1,gl.FLOAT,false,16,12);
+const pointVao=gl.createVertexArray(), pointBuf=gl.createBuffer(), pointTargetBuf=gl.createBuffer();
+gl.bindVertexArray(pointVao);gl.bindBuffer(gl.ARRAY_BUFFER,pointBuf);
+gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,3,gl.FLOAT,false,12,0);
+gl.disableVertexAttribArray(1);gl.vertexAttrib1f(1,0);
+gl.bindBuffer(gl.ARRAY_BUFFER,pointTargetBuf);gl.enableVertexAttribArray(2);gl.vertexAttribPointer(2,3,gl.FLOAT,false,12,0);
+const outerPointVao=gl.createVertexArray(), outerPointBuf=gl.createBuffer();
+gl.bindVertexArray(outerPointVao);gl.bindBuffer(gl.ARRAY_BUFFER,outerPointBuf);
+gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,3,gl.FLOAT,false,12,0);
+gl.disableVertexAttribArray(1);gl.vertexAttrib1f(1,0);
+function makeLineVao(){
+ const vao=gl.createVertexArray(),buf=gl.createBuffer();
+ gl.bindVertexArray(vao);gl.bindBuffer(gl.ARRAY_BUFFER,buf);
+ gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,3,gl.FLOAT,false,16,0);
+ gl.enableVertexAttribArray(1);gl.vertexAttribPointer(1,1,gl.FLOAT,false,16,12);
+ return [vao,buf];
+}
+const [oppositeHullVao,oppositeHullBuf]=makeLineVao();
+const [alignedFaceVao,alignedFaceBuf]=makeLineVao();
+const [hullCurveVao,hullCurveBuf]=makeLineVao();
+
+let points=new Float32Array(), pointTargets=new Float32Array(), edgeVertices=new Float32Array(), edgeTargets=new Float32Array(), latticeVertices=new Float32Array(), outerPoints=new Float32Array(), oppositeHullLines=new Float32Array(), alignedFaceLines=new Float32Array(), hullCurveLines=new Float32Array(), baseVerts=[], curveMeta={leafCount:0,vertsPerLeaf:0,leafOffsets:null,totalEdges:0}, valid=false, procedural=false;
+let yaw=-.72,pitch=.48,zoom=5.4,center=[0,0,0],radius=1;
+let cameraInitialized=false;
+let allAlignments=[],alignments=[],currentAlignment=8;
+let drag=false,lx=0,ly=0,last=performance.now();
+
+
+// Exact icosian numerator coordinates, with metric ||z||²/2.  The 120
+// binary-icosahedral roots and their golden multiples give all 240 E8 roots.
+function makeE8Roots(){
+ const base=[];
+ for(let a=0;a<4;a++)for(const sign of [-1,1]){const z=Array(8).fill(0);z[2*a]=2*sign;base.push(z);}
+ for(let m=0;m<16;m++)base.push(Array.from({length:8},(_,i)=>i%2?0:((m>>(i/2))&1?1:-1)));
+ const pairs=[[0,0],[1,0],[0,1],[-1,1]];
+ for(let a=0;a<4;a++)for(let b=0;b<4;b++)if(b!==a)for(let c=0;c<4;c++)if(c!==a&&c!==b){
+  const d=6-a-b-c,p=[a,b,c,d];let inv=0;for(let i=0;i<4;i++)for(let j=i+1;j<4;j++)inv+=p[i]>p[j];if(inv%2)continue;
+  for(let mask=0;mask<8;mask++){const z=[];for(const k of p){const sign=k===0?1:((mask>>(k-1))&1?1:-1);z.push(...pairs[k].map(x=>x*sign));}base.push(z);}
+ }
+ const roots=[...base,...base.map(z=>z.flatMap((a,i)=>i%2?[]:[z[i+1],a+z[i+1]]))];
+ if(roots.length!==240||new Set(roots.map(z=>z.join(','))).size!==240||roots.some(z=>z.reduce((n,x)=>n+x*x,0)!==4))throw Error('E8 root audit failed');
+ return roots;
+}
+const E8_ROOTS=makeE8Roots(), e8Cache=new Map();
+const e6Dot=(a,b)=>a.reduce((s,x,i)=>s+x*b[i],0), E6_A=[-2,0,0,0,0,0,0,0], E6_B=[1,0,-1,0,-1,0,-1,0];
+const E6_ROOTS=E8_ROOTS.filter(r=>e6Dot(r,E6_A)===0&&e6Dot(r,E6_B)===0);if(E6_ROOTS.length!==72)throw Error('E6 root audit failed');
+function e8Patch(shell,six=false){
+ const cacheKey=(six?"e6:":"e8:")+shell;if(e8Cache.has(cacheKey))return e8Cache.get(cacheKey);
+ const sites=[Array(8).fill(0)],index=new Map([[sites[0].join(','),0]]),edges=[];
+ for(let i=0;i<sites.length;i++)for(const r of (six?E6_ROOTS:E8_ROOTS)){const q=sites[i].map((x,k)=>x+r[k]);if(q.reduce((n,x)=>n+x*x,0)>2*shell)continue;const key=q.join(',');let j=index.get(key);if(j===undefined){j=sites.length;index.set(key,j);sites.push(q);}if(j>i)edges.push(i,j);}
+ const expected=(six?{"2":73,"4":343,"6":1063}:{2:241,4:2401,6:9121})[shell];if(sites.length!==expected)throw Error('E8 shell count mismatch: '+sites.length+' / '+expected);
+ const data={sites,edges};e8Cache.set(cacheKey,data);return data;
+}
+function buildE8(){
+ const six=$('geometry').value==='e6',shell=+$('e8Shell').value,{sites,edges}=e8Patch(shell,six),golden=$('e8Projection').value==='golden';
+ points=new Float32Array(sites.length*3);for(let i=0;i<sites.length;i++){const z=sites[i];const p=golden?[2,4,6].map(k=>(z[k]+PHI*z[k+1])/2):[0,2,4].map(k=>z[k]/Math.SQRT2);points.set(p,3*i);}
+ latticeVertices=new Float32Array(edges.length*4);for(let i=0;i<edges.length;i++){const k=3*edges[i];latticeVertices.set([points[k],points[k+1],points[k+2],0],4*i);}
+ gl.bindBuffer(gl.ARRAY_BUFFER,latticeBuf);gl.bufferData(gl.ARRAY_BUFFER,latticeVertices,gl.STATIC_DRAW);
+ gl.bindBuffer(gl.ARRAY_BUFFER,pointBuf);gl.bufferData(gl.ARRAY_BUFFER,points,gl.STATIC_DRAW);
+ gl.bindBuffer(gl.ARRAY_BUFFER,pointTargetBuf);gl.bufferData(gl.ARRAY_BUFFER,points,gl.STATIC_DRAW);
+ computeBounds();valid=true;$('error').textContent='';
+ $('status').textContent=`${six?"E6 rank: 6":"E8 rank: 8"}\nroot directions: ${six?72:240}\nminimum squared edge length: 2\nmaximum squared radius: ${shell}\nexact sites: ${sites.length.toLocaleString()}\nundirected nearest-neighbor edges: ${(edges.length/2).toLocaleString()}\nprojection: ${golden?'icosian golden H4 shadow → R³':'orthogonal ambient R⁸ → R³'}\nEdge membership uses the exact root lattice in its ambient E8 coordinates, not projected distance.`;
+}
+function geometryUI(){const e=$('geometry').value!=='q6',six=$('geometry').value==='e6';$('rootDescription').textContent=six?'E6 is the rank-six root subsystem perpendicular to an A2 subsystem of E8; 72 shortest roots.':'E8 is the rank-eight icosian lattice with 240 shortest roots.';for(const o of $('e8Shell').options)o.textContent=o.value+' · '+(six?({"2":73,"4":343,"6":1063})[o.value]:({2:241,4:2401,6:9121})[o.value]).toLocaleString()+' sites';$('e8Controls').hidden=!e;$('q6Description').hidden=e;
+ for(const id of ['preset','word','level','shrink','scalePreset','showCycle','latticeType','showOuterVerts','showOppositeHull','showAlignedFaces','showHullCurve','lineMorph','opacity','darkLift','colorOffset','axis0','closeBase','rainbow','showGrid','showBreaks','apply','alignFamily','alignIndex','prevAlign']){const el=$(id);const wrap=id==='apply'?el:el.closest('.row')||el.closest('label');if(wrap)wrap.hidden=e;}
+ $('alignIndexOut').parentElement.hidden=e;
+}
+
+function parseWord(raw){
+ const w=raw.replace(/\s+/g,'');
+ if(w.length!==64)throw Error(`Word must contain exactly 64 symbols; found ${w.length}.`);
+ if(/[^0-5]/.test(w))throw Error('Only axis digits 0–5 are allowed.');
+ return [...w].map(Number);
+}
+function seedVertices(word,includeClose){
+ const out=new Uint8Array(includeClose?65:64);let v=0;out[0]=0;
+ const seen=new Uint8Array(64);seen[0]=1;
+ for(let i=0;i<64;i++){
+   v^=1<<word[i];
+   if(i<63){out[i+1]=v;if(seen[v])throw Error(`Not Hamiltonian: vertex ${v} repeats at step ${i+1}.`);seen[v]=1;}
+ }
+ if(v!==0)throw Error(`Word does not close: final vertex is ${v}, not 0.`);
+ if(!includeClose)return out;
+ out[64]=0;return out;
+}
+function projectMask(mask,out,off,scale=1){
+ let x=0,y=0,z=0;
+ for(let a=0;a<6;a++)if(mask&(1<<a)){x+=AXES[a*3];y+=AXES[a*3+1];z+=AXES[a*3+2];}
+ out[off]=x*scale;out[off+1]=y*scale;out[off+2]=z*scale;
+}
+
+// Standard reflected lexicographic (serpentine) product order.  Factor 0 is
+// the slowest-changing factor and the deepest factor is the local 64-vertex
+// copy.  Each odd parent reverses its entire child traversal.  This gives a
+// globally ordered single path without geometric or depth-based re-sorting.
+function reflectedProduct(level,visit){
+ const factors=level+1;
+ const tuple=new Uint8Array(factors);
+ function emit(depth,reversed){
+   if(depth===factors){visit(tuple);return;}
+   for(let k=0;k<64;k++){
+     const index=reversed?63-k:k;
+     tuple[depth]=index;
+     emit(depth+1,Boolean(reversed^(index&1)));
+   }
+ }
+ emit(0,false);
+}
+
+function enabledAxes(){
+ return [0,1,2,3,4,5].map(a=>$('axis'+a).checked);
+}
+
+// Build every undirected nearest-neighbor edge of the full Q_(6*(level+1)) lattice.
+// Vertices use canonical hierarchical bit addresses; each edge flips exactly one bit.
+function buildFullLattice(level,shrink){
+ const dims=6*(level+1), vertexCount=1<<dims;
+ const axesOn=enabledAxes(), enabledDims=axesOn.reduce((n,on)=>n+(on?level+1:0),0);
+ const edgeCount=vertexCount*enabledDims/2;
+ const coords=new Float32Array(vertexCount*3);
+ const weights=new Float64Array(level+1);
+ for(let d=0,w=1;d<=level;d++,w*=shrink)weights[d]=w;
+ for(let v=1;v<vertexCount;v++){
+   const bit=v&-v, b=31-Math.clz32(bit), prev=v^bit;
+   const depth=Math.floor(b/6), axis=b%6, w=weights[depth];
+   const o=v*3,p=prev*3,a=axis*3;
+   coords[o]=coords[p]+w*AXES[a];
+   coords[o+1]=coords[p+1]+w*AXES[a+1];
+   coords[o+2]=coords[p+2]+w*AXES[a+2];
+ }
+ const out=new Float32Array(edgeCount*8);
+ let e=0;
+ for(let v=0;v<vertexCount;v++){
+   const p=v*3;
+   for(let b=0;b<dims;b++)if(axesOn[b%6]&&(v&(1<<b))===0){
+     const u=v|(1<<b),q=u*3,o=e*8,t=(b%6)/5;
+     out[o]=coords[p];out[o+1]=coords[p+1];out[o+2]=coords[p+2];out[o+3]=t;
+     out[o+4]=coords[q];out[o+5]=coords[q+1];out[o+6]=coords[q+2];out[o+7]=t;
+     e++;
+   }
+ }
+ latticeVertices=out;
+ gl.bindBuffer(gl.ARRAY_BUFFER,latticeBuf);gl.bufferData(gl.ARRAY_BUFFER,latticeVertices,gl.STATIC_DRAW);
+ return edgeCount;
+}
+
+// Minimal whole-form lattice: collapse every recursion factor along each base axis
+// into one aggregate extent, then draw only the 64 exterior corner vertices and
+// their Q6 skeleton edges. This is at most 192 edges, regardless of recursion.
+function buildOuterLattice(level,shrink){
+ const axesOn=enabledAxes();
+ let extent=0,w=1;
+ for(let d=0;d<=level;d++,w*=shrink)extent+=w;
+ const coords=new Float32Array(64*3);
+ for(let mask=0;mask<64;mask++){
+   let x=0,y=0,z=0;
+   for(let a=0;a<6;a++)if(mask&(1<<a)){
+     x+=extent*AXES[a*3];y+=extent*AXES[a*3+1];z+=extent*AXES[a*3+2];
+   }
+   coords[mask*3]=x;coords[mask*3+1]=y;coords[mask*3+2]=z;
+ }
+ const edgeCount=axesOn.reduce((n,on)=>n+(on?32:0),0);
+ const out=new Float32Array(edgeCount*8);
+ let e=0;
+ for(let v=0;v<64;v++)for(let a=0;a<6;a++)if(axesOn[a]&&(v&(1<<a))===0){
+   const u=v|(1<<a),p=v*3,q=u*3,o=e*8,t=a/5;
+   out[o]=coords[p];out[o+1]=coords[p+1];out[o+2]=coords[p+2];out[o+3]=t;
+   out[o+4]=coords[q];out[o+5]=coords[q+1];out[o+6]=coords[q+2];out[o+7]=t;
+   e++;
+ }
+ latticeVertices=out;
+ gl.bindBuffer(gl.ARRAY_BUFFER,latticeBuf);gl.bufferData(gl.ARRAY_BUFFER,latticeVertices,gl.STATIC_DRAW);
+ return edgeCount;
+}
+
+// Build the projected zonotope's supporting planes and every hierarchical
+// lattice point. Used by both hull-point and hull-surface-edge modes.
+function buildHullData(level,shrink){
+ const dims=6*(level+1), vertexCount=1<<dims;
+ const weights=new Float64Array(level+1);
+ let aggregate=0;
+ for(let d=0,w=1;d<=level;d++,w*=shrink){weights[d]=w;aggregate+=w;}
+ const corners=new Float64Array(64*3);
+ for(let m=0;m<64;m++){
+   let x=0,y=0,z=0;
+   for(let a=0;a<6;a++)if(m&(1<<a)){
+     x+=aggregate*AXES[a*3];y+=aggregate*AXES[a*3+1];z+=aggregate*AXES[a*3+2];
+   }
+   corners[m*3]=x;corners[m*3+1]=y;corners[m*3+2]=z;
+ }
+ const planes=[],seen=new Set();
+ const scale=Math.max(1,aggregate*PHI*3),eps=1e-7*scale,q=1e6/scale;
+ for(let i=0;i<62;i++)for(let j=i+1;j<63;j++)for(let k=j+1;k<64;k++){
+   const ax=corners[i*3],ay=corners[i*3+1],az=corners[i*3+2];
+   const ux=corners[j*3]-ax,uy=corners[j*3+1]-ay,uz=corners[j*3+2]-az;
+   const vx=corners[k*3]-ax,vy=corners[k*3+1]-ay,vz=corners[k*3+2]-az;
+   let nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;
+   const len=Math.hypot(nx,ny,nz);if(len<eps)continue;
+   nx/=len;ny/=len;nz/=len;
+   let min=Infinity,max=-Infinity;
+   for(let t=0;t<64;t++){
+     const d=nx*(corners[t*3]-ax)+ny*(corners[t*3+1]-ay)+nz*(corners[t*3+2]-az);
+     if(d<min)min=d;if(d>max)max=d;
+   }
+   if(max<=eps){}
+   else if(min>=-eps){nx=-nx;ny=-ny;nz=-nz;}
+   else continue;
+   const c=nx*ax+ny*ay+nz*az;
+   const key=`${Math.round(nx*q)},${Math.round(ny*q)},${Math.round(nz*q)},${Math.round(c*q)}`;
+   if(!seen.has(key)){seen.add(key);planes.push([nx,ny,nz,c]);}
+ }
+ const coords=new Float32Array(vertexCount*3);
+ for(let v=1;v<vertexCount;v++){
+   const bit=v&-v,b=31-Math.clz32(bit),prev=v^bit;
+   const depth=Math.floor(b/6),axis=b%6,w=weights[depth];
+   const o=v*3,p=prev*3,a=axis*3;
+   coords[o]=coords[p]+w*AXES[a];coords[o+1]=coords[p+1]+w*AXES[a+1];coords[o+2]=coords[p+2]+w*AXES[a+2];
+ }
+ const faceEps=2e-5*scale;
+ const memberships=new Array(vertexCount);
+ const boundary=new Uint8Array(vertexCount);
+ for(let v=0;v<vertexCount;v++){
+   const o=v*3,x=coords[o],y=coords[o+1],z=coords[o+2],faces=[];
+   for(let pi=0;pi<planes.length;pi++){
+     const pl=planes[pi];
+     if(Math.abs(pl[0]*x+pl[1]*y+pl[2]*z-pl[3])<=faceEps)faces.push(pi);
+   }
+   if(faces.length)boundary[v]=1;
+   memberships[v]=faces;
+ }
+ return {dims,vertexCount,coords,planes,memberships,boundary};
+}
+
+// Additional hull-only constructions. Opposite chords use exact bitwise
+// complements in Q_(6(level+1)). The hull curve filters the global reflected
+// product traversal, preserving recursive scale order while omitting interior points.
+function buildHullExtras(level,shrink,verts){
+ const h=buildHullData(level,shrink), fullMask=h.vertexCount-1;
+ const chords=[];
+ for(let v=0;v<h.vertexCount;v++)if(h.boundary[v]){
+   const u=v^fullMask;
+   if(v<u&&h.boundary[u]){
+     const p=v*3,q=u*3,t=v/Math.max(1,h.vertexCount-1);
+     chords.push(h.coords[p],h.coords[p+1],h.coords[p+2],t,
+                 h.coords[q],h.coords[q+1],h.coords[q+2],t);
+   }
+ }
+ oppositeHullLines=new Float32Array(chords);
+ gl.bindBuffer(gl.ARRAY_BUFFER,oppositeHullBuf);gl.bufferData(gl.ARRAY_BUFFER,oppositeHullLines,gl.STATIC_DRAW);
+
+ // For each supporting face, preserve the coordinates parallel to that face and
+ // flip every hierarchical bit whose projected generator has a non-zero normal
+ // component. This maps a hull vertex to the geometrically aligned point on the
+ // opposite parallel face. Vertices on ridges/corners may therefore have several
+ // valid aligned partners, one for each incident face pair.
+ const aligned=[],pairSeen=new Set(),normalEps=1e-7;
+ for(let pi=0;pi<h.planes.length;pi++){
+   const pl=h.planes[pi];
+   let flipMask=0;
+   for(let d=0;d<h.dims;d++){
+     const a=d%6,o=a*3;
+     const dot=pl[0]*AXES[o]+pl[1]*AXES[o+1]+pl[2]*AXES[o+2];
+     if(Math.abs(dot)>normalEps)flipMask|=(1<<d);
+   }
+   if(!flipMask)continue;
+   for(let v=0;v<h.vertexCount;v++){
+     if(!h.memberships[v].includes(pi))continue;
+     const u=v^flipMask;
+     if(!h.boundary[u])continue;
+     const lo=Math.min(v,u),hi=Math.max(v,u),key=lo+','+hi;
+     if(pairSeen.has(key))continue;
+     pairSeen.add(key);
+     const p=v*3,q=u*3,t=pi/Math.max(1,h.planes.length-1);
+     aligned.push(h.coords[p],h.coords[p+1],h.coords[p+2],t,
+                  h.coords[q],h.coords[q+1],h.coords[q+2],t);
+   }
+ }
+ alignedFaceLines=new Float32Array(aligned);
+ gl.bindBuffer(gl.ARRAY_BUFFER,alignedFaceBuf);gl.bufferData(gl.ARRAY_BUFFER,alignedFaceLines,gl.STATIC_DRAW);
+
+ const ordered=[];
+ reflectedProduct(level,tuple=>{
+   let address=0;
+   for(let d=0;d<tuple.length;d++)address|=verts[tuple[d]]<<(6*d);
+   if(h.boundary[address])ordered.push(address);
+ });
+ const path=[];
+ for(let i=0;i+1<ordered.length;i++){
+   const v=ordered[i],u=ordered[i+1],p=v*3,q=u*3;
+   const t0=i/Math.max(1,ordered.length-1),t1=(i+1)/Math.max(1,ordered.length-1);
+   path.push(h.coords[p],h.coords[p+1],h.coords[p+2],t0,
+             h.coords[q],h.coords[q+1],h.coords[q+2],t1);
+ }
+ hullCurveLines=new Float32Array(path);
+ gl.bindBuffer(gl.ARRAY_BUFFER,hullCurveBuf);gl.bufferData(gl.ARRAY_BUFFER,hullCurveLines,gl.STATIC_DRAW);
+ return {hullCount:ordered.length,chordCount:oppositeHullLines.length/8,alignedCount:alignedFaceLines.length/8,pathEdges:hullCurveLines.length/8};
+}
+
+// Draw all legal nearest-neighbor edges that lie in an external supporting
+// plane. Endpoints must share at least one convex-hull face; merely touching
+// different boundary faces is not enough, so no edge cuts through the volume.
+function buildHullSurfaceLattice(level,shrink){
+ const axesOn=enabledAxes(),h=buildHullData(level,shrink),edges=[];
+ for(let v=0;v<h.vertexCount;v++){
+   const fv=h.memberships[v];if(!fv.length)continue;
+   for(let d=0;d<h.dims;d++){
+     const axis=d%6;if(!axesOn[axis]||(v&(1<<d)))continue;
+     const u=v|(1<<d),fu=h.memberships[u];if(!fu.length)continue;
+     let shared=false;
+     for(let i=0;i<fv.length&&!shared;i++)for(let j=0;j<fu.length;j++)if(fv[i]===fu[j]){shared=true;break;}
+     if(!shared)continue;
+     const p=v*3,q=u*3,t=axis/5;
+     edges.push(h.coords[p],h.coords[p+1],h.coords[p+2],t,h.coords[q],h.coords[q+1],h.coords[q+2],t);
+   }
+ }
+ latticeVertices=new Float32Array(edges);
+ gl.bindBuffer(gl.ARRAY_BUFFER,latticeBuf);gl.bufferData(gl.ARRAY_BUFFER,latticeVertices,gl.STATIC_DRAW);
+ return latticeVertices.length/8;
+}
+
+// All boundary vertices of the recursive six-axis grid. For each base axis,
+// its (level+1) hierarchy bits form one coordinate. A vertex is exterior when
+// at least one such coordinate is at its minimum (all zero) or maximum (all one).
+function buildOuterVertices(level,shrink){
+ // “Outer” means geometrically exposed after the 6D→3D projection: retain only
+ // lattice points lying on a supporting plane of the projected convex hull.
+ // The hull itself is the zonotope generated by the six aggregate axis vectors.
+ const dims=6*(level+1), vertexCount=1<<dims;
+ const weights=new Float64Array(level+1);
+ let aggregate=0;
+ for(let d=0,w=1;d<=level;d++,w*=shrink){weights[d]=w;aggregate+=w;}
+
+ // The hull of every recursion level is determined by the 64 aggregate corners.
+ const corners=new Float64Array(64*3);
+ for(let m=0;m<64;m++){
+   let x=0,y=0,z=0;
+   for(let a=0;a<6;a++)if(m&(1<<a)){
+     x+=aggregate*AXES[a*3];y+=aggregate*AXES[a*3+1];z+=aggregate*AXES[a*3+2];
+   }
+   corners[m*3]=x;corners[m*3+1]=y;corners[m*3+2]=z;
+ }
+
+ // Enumerate supporting planes from corner triples, orienting each as n·p <= c.
+ // Quantization removes the many duplicate triples belonging to one polygonal face.
+ const planes=[], seen=new Set();
+ const scale=Math.max(1,aggregate*PHI*3), eps=1e-7*scale, q=1e6/scale;
+ for(let i=0;i<62;i++)for(let j=i+1;j<63;j++)for(let k=j+1;k<64;k++){
+   const ax=corners[i*3],ay=corners[i*3+1],az=corners[i*3+2];
+   const ux=corners[j*3]-ax,uy=corners[j*3+1]-ay,uz=corners[j*3+2]-az;
+   const vx=corners[k*3]-ax,vy=corners[k*3+1]-ay,vz=corners[k*3+2]-az;
+   let nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;
+   const len=Math.hypot(nx,ny,nz);if(len<eps)continue;
+   nx/=len;ny/=len;nz/=len;
+   let min=Infinity,max=-Infinity;
+   for(let t=0;t<64;t++){
+     const d=nx*(corners[t*3]-ax)+ny*(corners[t*3+1]-ay)+nz*(corners[t*3+2]-az);
+     if(d<min)min=d;if(d>max)max=d;
+   }
+   if(max<=eps){/* already outward */}
+   else if(min>=-eps){nx=-nx;ny=-ny;nz=-nz;}
+   else continue;
+   const c=nx*ax+ny*ay+nz*az;
+   const key=`${Math.round(nx*q)},${Math.round(ny*q)},${Math.round(nz*q)},${Math.round(c*q)}`;
+   if(!seen.has(key)){seen.add(key);planes.push([nx,ny,nz,c]);}
+ }
+
+ // Generate all recursive lattice coordinates once, then retain only points on
+ // at least one supporting plane. Points strictly inside every plane are omitted.
+ const coords=new Float32Array(vertexCount*3);
+ for(let v=1;v<vertexCount;v++){
+   const bit=v&-v,b=31-Math.clz32(bit),prev=v^bit;
+   const depth=Math.floor(b/6),axis=b%6,w=weights[depth];
+   const o=v*3,p=prev*3,a=axis*3;
+   coords[o]=coords[p]+w*AXES[a];coords[o+1]=coords[p+1]+w*AXES[a+1];coords[o+2]=coords[p+2]+w*AXES[a+2];
+ }
+ const boundary=new Uint8Array(vertexCount);let count=0;
+ const faceEps=2e-5*scale;
+ for(let v=0;v<vertexCount;v++){
+   const o=v*3,x=coords[o],y=coords[o+1],z=coords[o+2];
+   for(const pl of planes){
+     if(Math.abs(pl[0]*x+pl[1]*y+pl[2]*z-pl[3])<=faceEps){boundary[v]=1;count++;break;}
+   }
+ }
+ const out=new Float32Array(count*3);let i=0;
+ for(let v=0;v<vertexCount;v++)if(boundary[v]){const o=v*3;out[i++]=coords[o];out[i++]=coords[o+1];out[i++]=coords[o+2];}
+ outerPoints=out;
+ gl.bindBuffer(gl.ARRAY_BUFFER,outerPointBuf);gl.bufferData(gl.ARRAY_BUFFER,outerPoints,gl.STATIC_DRAW);
+ return count;
+}
+
+// Build coordinates directly from the full hierarchical lattice address.
+// Coordinate (depth,axis) is an independent binary coordinate with geometric
+// weight shrink^depth, all projected through the same six φ-multigrid columns.
+// No connector is inserted: every displayed segment is itself a legal edge.
+function buildCurve(){
+ const word=parseWord($('word').value);
+ const level=+$('level').value, shrink=+$('shrink').value;
+ const closeGlobal=$('closeBase').checked;
+ const showLattice=$('showLattice').checked;
+ const latticeType=$('latticeType').value;
+ if(level>2)throw Error('Recursion must be 0, 1, or 2.');
+ procedural=false;
+ const verts=seedVertices(word,false); baseVerts=Array.from(verts);
+ const hullExtras=buildHullExtras(level,shrink,verts);
+ const factors=level+1;
+ const sampleCount=Math.pow(64,factors);
+ const n=sampleCount+(closeGlobal?1:0);
+ if(n>300000)throw Error('Point cap exceeded.');
+ const out=new Float32Array(n*3);
+ const lexRanks=new Uint32Array(sampleCount);
+ const leafCount=Math.pow(64,level);
+ const leafOffsets=new Int32Array(leafCount+1);
+ const weights=new Float64Array(factors);
+ for(let d=0,w=1;d<factors;d++,w*=shrink)weights[d]=w;
+ let write=0, leaf=0;
+
+ reflectedProduct(level,tuple=>{
+   // Each block of 64 consecutive samples is one local seed copy.
+   if((write/3)%64===0)leafOffsets[leaf++]=write/3;
+   let x=0,y=0,z=0,rank=0;
+   for(let d=0;d<factors;d++){
+     const mask=verts[tuple[d]], w=weights[d];
+     rank=rank*64+mask;
+     for(let a=0;a<6;a++)if(mask&(1<<a)){
+       x+=w*AXES[a*3]; y+=w*AXES[a*3+1]; z+=w*AXES[a*3+2];
+     }
+   }
+   const sampleIndex=write/3;
+   lexRanks[sampleIndex]=rank;
+   out[write++]=x; out[write++]=y; out[write++]=z;
+ });
+ leafOffsets[leafCount]=sampleCount;
+ if(closeGlobal){out[write++]=out[0];out[write++]=out[1];out[write++]=out[2];}
+
+ // Lexicographic line target: every unique hierarchical lattice address is
+ // placed on one world-X line spanning exactly the current volume width.
+ let minX=Infinity,maxX=-Infinity,minY=Infinity,maxY=-Infinity,minZ=Infinity,maxZ=-Infinity;
+ for(let i=0;i<sampleCount;i++){const o=i*3,x=out[o],y=out[o+1],z=out[o+2];if(x<minX)minX=x;if(x>maxX)maxX=x;if(y<minY)minY=y;if(y>maxY)maxY=y;if(z<minZ)minZ=z;if(z>maxZ)maxZ=z;}
+ const cyLine=(minY+maxY)*.5,czLine=(minZ+maxZ)*.5,spanX=maxX-minX;
+ pointTargets=new Float32Array(n*3);
+ for(let i=0;i<sampleCount;i++){const t=sampleCount>1?lexRanks[i]/(sampleCount-1):.5,o=i*3;pointTargets[o]=minX+spanX*t;pointTargets[o+1]=cyLine;pointTargets[o+2]=czLine;}
+ if(closeGlobal){const o=sampleCount*3;pointTargets[o]=pointTargets[0];pointTargets[o+1]=pointTargets[1];pointTargets[o+2]=pointTargets[2];}
+
+ // Exact combinatorial audit in hierarchical coordinates.  Re-run the address
+ // stream and verify that every edge changes one bit in one factor only.
+ let bad=0, audited=0, prev=null, first=null;
+ reflectedProduct(level,tuple=>{
+   const cur=new Uint8Array(factors);
+   for(let d=0;d<factors;d++)cur[d]=verts[tuple[d]];
+   if(!first)first=cur.slice();
+   if(prev){
+     let changed=0;
+     for(let d=0;d<factors;d++)changed+=popcount6(prev[d]^cur[d]);
+     if(changed!==1)bad++;
+     audited++;
+   }
+   prev=cur;
+ });
+ if(closeGlobal){
+   let changed=0;
+   for(let d=0;d<factors;d++)changed+=popcount6(prev[d]^first[d]);
+   if(changed!==1)bad++;
+   audited++;
+ }
+ if(bad)throw Error(`Hierarchical lattice audit failed: ${bad} / ${audited} illegal edges.`);
+
+ points=out;
+ const totalEdges=n-1;
+ edgeVertices=new Float32Array(totalEdges*2*4);
+ edgeTargets=new Float32Array(totalEdges*2*3);
+ for(let e=0;e<totalEdges;e++){
+   // Color is indexed over the complete recursion-level traversal. The first
+   // vertex is 0 and the final vertex is 1; WebGL interpolates continuously on
+   // every individual edge without restarting at local copies or sub-volumes.
+   const t0=totalEdges>0?e/totalEdges:0;
+   const t1=totalEdges>0?(e+1)/totalEdges:1;
+   const a=e*3,b=(e+1)*3,o=e*8;
+   edgeVertices[o]=points[a];edgeVertices[o+1]=points[a+1];edgeVertices[o+2]=points[a+2];edgeVertices[o+3]=t0;
+   edgeVertices[o+4]=points[b];edgeVertices[o+5]=points[b+1];edgeVertices[o+6]=points[b+2];edgeVertices[o+7]=t1;
+   const q=e*6;
+   edgeTargets[q]=pointTargets[a];edgeTargets[q+1]=pointTargets[a+1];edgeTargets[q+2]=pointTargets[a+2];
+   edgeTargets[q+3]=pointTargets[b];edgeTargets[q+4]=pointTargets[b+1];edgeTargets[q+5]=pointTargets[b+2];
+ }
+ curveMeta={leafCount,vertsPerLeaf:64,leafOffsets,totalEdges,sampleCount};
+ gl.bindBuffer(gl.ARRAY_BUFFER,lineBuf);gl.bufferData(gl.ARRAY_BUFFER,edgeVertices,gl.STATIC_DRAW);
+ gl.bindBuffer(gl.ARRAY_BUFFER,lineTargetBuf);gl.bufferData(gl.ARRAY_BUFFER,edgeTargets,gl.STATIC_DRAW);
+ gl.bindBuffer(gl.ARRAY_BUFFER,pointBuf);gl.bufferData(gl.ARRAY_BUFFER,points,gl.STATIC_DRAW);
+ gl.bindBuffer(gl.ARRAY_BUFFER,pointTargetBuf);gl.bufferData(gl.ARRAY_BUFFER,pointTargets,gl.STATIC_DRAW);
+ let latticeEdgeCount=0, latticeKind='off';
+ let outerVertexCount=0;
+ if(showLattice&&latticeType==='full'){
+   latticeEdgeCount=buildFullLattice(level,shrink);latticeKind='full';
+ }else if(showLattice&&latticeType==='outer'){
+   latticeEdgeCount=buildOuterLattice(level,shrink);latticeKind='outer skeleton';
+ }else if(showLattice&&latticeType==='surface'){
+   latticeEdgeCount=buildHullSurfaceLattice(level,shrink);latticeKind='convex-hull face lattice';
+ }else{
+   latticeVertices=new Float32Array();gl.bindBuffer(gl.ARRAY_BUFFER,latticeBuf);gl.bufferData(gl.ARRAY_BUFFER,0,gl.STATIC_DRAW);
+ }
+ if($('showOuterVerts').checked)outerVertexCount=buildOuterVertices(level,shrink);
+ else{outerPoints=new Float32Array();gl.bindBuffer(gl.ARRAY_BUFFER,outerPointBuf);gl.bufferData(gl.ARRAY_BUFFER,0,gl.STATIC_DRAW);}
+ computeBounds();valid=true;$('error').textContent='';
+ $('status').textContent=`seed vertices: 64 / 64 unique\nrecursion level: ${level}\nhierarchical dimensions: ${6*factors}\nconnected local copies: ${leafCount.toLocaleString()}\ncurve samples: ${n.toLocaleString()}\nhierarchy scale: ${shrink.toFixed(3)}\nlattice audit: ${audited.toLocaleString()} / ${audited.toLocaleString()} legal one-bit edges\ntraversal sort: reflected lexicographic / deepest factor fastest
+projection: fixed φ multigrid columns\nlex-line target: numeric hierarchical address order across full volume width
+color indexing: global recursion-level vertex domain 0–${(n-1).toLocaleString()} / interpolated per edge\nlattice mode: ${latticeKind}
+lattice edges: ${latticeEdgeCount.toLocaleString()}
+active lattice axes: ${enabledAxes().map((on,a)=>on?'xyzuvw'[a]:'').join('')||'none'}
+convex-hull planar vertices: ${outerVertexCount.toLocaleString()}`;
+}
+
+function computeAnalyticBounds(level,shrink,fit=false){
+  let sum=0,w=1;for(let d=0;d<=level;d++,w*=shrink)sum+=w;
+  let mn=[Infinity,Infinity,Infinity],mx=[-Infinity,-Infinity,-Infinity];
+  for(let mask=0;mask<64;mask++){
+    let x=0,y=0,z=0;
+    for(let a=0;a<6;a++)if(mask&(1<<a)){x+=sum*AXES[a*3];y+=sum*AXES[a*3+1];z+=sum*AXES[a*3+2];}
+    const q=[x,y,z];for(let k=0;k<3;k++){if(q[k]<mn[k])mn[k]=q[k];if(q[k]>mx[k])mx[k]=q[k];}
+  }
+  center=mn.map((v,k)=>(v+mx[k])*.5);
+  radius=Math.max(1e-5,Math.hypot(mx[0]-mn[0],mx[1]-mn[1],mx[2]-mn[2])*.5);
+  if(fit||!cameraInitialized){zoom=radius*2.25;cameraInitialized=true;}
+}
+function buildProceduralCurve(word,level,shrink,closeGlobal){
+  const verts=seedVertices(word,false);baseVerts=Array.from(verts);
+  const sampleCount=1<<(6*(level+1));
+  const totalEdges=sampleCount-(closeGlobal?0:1);
+  const leafCount=1<<(6*level);
+  points=new Float32Array();edgeVertices=new Float32Array();latticeVertices=new Float32Array();
+  curveMeta={leafCount,vertsPerLeaf:64,leafOffsets:null,totalEdges,sampleCount,level,shrink,seedMasks:new Int32Array(baseVerts)};
+  procedural=true;computeAnalyticBounds(level,shrink);valid=true;$('error').textContent='';
+  const latticeNote=$('showLattice').checked?'disabled at recursion 3 (Q24 has 201,326,592 neighbor edges)':'off';
+  $('status').textContent=`seed vertices: 64 / 64 unique\nrecursion level: ${level}\nhierarchical dimensions: ${6*(level+1)}\nconnected local copies: ${leafCount.toLocaleString()}\ncurve samples: ${sampleCount.toLocaleString()}\nhierarchy scale: ${shrink.toFixed(3)}\nlattice audit: exact reflected-product construction / one-bit edges\ntraversal sort: reflected lexicographic / deepest factor fastest\nprojection: fixed φ multigrid columns\nrendering: procedural GPU vertex generation\nfull lattice: ${latticeNote}
+hull opposite chords: ${hullExtras.chordCount.toLocaleString()}
+aligned face-pair chords: ${hullExtras.alignedCount.toLocaleString()}
+hull-scale path edges: ${hullExtras.pathEdges.toLocaleString()}`;
+}
+function popcount6(x){
+ x=x-((x>>>1)&0x55);
+ x=(x&0x33)+((x>>>2)&0x33);
+ return (x+(x>>>4))&0x0f;
+}
+function computeBounds(fit=false){
+ let mn=[Infinity,Infinity,Infinity],mx=[-Infinity,-Infinity,-Infinity];
+ for(let i=0;i<points.length;i+=3)for(let k=0;k<3;k++){const v=points[i+k];if(v<mn[k])mn[k]=v;if(v>mx[k])mx[k]=v;}
+ center=mn.map((v,k)=>(v+mx[k])*.5);
+ radius=Math.max(1e-5,Math.hypot(mx[0]-mn[0],mx[1]-mn[1],mx[2]-mn[2])*.5);
+ // Rebuilding geometry must not reset the user's orbit or zoom. Only the
+ // explicit Fit button (or the first successful build) reframes the camera.
+ if(fit||!cameraInitialized){zoom=radius*2.25;cameraInitialized=true;}
+}
+function matMul(a,b){const o=new Float32Array(16);for(let c=0;c<4;c++)for(let r=0;r<4;r++){let s=0;for(let k=0;k<4;k++)s+=a[k*4+r]*b[c*4+k];o[c*4+r]=s;}return o;}
+function perspective(fovy,aspect,n,f){const t=1/Math.tan(fovy/2),o=new Float32Array(16);o[0]=t/aspect;o[5]=t;o[10]=(f+n)/(n-f);o[11]=-1;o[14]=2*f*n/(n-f);return o;}
+function ortho(l,r,b,t,n,f){const o=new Float32Array(16);o[0]=2/(r-l);o[5]=2/(t-b);o[10]=-2/(f-n);o[12]=-(r+l)/(r-l);o[13]=-(t+b)/(t-b);o[14]=-(f+n)/(f-n);o[15]=1;return o;}
+function view(){
+ const cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);const eye=[center[0]+zoom*cp*sy,center[1]+zoom*sp,center[2]+zoom*cp*cy];
+ let fx=center[0]-eye[0],fy=center[1]-eye[1],fz=center[2]-eye[2];let fl=Math.hypot(fx,fy,fz);fx/=fl;fy/=fl;fz/=fl;
+ let rx=-fz,ry=0,rz=fx;let rl=Math.hypot(rx,rz);rx/=rl;rz/=rl;const ux=ry*fz-rz*fy,uy=rz*fx-rx*fz,uz=rx*fy-ry*fx;
+ return new Float32Array([rx,ux,-fx,0, ry,uy,-fy,0, rz,uz,-fz,0, -(rx*eye[0]+ry*eye[1]+rz*eye[2]),-(ux*eye[0]+uy*eye[1]+uz*eye[2]),fx*eye[0]+fy*eye[1]+fz*eye[2],1]);
+}
+function resize(){const d=Math.min(devicePixelRatio||1,2);const w=Math.max(1,canvas.clientWidth),h=Math.max(1,canvas.clientHeight);if(canvas.width!==Math.round(w*d)||canvas.height!==Math.round(h*d)){canvas.width=Math.round(w*d);canvas.height=Math.round(h*d);gl.viewport(0,0,canvas.width,canvas.height);}}
+function drawAxes(mvp){
+ if(!$('showGrid').checked)return;
+ const scale=radius*.75,arr=new Float32Array(6*2*4);
+ for(let a=0;a<6;a++){
+   const o=a*8;
+   arr.set([center[0]-AXES[a*3]*scale,center[1]-AXES[a*3+1]*scale,center[2]-AXES[a*3+2]*scale,0,
+            center[0]+AXES[a*3]*scale,center[1]+AXES[a*3+1]*scale,center[2]+AXES[a*3+2]*scale,0],o);
+ }
+ gl.bindVertexArray(lineVao);gl.bindBuffer(gl.ARRAY_BUFFER,lineBuf);gl.bufferData(gl.ARRAY_BUFFER,arr,gl.DYNAMIC_DRAW);
+ gl.uniform1f(loc.totalCount,2);gl.uniform1i(loc.useMorph,0);gl.uniform1i(loc.rainbow,0);gl.uniform4f(loc.solidColor,.28,.42,.60,.32);gl.uniform1f(loc.pointSize,0);
+ gl.drawArrays(gl.LINES,0,12);
+ gl.bufferData(gl.ARRAY_BUFFER,edgeVertices,gl.STATIC_DRAW);
+}
+function render(now,schedule=true){if(schedule)requestAnimationFrame(render);resize();const dt=(now-last)/1000;last=now;if($('animate').checked)yaw+=dt*(.22/3.0); // world-up (Y) orbit, slowed by two-thirds
+ gl.clearColor(.949,.969,.973,1);gl.clearDepth(1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);if(!valid)return;
+ gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);
+ // Transparent depth-cued curve. Depth writes retain stable occlusion at crossings,
+ // while alpha and fog expose the layered structure without re-sorting the path.
+ gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LEQUAL);gl.depthMask(true);
+ gl.useProgram(prog);gl.bindVertexArray(lineVao);
+ const aspect=canvas.width/canvas.height;const pr=$('orthographic').checked?ortho(-zoom*aspect*.58,zoom*aspect*.58,-zoom*.58,zoom*.58,-zoom*5,zoom*5):perspective(Math.PI/4,aspect,.01,zoom*10);const mv=view();const mvp=matMul(pr,mv);gl.uniformMatrix4fv(loc.mvp,false,mvp);gl.uniformMatrix4fv(loc.mv,false,mv);gl.uniform1f(loc.zBias,0);gl.uniform1f(loc.opacity,+$('opacity').value);gl.uniform1f(loc.fogStrength,+$('fog').value);gl.uniform1f(loc.fogNear,Math.max(0.001,zoom-radius*1.15));gl.uniform1f(loc.fogFar,zoom+radius*1.15);gl.uniform1f(loc.darkLift,+$('darkLift').value);gl.uniform1f(loc.colorOffset,+$('colorOffset').value);gl.uniform3f(loc.fogColor,.949,.969,.973);gl.uniform1f(loc.lineMorph,+$('lineMorph').value);gl.uniform1i(loc.useMorph,0);
+ if($('geometry').value!=='q6'){
+   gl.depthMask(false);gl.uniform1i(loc.useMorph,0);gl.uniform1i(loc.rainbow,0);
+   if($('showLattice').checked){gl.bindVertexArray(latticeVao);gl.uniform4f(loc.solidColor,.10,.11,.12,1);gl.uniform1f(loc.opacity,+$('latticeOpacity').value);gl.drawArrays(gl.LINES,0,Math.floor(latticeVertices.length/8*(+$('reveal').value/100))*2);}
+   if($('showVertices').checked&&+$('pointSize').value>0){gl.bindVertexArray(pointVao);gl.uniform4f(loc.solidColor,.09,.22,.29,1);gl.uniform1f(loc.opacity,.65);gl.uniform1f(loc.pointSize,+$('pointSize').value);gl.drawArrays(gl.POINTS,0,points.length/3);}
+   gl.depthMask(true);return;
+ }
+ drawAxes(mvp);
+ const showCycle=$('showCycle').checked;
+ const showLattice=$('showLattice').checked;
+ if(showLattice&&latticeVertices.length){
+   gl.bindVertexArray(latticeVao);
+   gl.uniform1i(loc.rainbow,0);
+   gl.uniform4f(loc.solidColor,.10,.11,.12,1.0);
+   gl.uniform1f(loc.opacity,+$('latticeOpacity').value);
+   gl.uniform1f(loc.pointSize,0);
+   gl.drawArrays(gl.LINES,0,latticeVertices.length/4);
+   gl.uniform1f(loc.opacity,+$('opacity').value);
+ }
+ if($('showVertices').checked&&curveMeta.sampleCount>0){
+   gl.uniform1i(loc.useMorph,1);
+   gl.bindVertexArray(pointVao);
+   gl.uniform1i(loc.rainbow,0);
+   gl.uniform4f(loc.solidColor,.14,.30,.39,1.0);
+   gl.uniform1f(loc.opacity,Math.max(.16,+$('latticeOpacity').value));
+   gl.uniform1f(loc.pointSize,Math.max(0.1,+$('pointSize').value));
+   gl.drawArrays(gl.POINTS,0,curveMeta.sampleCount);
+   gl.uniform1i(loc.useMorph,0);
+   gl.uniform1f(loc.opacity,+$('opacity').value);
+ }
+ gl.uniform1i(loc.useMorph,0);
+ if($('showOuterVerts').checked&&outerPoints.length){
+   gl.bindVertexArray(outerPointVao);
+   gl.uniform1i(loc.rainbow,0);
+   gl.uniform4f(loc.solidColor,.12,.27,.34,1.0);
+   gl.uniform1f(loc.opacity,Math.max(.18,+$('latticeOpacity').value));
+   gl.uniform1f(loc.pointSize,Math.max(0.1,+$('pointSize').value));
+   gl.drawArrays(gl.POINTS,0,outerPoints.length/3);
+   gl.uniform1f(loc.opacity,+$('opacity').value);
+ }
+ if($('showOppositeHull').checked&&oppositeHullLines.length){
+   gl.bindVertexArray(oppositeHullVao);
+   gl.uniform1i(loc.rainbow,0);
+   gl.uniform4f(loc.solidColor,.25,.27,.30,1.0);
+   gl.uniform1f(loc.opacity,Math.max(.08,+$('latticeOpacity').value));
+   gl.uniform1f(loc.pointSize,0);
+   gl.drawArrays(gl.LINES,0,oppositeHullLines.length/4);
+   gl.uniform1f(loc.opacity,+$('opacity').value);
+ }
+ if($('showAlignedFaces').checked&&alignedFaceLines.length){
+   gl.bindVertexArray(alignedFaceVao);
+   gl.uniform1i(loc.rainbow,0);
+   gl.uniform4f(loc.solidColor,.30,.32,.35,1.0);
+   gl.uniform1f(loc.opacity,Math.max(.06,+$('latticeOpacity').value));
+   gl.uniform1f(loc.pointSize,0);
+   gl.drawArrays(gl.LINES,0,alignedFaceLines.length/4);
+   gl.uniform1f(loc.opacity,+$('opacity').value);
+ }
+ if($('showHullCurve').checked&&hullCurveLines.length){
+   gl.bindVertexArray(hullCurveVao);
+   gl.uniform1i(loc.rainbow,$('rainbow').checked?1:0);
+   gl.uniform4f(loc.solidColor,.20,.22,.24,1.0);
+   gl.uniform1f(loc.opacity,+$('opacity').value);
+   gl.uniform1f(loc.pointSize,0);
+   gl.drawArrays(gl.LINES,0,hullCurveLines.length/4);
+ }
+ const totalVertices=procedural?curveMeta.sampleCount:points.length/3;
+ const totalEdges=curveMeta.totalEdges;
+ const fraction=+$('reveal').value/100;
+ const visibleEdges=Math.max(0,Math.min(totalEdges,Math.floor(totalEdges*fraction+1e-9)));
+ const visibleVertices=visibleEdges>0?visibleEdges+1:0;
+ if(procedural){
+   gl.useProgram(procProg);gl.bindVertexArray(emptyVao);
+   gl.uniformMatrix4fv(procLoc.mvp,false,mvp);gl.uniformMatrix4fv(procLoc.mv,false,mv);gl.uniform1f(procLoc.zBias,0);
+   gl.uniform1f(procLoc.opacity,+$('opacity').value);gl.uniform1f(procLoc.fogStrength,+$('fog').value);gl.uniform1f(procLoc.fogNear,Math.max(0.001,zoom-radius*1.15));gl.uniform1f(procLoc.fogFar,zoom+radius*1.15);
+   gl.uniform1f(procLoc.darkLift,+$('darkLift').value);gl.uniform1f(procLoc.colorOffset,+$('colorOffset').value);gl.uniform3f(procLoc.fogColor,.949,.969,.973);
+   gl.uniform1i(procLoc.procLevel,curveMeta.level);gl.uniform1f(procLoc.procShrink,curveMeta.shrink);gl.uniform1i(procLoc.procSampleCount,curveMeta.sampleCount);gl.uniform1i(procLoc.procTotalEdges,totalEdges);gl.uniform1iv(procLoc.seedVerts,curveMeta.seedMasks);
+   gl.uniform1i(procLoc.rainbow,$('rainbow').checked?1:0);gl.uniform4f(procLoc.solidColor,.45,.90,1,1);gl.uniform1f(procLoc.pointSize,0);gl.uniform1i(procLoc.procMode,0);
+   if(showCycle&&visibleEdges>0)gl.drawArrays(gl.LINES,0,visibleEdges*2);
+ }else{
+   gl.useProgram(prog);gl.uniform1f(loc.totalCount,totalEdges);gl.uniform1f(loc.lineMorph,+$('lineMorph').value);gl.uniform1i(loc.useMorph,1);gl.uniform1i(loc.rainbow,$('rainbow').checked?1:0);gl.uniform4f(loc.solidColor,.12,.45,.57,1);gl.uniform1f(loc.pointSize,0);
+   gl.bindVertexArray(lineVao);
+   if(showCycle&&visibleEdges>0)gl.drawArrays(gl.LINES,0,visibleEdges*2);
+ }
+ if(showCycle&&$('showBreaks').checked&&visibleVertices>0){
+   if(procedural){
+     gl.bindVertexArray(emptyVao);gl.uniform1i(procLoc.rainbow,0);gl.uniform4f(procLoc.solidColor,1,.8,.2,.95);gl.uniform1f(procLoc.pointSize,4.0);gl.uniform1i(procLoc.procMode,2);
+     gl.drawArrays(gl.POINTS,0,Math.min(curveMeta.leafCount,Math.ceil(visibleVertices/64)));
+   }else{
+     gl.bindVertexArray(pointVao);gl.uniform1i(loc.rainbow,0);gl.uniform4f(loc.solidColor,1,.8,.2,.95);gl.uniform1f(loc.pointSize,4.0);
+     for(let leaf=0;leaf<curveMeta.leafCount;leaf++){const at=curveMeta.leafOffsets[leaf];if(at>=visibleVertices)break;gl.drawArrays(gl.POINTS,at,1);}
+   }
+ }
+ if(showCycle&&+$('pointSize').value>0&&visibleVertices>0){
+   if(procedural){gl.bindVertexArray(emptyVao);gl.uniform1i(procLoc.rainbow,$('rainbow').checked?1:0);gl.uniform1f(procLoc.pointSize,+$('pointSize').value);gl.uniform1i(procLoc.procMode,1);gl.drawArrays(gl.POINTS,0,visibleVertices);}
+   else{gl.uniform1i(loc.useMorph,1);gl.bindVertexArray(pointVao);gl.uniform1i(loc.rainbow,$('rainbow').checked?1:0);gl.uniform1f(loc.pointSize,+$('pointSize').value);gl.drawArrays(gl.POINTS,0,visibleVertices);}
+ }
+ gl.bindVertexArray(lineVao);
+}
+function apply(){try{if($('geometry').value!=='q6')buildE8();else buildCurve();}catch(e){valid=false;$('error').textContent=e.message;$('status').textContent='';}}
+$('menuToggle').addEventListener('click',()=>{
+ const panel=$('panel');
+ const hidden=panel.classList.toggle('menu-hidden');
+ $('menuToggle').setAttribute('aria-expanded',String(!hidden));
+ $('menuToggle').title=hidden?'Show options':'Hide options';
+ $('menuToggle').textContent=hidden?'Show controls':'Hide controls';
+});
+$('preset').addEventListener('change',()=>{const v=PRESETS[$('preset').value];if(v)$('word').value=v;apply();});$('apply').onclick=apply;$('fit').onclick=()=>computeBounds(true);
+$('export').onclick=()=>{render(performance.now(),false);const a=document.createElement('a');a.download=$('geometry').value+'_lattice.png';a.href=canvas.toDataURL('image/png');a.click();};
+for(const id of ['level','shrink','pointSize','lineMorph','reveal','opacity','latticeOpacity','fog','darkLift','colorOffset'])$(id).addEventListener('input',()=>{
+ const out=$(id+'Out');
+ if(id==='level')out.value=$(id).value;
+ else if(id==='shrink')out.value=Number($(id).value).toFixed(3);
+ else if(id==='pointSize')out.value=Number($(id).value).toFixed(1);
+ else if(id==='lineMorph')out.value=Number($(id).value).toFixed(3);
+ else if(id==='reveal')out.value=Number($(id).value).toFixed(1)+'%';
+ else if(id==='darkLift'||id==='colorOffset')out.value=Number($(id).value).toFixed(3);
+ else out.value=Number($(id).value).toFixed(2);
+ if(id==='level'||id==='shrink')apply();
+});
+$('scalePreset').addEventListener('change',()=>{$('shrink').value=$('scalePreset').value;$('shrinkOut').value=Number($('scalePreset').value).toFixed(3);apply();});
+$('latticeType').addEventListener('change',apply);
+$('shrink').addEventListener('input',()=>{const x=+$('shrink').value;let best='',err=Infinity;for(const o of $('scalePreset').options){const d=Math.abs(+o.value-x);if(d<err){err=d;best=o.value;}}$('scalePreset').value=err<0.0015?best:'';});
+for(const id of ['closeBase','showCycle','showLattice','showOuterVerts','showOppositeHull','showAlignedFaces','showHullCurve','showVertices','axis0','axis1','axis2','axis3','axis4','axis5'])$(id).addEventListener('change',apply);
+$('alignFamily').addEventListener('change',()=>{
+  // Changing the list of available presets must not move the camera.
+  // It only rebuilds the selector and clamps its displayed index.
+  currentAlignment=0;
+  rebuildAlignmentSubset();
+});
+$('alignIndex').addEventListener('input',()=>applyAlignment(+$('alignIndex').value));
+$('prevAlign').onclick=()=>applyAlignment(currentAlignment-1);
+$('nextAlign').onclick=()=>applyAlignment(currentAlignment+1);
+canvas.addEventListener('pointerdown',e=>{drag=true;lx=e.clientX;ly=e.clientY;canvas.setPointerCapture(e.pointerId)});canvas.addEventListener('pointerup',()=>drag=false);canvas.addEventListener('pointermove',e=>{if(!drag)return;yaw+=(e.clientX-lx)*.006;pitch=Math.max(-1.5,Math.min(1.5,pitch+(e.clientY-ly)*.006));lx=e.clientX;ly=e.clientY;});canvas.addEventListener('wheel',e=>{e.preventDefault();zoom*=Math.exp(e.deltaY*.001);zoom=Math.max(radius*.08,Math.min(radius*40,zoom));},{passive:false});
+$('geometry').addEventListener('change',()=>{geometryUI();cameraInitialized=false;apply();zoom=radius*2.65;});
+for(const id of ['e8Shell','e8Projection'])$(id).addEventListener('change',()=>{cameraInitialized=false;apply();zoom=radius*2.65;});
+generateAlignments();geometryUI();yaw=-.72;pitch=.48;apply();zoom=radius*2.65;
+requestAnimationFrame(render);
+})();
+</script>
+
+
+
+</body></html>
