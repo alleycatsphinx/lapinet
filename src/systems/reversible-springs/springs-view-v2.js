@@ -6,6 +6,7 @@ import {SPRING_PRESETS,DEMO_NAMES} from './springs-presets-v2.mjs';
 
 const $=id=>document.getElementById(id);
 const canvas=$('view');
+const embedded=new URLSearchParams(location.search).get('embed')==='1';
 const status=$('status');
 const ticks=$('ticks');
 const gpuLabel=$('gpu');
@@ -20,7 +21,10 @@ let contactMarkPipeline=null,contactMarkUniform=null,contactMarkBuffer=null,cont
 let marksTick=-1,marksCurrent=-1;
 let activeDemo='springs';
 const U=()=>globalThis.GPUBufferUsage;
-function note(message){status.textContent=message;}
+function note(message){
+ status.textContent=message;
+ if(embedded)status.classList.toggle('preview-notice',/error|failed|unavailable|does not provide|device lost/i.test(message));
+}
 function fixtureSettings(){
  let side=Number($('grid').value);
  const mode=$('connectivity').value,shape=$('shape').value;
@@ -504,6 +508,7 @@ function render(){
  pass.end();device.queue.submit([enc.finish()]);
 }
 function frame(now){
+ if(embedded&&document.hidden){requestAnimationFrame(frame);return;}
  try{
   if(playing&&solver){
    // Both directions use the same exact GPU solver and live coefficient history.
@@ -754,7 +759,7 @@ async function start(){
   resize();
   $('orthographicCamera').checked=false; // Projective view is the startup default.
   activatePreset('flock',{autoplay:false,build:false});
-  await reset({autoplay:true});
+  await reset({autoplay:!embedded});
   requestAnimationFrame(frame);
  }catch(e){note('WebGPU initialization failed: '+e.message);console.error(e)}
 }
