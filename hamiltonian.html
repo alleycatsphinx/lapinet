@@ -1,0 +1,571 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Lapinet · Q6 Hamiltonian Cycles</title><link rel="stylesheet" href="springs-v2.css"><style>:root{--foreground:#1d3440;--card:#fff;--card-foreground:#1d3440;--border:#b9c9cd;--muted-foreground:#65717d;--muted:#e7eef0;--font-sans:ui-monospace,SFMono-Regular,Menlo,monospace;--viz-series-1:#267c94;--viz-series-2:#a45140;--viz-series-3:#7f6a36;--viz-series-4:#3c8268;--viz-series-5:#7166a0;--viz-series-6:#4c687c}body{height:auto}.layout{height:auto;min-height:calc(100vh - 67px)}.lab{padding:24px;min-width:0}.lab h2{font-size:21px;letter-spacing:-.05em}.lab p{max-width:78ch}aside{max-height:calc(100dvh - 67px);position:sticky;top:0}textarea{width:100%;font:inherit;overflow-wrap:anywhere;border:1px solid var(--line);padding:10px;border-radius:5px}pre{white-space:pre-wrap;overflow-wrap:anywhere}#bits{font-size:10px;line-height:1.65;overflow:auto;white-space:pre}@media(max-width:950px){aside{position:static;max-height:none}}</style></head><body><header><div><h1>HAMILTONIAN CYCLES / Q6</h1><small>CYCLES · MATHEMATICAL INVESTIGATION / BITWISE REPRESENTATIONS</small></div><nav><a href="./">Overview</a><a href="lattice.html">Lattice laboratory</a><a href="springs.html">Springs</a></nav></header><main class="layout"><article class="lab"><h2>From six bits to constrained Hamiltonian cycles</h2><p>Every vertex is a six-bit address. A cycle is a sequence of single-bit XOR operations that visits each of the 64 vertices exactly once and closes. A fixed golden-ratio projection gives a separate geometric restriction: selected edges must avoid the 120 strict interior crossing pairs. Explore the original reduced-counter microscope below; it uses a fixed verified witness, independent of the editable word audit on the right.</p><div id="q6-bitwise-microscope">
+  <style>
+    #q6-bitwise-microscope {
+      color: var(--foreground);
+      font-family: var(--font-sans, ui-sans-serif, system-ui, sans-serif);
+      width: 100%;
+    }
+    #q6-bitwise-microscope * { box-sizing: border-box; }
+    #q6-bitwise-microscope .q6-toolbar,
+    #q6-bitwise-microscope .q6-controls,
+    #q6-bitwise-microscope .q6-detail,
+    #q6-bitwise-microscope .q6-tabs {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    #q6-bitwise-microscope .q6-toolbar {
+      justify-content: space-between;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+    #q6-bitwise-microscope .q6-tabs { flex-wrap: wrap; }
+    #q6-bitwise-microscope button,
+    #q6-bitwise-microscope select,
+    #q6-bitwise-microscope input {
+      color: var(--foreground);
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 9px;
+      font: inherit;
+    }
+    #q6-bitwise-microscope button { cursor: pointer; }
+    #q6-bitwise-microscope button[aria-current="step"],
+    #q6-bitwise-microscope button[aria-pressed="true"] {
+      background: color-mix(in srgb, var(--viz-series-1) 18%, var(--card));
+      border-color: var(--viz-series-1);
+    }
+    #q6-bitwise-microscope button:disabled { opacity: .42; cursor: default; }
+    #q6-bitwise-microscope .q6-controls {
+      min-height: 38px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+      color: var(--muted-foreground);
+    }
+    #q6-bitwise-microscope .q6-controls label {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+    #q6-bitwise-microscope .q6-controls input[type="range"] {
+      width: min(360px, 60vw);
+      padding: 0;
+    }
+    #q6-bitwise-microscope .q6-frame {
+      background: var(--card);
+      color: var(--card-foreground);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+    #q6-bitwise-microscope svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      min-height: 310px;
+    }
+    #q6-bitwise-microscope svg text {
+      fill: var(--card-foreground);
+      font-family: inherit;
+      font-weight: 400;
+    }
+    #q6-bitwise-microscope svg .q6-muted { fill: var(--muted-foreground); }
+    #q6-bitwise-microscope svg .q6-structure {
+      stroke: var(--border);
+      fill: none;
+      stroke-width: 1.2;
+    }
+    #q6-bitwise-microscope svg .q6-node {
+      stroke: var(--border);
+      stroke-width: 1.2;
+      fill: var(--card);
+    }
+    #q6-bitwise-microscope .q6-detail {
+      min-height: 42px;
+      padding: 10px 12px;
+      border-top: 1px solid var(--border);
+      justify-content: space-between;
+      flex-wrap: wrap;
+    }
+    #q6-bitwise-microscope .q6-detail strong { font-weight: 500; }
+    #q6-bitwise-microscope .q6-detail span:last-child {
+      color: var(--muted-foreground);
+    }
+    @media (max-width: 560px) {
+      #q6-bitwise-microscope .q6-toolbar { align-items: flex-start; }
+      #q6-bitwise-microscope .q6-tabs { order: 3; width: 100%; }
+      #q6-bitwise-microscope .q6-tabs button { flex: 1 1 27%; }
+      #q6-bitwise-microscope svg { min-height: 240px; }
+    }
+  </style>
+
+  <div class="q6-toolbar">
+    <button id="q6-prev" type="button" aria-label="Previous explanation step">←</button>
+    <div class="q6-tabs" role="navigation" aria-label="Explanation steps"></div>
+    <button id="q6-next" type="button" aria-label="Next explanation step">→</button>
+  </div>
+  <div class="q6-controls" aria-label="Current visualization controls"></div>
+  <div class="q6-frame">
+    <svg viewBox="0 0 900 440" role="img" aria-label="Interactive explanation of the reduced Q6 Hamiltonian counter"></svg>
+    <div class="q6-detail" aria-live="polite">
+      <strong id="q6-step-name"></strong>
+      <span id="q6-step-detail"></span>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      const root = document.getElementById('q6-bitwise-microscope');
+      const canvas = root.querySelector('svg');
+      const controls = root.querySelector('.q6-controls');
+      const tabs = root.querySelector('.q6-tabs');
+      const prev = root.querySelector('#q6-prev');
+      const next = root.querySelector('#q6-next');
+      const stepName = root.querySelector('#q6-step-name');
+      const stepDetail = root.querySelector('#q6-step-detail');
+      const NS = 'http://www.w3.org/2000/svg';
+
+      const SERIES = [
+        'var(--viz-series-1)', 'var(--viz-series-2)', 'var(--viz-series-3)',
+        'var(--viz-series-4)', 'var(--viz-series-5)', 'var(--viz-series-6)'
+      ];
+      const CROSSINGS = [
+        [0,95],[1,163],[2,143],[6,47],[6,80],[6,166],[7,45],[7,82],[7,146],[8,94],[9,93],
+        [10,13],[10,23],[10,180],[11,81],[11,101],[11,120],[12,83],[12,117],[12,149],[13,23],
+        [13,181],[14,160],[15,162],[16,86],[16,88],[16,151],[17,27],[17,100],[17,183],[19,31],
+        [19,165],[19,185],[20,46],[20,106],[20,119],[21,48],[21,118],[21,174],[22,140],[23,182],
+        [24,141],[25,51],[25,60],[25,176],[27,105],[27,184],[28,30],[28,144],[28,188],[29,110],
+        [29,126],[29,134],[30,147],[30,189],[31,172],[31,186],[33,190],[34,187],[35,191],[41,104],
+        [44,54],[45,105],[45,146],[46,106],[46,144],[47,82],[47,180],[48,119],[48,182],[49,108],
+        [50,85],[51,60],[51,184],[53,145],[59,156],[60,188],[61,133],[70,99],[72,75],[74,164],
+        [80,100],[80,166],[81,101],[81,165],[82,180],[83,120],[83,181],[84,103],[86,88],[86,183],
+        [87,171],[88,185],[89,127],[100,183],[101,166],[105,184],[106,146],[110,151],[110,176],
+        [117,149],[117,172],[118,147],[118,174],[119,182],[120,181],[121,173],[123,131],[125,178],
+        [126,134],[126,186],[128,148],[132,158],[134,189],[144,188],[147,189],[149,174],[151,176],
+        [165,185],[172,186]
+      ];
+      const RADIAL = new Set([18,26,32,37,66,98,109,112,150,154,169,175]);
+      const CYCLE_WORD = '0102010301050121412101213012024020321302040503013202321303141013';
+
+      const popcount = value => {
+        let n = value, count = 0;
+        while (n) { count += n & 1; n >>>= 1; }
+        return count;
+      };
+      const binary = value => value.toString(2).padStart(6, '0');
+      const leftVertices = [], rightVertices = [];
+      for (let v = 0; v < 64; v++) (popcount(v) % 2 ? rightVertices : leftVertices).push(v);
+      const leftIndex = new Map(leftVertices.map((v, i) => [v, i]));
+      const rightIndex = new Map(rightVertices.map((v, i) => [v, i]));
+
+      const edges = [];
+      const edgeId = new Map();
+      for (let v = 0; v < 64; v++) {
+        for (let axis = 0; axis < 6; axis++) {
+          const w = v ^ (1 << axis);
+          if (v < w) {
+            const id = edges.length;
+            edges.push({ id, v, w, axis });
+            edgeId.set(`${v},${w}`, id);
+            edgeId.set(`${w},${v}`, id);
+          }
+        }
+      }
+      const crossingSet = new Set();
+      CROSSINGS.forEach(([a, b]) => {
+        crossingSet.add(`${a},${b}`);
+        crossingSet.add(`${b},${a}`);
+      });
+      const pairs = [];
+      for (let a = 0; a < 6; a++) for (let b = a + 1; b < 6; b++) pairs.push([a, b]);
+      const rows = [];
+      rightVertices.forEach((rv, ri) => {
+        pairs.forEach(([a, b], pairIndex) => {
+          const v0 = rv ^ (1 << a), v1 = rv ^ (1 << b);
+          const e0 = edgeId.get(`${v0},${rv}`), e1 = edgeId.get(`${v1},${rv}`);
+          rows.push({
+            id: rows.length, right: ri, rightVertex: rv, pairIndex, axes: [a, b],
+            left0: leftIndex.get(v0), left1: leftIndex.get(v1), edge0: e0, edge1: e1,
+            radial: Number(RADIAL.has(e0)) + Number(RADIAL.has(e1))
+          });
+        });
+      });
+
+      const cycleVertices = [0];
+      for (const digit of CYCLE_WORD) cycleVertices.push(cycleVertices.at(-1) ^ (1 << Number(digit)));
+      const cycleRows = [];
+      const cycleLeftOrder = [];
+      for (let i = 0; i < 32; i++) {
+        cycleLeftOrder.push(leftIndex.get(cycleVertices[2 * i]));
+        const rv = cycleVertices[2 * i + 1];
+        const axes = [Number(CYCLE_WORD[2 * i]), Number(CYCLE_WORD[2 * i + 1])].sort((a, b) => a - b);
+        cycleRows.push(rows.find(row => row.rightVertex === rv && row.axes[0] === axes[0] && row.axes[1] === axes[1]));
+      }
+
+      const state = { step: 0, right: 0, axes: [0, 3], mask: 'right', phase: 0, trace: 9 };
+      const steps = [
+        ['Split', '64 cube vertices become two equal parity classes'],
+        ['Turn', 'one unordered local choice becomes one contracted edge'],
+        ['Bits', 'sets of 480 turns fit into eight 64-bit words'],
+        ['Conflicts', 'one AND-NOT removes every incompatible turn'],
+        ['DFS', 'three small state objects drive each recursive update'],
+        ['DSU', 'the only global memory is a forest of path components'],
+        ['Count', 'radial weight and loop count land in Z(t,q)']
+      ];
+
+      function S(name, attrs = {}, text = '') {
+        const node = document.createElementNS(NS, name);
+        for (const [key, value] of Object.entries(attrs)) node.setAttribute(key, value);
+        if (text !== '') node.textContent = text;
+        return node;
+      }
+      function add(name, attrs = {}, text = '', parent = canvas) {
+        const node = S(name, attrs, text);
+        parent.appendChild(node);
+        return node;
+      }
+      function text(x, y, value, attrs = {}) {
+        return add('text', { x, y, ...attrs }, value);
+      }
+      function line(x1, y1, x2, y2, attrs = {}) {
+        return add('line', { x1, y1, x2, y2, ...attrs });
+      }
+      function circle(cx, cy, r, attrs = {}) {
+        return add('circle', { cx, cy, r, ...attrs });
+      }
+      function rect(x, y, width, height, attrs = {}) {
+        return add('rect', { x, y, width, height, ...attrs });
+      }
+      function rowCrosses(a, b) {
+        return [a.edge0, a.edge1].some(x => [b.edge0, b.edge1].some(y => crossingSet.has(`${x},${y}`)));
+      }
+      function selectedRow() {
+        const axes = [...state.axes].sort((a, b) => a - b);
+        return rows.find(row => row.right === state.right && row.axes[0] === axes[0] && row.axes[1] === axes[1]);
+      }
+      function pill(x, y, width, label, color = 'var(--muted)') {
+        rect(x, y, width, 34, { rx: 9, fill: color, stroke: 'var(--border)' });
+        text(x + width / 2, y + 22, label, { 'text-anchor': 'middle' });
+      }
+      function arrow(x1, y1, x2, y2) {
+        line(x1, y1, x2 - 10, y2, { stroke: 'var(--muted-foreground)', 'stroke-width': 1.5 });
+        add('path', { d: `M ${x2 - 10} ${y2 - 5} L ${x2} ${y2} L ${x2 - 10} ${y2 + 5}`, fill: 'none', stroke: 'var(--muted-foreground)', 'stroke-width': 1.5 });
+      }
+
+      function renderSplit() {
+        const leftPos = new Map(), rightPos = new Map();
+        leftVertices.forEach((v, i) => leftPos.set(v, [72 + (i % 4) * 38, 78 + Math.floor(i / 4) * 40]));
+        rightVertices.forEach((v, i) => rightPos.set(v, [714 + (i % 4) * 38, 78 + Math.floor(i / 4) * 40]));
+        edges.forEach(edge => {
+          const even = popcount(edge.v) % 2 === 0 ? edge.v : edge.w;
+          const odd = even === edge.v ? edge.w : edge.v;
+          const [x1, y1] = leftPos.get(even), [x2, y2] = rightPos.get(odd);
+          const active = rightIndex.get(odd) === state.right;
+          line(x1, y1, x2, y2, {
+            stroke: active ? SERIES[0] : 'var(--border)',
+            'stroke-width': active ? 2 : .7,
+            opacity: active ? .95 : .12
+          });
+        });
+        text(128, 42, 'even parity · 32 left vertices', { 'text-anchor': 'middle', 'font-weight': 500 });
+        text(772, 42, 'odd parity · 32 right vertices', { 'text-anchor': 'middle', 'font-weight': 500 });
+        leftVertices.forEach(v => {
+          const [x, y] = leftPos.get(v);
+          const neighbour = (v ^ rightVertices[state.right]) && popcount(v ^ rightVertices[state.right]) === 1;
+          circle(x, y, neighbour ? 7 : 4.5, { fill: neighbour ? SERIES[0] : 'var(--muted)', stroke: 'var(--border)' });
+        });
+        rightVertices.forEach((v, i) => {
+          const [x, y] = rightPos.get(v);
+          circle(x, y, i === state.right ? 9 : 4.5, { fill: i === state.right ? SERIES[0] : 'var(--muted)', stroke: 'var(--border)' });
+        });
+        text(450, 196, '192 edges', { 'text-anchor': 'middle', 'font-weight': 500 });
+        text(450, 220, 'every edge changes parity', { 'text-anchor': 'middle', class: 'q6-muted' });
+        text(450, 262, `selected right vertex ${state.right}`, { 'text-anchor': 'middle' });
+        text(450, 285, `cube label ${binary(rightVertices[state.right])} · six neighbours`, { 'text-anchor': 'middle', class: 'q6-muted' });
+        stepDetail.textContent = `Right ${state.right} has 6 incident cube edges and 15 possible unordered turns.`;
+      }
+
+      function renderTurn() {
+        const row = selectedRow();
+        const cx = 260, cy = 220, radius = 140;
+        const positions = [];
+        for (let a = 0; a < 6; a++) {
+          const angle = -Math.PI / 2 + a * Math.PI / 3;
+          positions.push([cx + radius * Math.cos(angle), cy + radius * Math.sin(angle)]);
+        }
+        positions.forEach(([x, y], axis) => {
+          const active = state.axes.includes(axis);
+          line(cx, cy, x, y, { stroke: active ? SERIES[0] : 'var(--border)', 'stroke-width': active ? 5 : 1.5 });
+          circle(x, y, active ? 20 : 16, { fill: active ? `color-mix(in srgb, ${SERIES[0]} 25%, var(--card))` : 'var(--muted)', stroke: active ? SERIES[0] : 'var(--border)' });
+          text(x, y + 5, String(axis), { 'text-anchor': 'middle', 'font-weight': 500 });
+        });
+        circle(cx, cy, 25, { fill: SERIES[1], stroke: 'var(--border)' });
+        text(cx, cy + 5, 'R', { 'text-anchor': 'middle', 'font-weight': 500 });
+        text(cx, 46, `right ${state.right} · ${binary(row.rightVertex)}`, { 'text-anchor': 'middle', class: 'q6-muted' });
+        arrow(430, 220, 510, 220);
+        const y0 = 160, y1 = 280;
+        line(590, y0, 760, y1, { stroke: SERIES[0], 'stroke-width': 7, 'stroke-linecap': 'round' });
+        circle(590, y0, 24, { fill: `color-mix(in srgb, ${SERIES[0]} 25%, var(--card))`, stroke: SERIES[0] });
+        circle(760, y1, 24, { fill: `color-mix(in srgb, ${SERIES[0]} 25%, var(--card))`, stroke: SERIES[0] });
+        text(590, y0 + 5, `L${row.left0}`, { 'text-anchor': 'middle' });
+        text(760, y1 + 5, `L${row.left1}`, { 'text-anchor': 'middle' });
+        text(675, 205, `row ${row.id}`, { 'text-anchor': 'middle', 'font-weight': 500 });
+        text(675, 229, `edges ${row.edge0} + ${row.edge1}`, { 'text-anchor': 'middle', class: 'q6-muted' });
+        text(675, 253, `radial contribution ${row.radial}`, { 'text-anchor': 'middle', class: 'q6-muted' });
+        stepDetail.textContent = `Axes {${row.axes.join(',')}} produce URow { right:${row.right}, left0:${row.left0}, left1:${row.left1}, edge0:${row.edge0}, edge1:${row.edge1} }.`;
+      }
+
+      function maskFor(row) {
+        if (state.mask === 'available') return new Set(rows.map(r => r.id));
+        if (state.mask === 'right') return new Set(rows.filter(r => r.right === row.right).map(r => r.id));
+        if (state.mask === 'left0') return new Set(rows.filter(r => r.left0 === row.left0 || r.left1 === row.left0).map(r => r.id));
+        if (state.mask === 'left1') return new Set(rows.filter(r => r.left0 === row.left1 || r.left1 === row.left1).map(r => r.id));
+        return new Set(rows.filter(r => r.right === row.right || rowCrosses(row, r)).map(r => r.id));
+      }
+
+      function renderBits() {
+        const row = selectedRow(), active = maskFor(row);
+        const x0 = 92, y0 = 70, cellW = 11.6, cellH = 28;
+        for (let word = 0; word < 8; word++) {
+          text(78, y0 + word * 40 + 18, `word[${word}]`, { 'text-anchor': 'end', class: 'q6-muted' });
+          for (let bit = 0; bit < 64; bit++) {
+            const id = word * 64 + bit;
+            const padding = id >= 480;
+            const selected = id === row.id;
+            rect(x0 + bit * cellW, y0 + word * 40, cellW - 1.3, cellH, {
+              rx: 1.5,
+              fill: padding ? 'var(--muted)' : selected ? SERIES[1] : active.has(id) ? SERIES[0] : 'var(--card)',
+              stroke: padding ? 'var(--border)' : active.has(id) || selected ? 'none' : 'var(--border)',
+              opacity: padding ? .32 : active.has(id) || selected ? .95 : .42
+            });
+          }
+        }
+        text(92, 407, 'bit 0', { class: 'q6-muted' });
+        text(836, 407, 'bit 63', { 'text-anchor': 'end', class: 'q6-muted' });
+        pill(320, 397, 260, `${active.size} of 480 turn bits are 1`, `color-mix(in srgb, ${SERIES[0]} 15%, var(--card))`);
+        const label = {
+          available: 'available', right: `right_rows[${row.right}]`, left0: `left_rows[${row.left0}]`,
+          left1: `left_rows[${row.left1}]`, conflicts: `row_conflicts[${row.id}]`
+        }[state.mask];
+        stepDetail.textContent = `${label} is one UBits value: eight 64-bit words; row ${row.id} is the contrasting bit.`;
+      }
+
+      function renderConflicts() {
+        const row = selectedRow();
+        const x0 = 118, y0 = 76, cw = 23.5, ch = 19;
+        let same = 0, crossing = 0, both = 0;
+        for (let p = 0; p < 15; p++) {
+          text(105, y0 + p * 21 + 13, pairs[p].join('·'), { 'text-anchor': 'end', class: 'q6-muted' });
+          for (let ri = 0; ri < 32; ri++) {
+            const candidate = rows[ri * 15 + p];
+            const isSelected = candidate.id === row.id;
+            const sameRight = candidate.right === row.right;
+            const crosses = rowCrosses(row, candidate);
+            if (!isSelected) {
+              if (sameRight && crosses) both++;
+              else if (sameRight) same++;
+              else if (crosses) crossing++;
+            }
+            const fill = isSelected ? SERIES[0] : sameRight && crosses ? SERIES[3] : sameRight ? SERIES[1] : crosses ? SERIES[2] : 'var(--card)';
+            rect(x0 + ri * cw, y0 + p * 21, cw - 3, ch - 2, {
+              rx: 2, fill, stroke: isSelected || sameRight || crosses ? 'none' : 'var(--border)', opacity: isSelected || sameRight || crosses ? .9 : .32
+            });
+          }
+        }
+        for (let ri = 0; ri < 32; ri += 4) text(x0 + ri * cw + 9, 62, String(ri), { 'text-anchor': 'middle', class: 'q6-muted' });
+        text(495, 38, 'right vertex index →', { 'text-anchor': 'middle', class: 'q6-muted' });
+        const legend = [
+          [SERIES[0], 'selected'], [SERIES[1], 'same right'], [SERIES[2], 'physical crossing'], [SERIES[3], 'both']
+        ];
+        legend.forEach(([color, label], i) => {
+          rect(170 + i * 160, 405, 15, 15, { rx: 3, fill: color });
+          text(192 + i * 160, 417, label, { class: 'q6-muted' });
+        });
+        stepDetail.textContent = `row_conflicts[${row.id}] removes ${same} same-right, ${crossing} crossing, and ${both} overlapping candidates in one mask operation.`;
+      }
+
+      function renderDFS() {
+        const labels = [
+          ['available', 'UBits · 480 flags'],
+          ['tightest constraint', 'right exact-one / left degree-two'],
+          ['candidate row', 'URow · 8 bytes of local data'],
+          ['apply choice', 'mask conflicts · degree++ · DSU union'],
+          ['recurse / undo', 'rollback three tiny state changes']
+        ];
+        labels.forEach(([label, sub], i) => {
+          const x = 32 + i * 174, active = i === state.phase;
+          rect(x, 154, 150, 122, {
+            rx: 13,
+            fill: active ? `color-mix(in srgb, ${SERIES[0]} 18%, var(--card))` : 'var(--card)',
+            stroke: active ? SERIES[0] : 'var(--border)', 'stroke-width': active ? 2.5 : 1.2
+          });
+          text(x + 75, 190, label, { 'text-anchor': 'middle', 'font-weight': 500 });
+          const words = sub.split(' · ');
+          words.forEach((part, j) => text(x + 75, 223 + j * 22, part, { 'text-anchor': 'middle', class: 'q6-muted' }));
+          if (i < labels.length - 1) arrow(x + 150, 215, x + 174, 215);
+        });
+        text(450, 70, 'one recursive node', { 'text-anchor': 'middle', 'font-weight': 500 });
+        text(450, 102, 'local legality stays bitwise; connectivity stays in the DSU', { 'text-anchor': 'middle', class: 'q6-muted' });
+        pill(265, 332, 370, `phase ${state.phase + 1} of 5`, `color-mix(in srgb, ${SERIES[0]} 12%, var(--card))`);
+        stepDetail.textContent = labels[state.phase][1].replace(' · ', ': ');
+      }
+
+      function renderDSU() {
+        const n = 32, cx = 450, cy = 220, radius = 164;
+        const positions = [];
+        for (let i = 0; i < n; i++) {
+          const angle = -Math.PI / 2 + i * 2 * Math.PI / n;
+          positions[cycleLeftOrder[i]] = [cx + radius * Math.cos(angle), cy + radius * Math.sin(angle)];
+        }
+        const degrees = Array(n).fill(0);
+        cycleRows.forEach((row, i) => {
+          const [x1, y1] = positions[row.left0], [x2, y2] = positions[row.left1];
+          const selected = i < state.trace;
+          if (selected) { degrees[row.left0]++; degrees[row.left1]++; }
+          line(x1, y1, x2, y2, {
+            stroke: selected ? SERIES[0] : 'var(--border)',
+            'stroke-width': selected ? 4 : 1,
+            opacity: selected ? .95 : .28
+          });
+        });
+        positions.forEach(([x, y], i) => {
+          const degree = degrees[i];
+          const fill = degree === 2 ? SERIES[1] : degree === 1 ? SERIES[0] : 'var(--card)';
+          circle(x, y, 12, { fill, stroke: 'var(--border)', 'stroke-width': 1.2 });
+          text(x, y + 4, String(i), { 'text-anchor': 'middle' });
+        });
+        const components = state.trace < 32 ? 32 - state.trace : 1;
+        const radial = cycleRows.slice(0, state.trace).reduce((sum, row) => sum + row.radial, 0);
+        pill(330, 190, 240, `${components} DSU component${components === 1 ? '' : 's'}`, `color-mix(in srgb, ${SERIES[0]} 12%, var(--card))`);
+        text(450, 248, `${state.trace} selected turns · ${radial} radial edges so far`, { 'text-anchor': 'middle', class: 'q6-muted' });
+        const closure = state.trace === 32 ? 'the final edge closes the one allowed circuit' : 'an edge within a component would close a premature circuit';
+        stepDetail.textContent = `${closure}; node fill records current degree 0, 1, or 2.`;
+      }
+
+      function renderCount() {
+        const branches = [
+          ['N₀₁', '×6'], ['N₀₃', '×3'], ['N₀₅', '×3'], ['N₁₂', '×3']
+        ];
+        branches.forEach(([name, weight], i) => {
+          const x = 55 + i * 185;
+          rect(x, 70, 140, 70, { rx: 12, fill: `color-mix(in srgb, ${SERIES[i % 3]} 14%, var(--card))`, stroke: SERIES[i % 3] });
+          text(x + 70, 99, name, { 'text-anchor': 'middle', 'font-weight': 500 });
+          text(x + 70, 124, weight, { 'text-anchor': 'middle', class: 'q6-muted' });
+          arrow(x + 70, 140, 450, 194);
+        });
+        pill(335, 195, 230, 'H = 6N₀₁ + 3N₀₃ + 3N₀₅ + 3N₁₂', `color-mix(in srgb, ${SERIES[0]} 14%, var(--card))`);
+        text(450, 273, 'Z(t,q) = Σ legal two-factors  t^(R−4) q^(circuits)', { 'text-anchor': 'middle', 'font-weight': 500 });
+        for (let u = 0; u <= 8; u++) {
+          const x = 176 + u * 69;
+          const active = u === 1;
+          rect(x, 308, 54, 52, { rx: 8, fill: active ? SERIES[0] : 'var(--card)', stroke: active ? SERIES[0] : 'var(--border)' });
+          text(x + 27, 330, `u=${u}`, { 'text-anchor': 'middle' });
+          text(x + 27, 350, active ? 't¹q¹' : '·', { 'text-anchor': 'middle', class: active ? '' : 'q6-muted' });
+        }
+        text(450, 394, 'verified example cycle: R=5 · u=1 · one circuit', { 'text-anchor': 'middle', class: 'q6-muted' });
+        text(450, 421, 'bounded exhaustive result: H(Q₆) ≥ 65,051,448,858', { 'text-anchor': 'middle', 'font-weight': 500 });
+        stepDetail.textContent = 'The executable specializes to q¹ by rejecting every circuit closure except the final one.';
+      }
+
+      function buildControls() {
+        controls.replaceChildren();
+        if (state.step === 0) {
+          const label = document.createElement('label');
+          label.textContent = 'Inspect right vertex';
+          const select = document.createElement('select');
+          rightVertices.forEach((v, i) => {
+            const option = document.createElement('option');
+            option.value = i; option.textContent = `${i} · ${binary(v)}`; option.selected = i === state.right;
+            select.appendChild(option);
+          });
+          select.addEventListener('change', () => { state.right = Number(select.value); render(); });
+          label.appendChild(select); controls.appendChild(label);
+        } else if (state.step === 1) {
+          const hint = document.createElement('span'); hint.textContent = 'Choose two axes'; controls.appendChild(hint);
+          for (let axis = 0; axis < 6; axis++) {
+            const button = document.createElement('button');
+            button.type = 'button'; button.textContent = `axis ${axis}`;
+            button.setAttribute('aria-pressed', state.axes.includes(axis) ? 'true' : 'false');
+            button.addEventListener('click', () => {
+              if (!state.axes.includes(axis)) state.axes = [state.axes[1], axis].sort((a, b) => a - b);
+              render();
+            });
+            controls.appendChild(button);
+          }
+        } else if (state.step === 2) {
+          const label = document.createElement('label'); label.textContent = 'Show mask';
+          const select = document.createElement('select');
+          [
+            ['available','available'], ['right','right_rows'], ['left0','left_rows[left0]'],
+            ['left1','left_rows[left1]'], ['conflicts','row_conflicts']
+          ].forEach(([value, name]) => {
+            const option = document.createElement('option'); option.value = value; option.textContent = name; option.selected = value === state.mask; select.appendChild(option);
+          });
+          select.addEventListener('change', () => { state.mask = select.value; render(); });
+          label.appendChild(select); controls.appendChild(label);
+        } else if (state.step === 3) {
+          const row = selectedRow();
+          const span = document.createElement('span'); span.textContent = `Selected row ${row.id}: right ${row.right}, axes {${row.axes.join(',')}}`; controls.appendChild(span);
+        } else if (state.step === 4) {
+          const button = document.createElement('button'); button.type = 'button'; button.textContent = 'Advance DFS phase';
+          button.addEventListener('click', () => { state.phase = (state.phase + 1) % 5; render(); });
+          controls.appendChild(button);
+        } else if (state.step === 5) {
+          const label = document.createElement('label');
+          const value = document.createElement('span'); value.textContent = `turn ${state.trace} / 32`;
+          const input = document.createElement('input'); input.type = 'range'; input.min = '0'; input.max = '32'; input.value = state.trace;
+          input.addEventListener('input', () => { state.trace = Number(input.value); value.textContent = `turn ${state.trace} / 32`; renderVisual(); });
+          label.append(value, input); controls.appendChild(label);
+        } else {
+          const span = document.createElement('span'); span.textContent = 'The highlighted bin is one verified noncrossing Hamiltonian cycle.'; controls.appendChild(span);
+        }
+      }
+
+      function renderVisual() {
+        canvas.replaceChildren();
+        stepName.textContent = `${state.step + 1}. ${steps[state.step][0]}`;
+        canvas.setAttribute('aria-label', steps[state.step][1]);
+        [renderSplit, renderTurn, renderBits, renderConflicts, renderDFS, renderDSU, renderCount][state.step]();
+        prev.disabled = state.step === 0;
+        next.disabled = state.step === steps.length - 1;
+        [...tabs.children].forEach((button, i) => button.setAttribute('aria-current', i === state.step ? 'step' : 'false'));
+      }
+
+      function render() {
+        buildControls();
+        renderVisual();
+      }
+
+      steps.forEach(([name], i) => {
+        const button = document.createElement('button');
+        button.type = 'button'; button.textContent = `${i + 1} ${name}`;
+        button.addEventListener('click', () => { state.step = i; render(); });
+        tabs.appendChild(button);
+      });
+      prev.addEventListener('click', () => { if (state.step > 0) { state.step--; render(); } });
+      next.addEventListener('click', () => { if (state.step < steps.length - 1) { state.step++; render(); } });
+      render();
+    })();
+  </script>
+</div>
+</article><aside><section><h3>01 / Word audit</h3><p>Enter 63 axis digits (closing axis inferred) or 64 (closure checked). Axis 0 flips the least significant bit. Start is fixed at 000000.</p><textarea id="word" rows="4">5434543254534541243453432434534012324543423532124325324235254130</textarea><div class="buttonrow"><button id="audit" class="primary">Audit</button><button id="example">Reset witness</button></div><pre id="result" class="status"></pre><pre id="bits"></pre></section><section><h3>02 / Representation evolution</h3><p>64 × 6 bits = 384 bits as vertex addresses; 64 axis labels × 3 = 192 bits; with closure inferred, 63 × 3 = 189 bits. These are fixed-width representations, not optimal compression bounds. A 192-bit occupation mask then makes crossings a bitwise predicate.</p><p>Contract the 32 odd-parity vertices into unordered turns: 15 choices each, 480 rows. Select one per odd vertex and enforce degree two at every even vertex. A rollback disjoint-set forest excludes premature loops; 8 × 64-bit words store row domains. A 32 × 16-bit domain representation can also store availability locally.</p></section><section><h3>03 / Exact geometry</h3><p>Use the six generators (1,φ,0), (φ,0,1), (0,1,φ), (−1,φ,0), (φ,0,−1), (0,−1,φ). Arithmetic in Q(φ) avoids floating-point classification of intersections. The 120 exact conflicts are the fixed reference table, not dynamically approximated in the audit.</p><p>Noncrossing means no strict interior crossings between nonadjacent edges in this projection. It does not assert the path is a knot-free embedding in every projection.</p></section><section><h3>04 / Reproducible tools</h3><p><a href="hamiltonian/q6_exact_phi.py">Exact golden arithmetic validator</a><br><a href="hamiltonian/turn_representation_probe.py">Reduced-turn representation audit</a><br><a href="hamiltonian/q6_edge_tables.hpp">Reference conflict table</a></p></section></aside></main><script>
+const pairs=[
+        [0,95],[1,163],[2,143],[6,47],[6,80],[6,166],[7,45],[7,82],[7,146],[8,94],[9,93],
+        [10,13],[10,23],[10,180],[11,81],[11,101],[11,120],[12,83],[12,117],[12,149],[13,23],
+        [13,181],[14,160],[15,162],[16,86],[16,88],[16,151],[17,27],[17,100],[17,183],[19,31],
+        [19,165],[19,185],[20,46],[20,106],[20,119],[21,48],[21,118],[21,174],[22,140],[23,182],
+        [24,141],[25,51],[25,60],[25,176],[27,105],[27,184],[28,30],[28,144],[28,188],[29,110],
+        [29,126],[29,134],[30,147],[30,189],[31,172],[31,186],[33,190],[34,187],[35,191],[41,104],
+        [44,54],[45,105],[45,146],[46,106],[46,144],[47,82],[47,180],[48,119],[48,182],[49,108],
+        [50,85],[51,60],[51,184],[53,145],[59,156],[60,188],[61,133],[70,99],[72,75],[74,164],
+        [80,100],[80,166],[81,101],[81,165],[82,180],[83,120],[83,181],[84,103],[86,88],[86,183],
+        [87,171],[88,185],[89,127],[100,183],[101,166],[105,184],[106,146],[110,151],[110,176],
+        [117,149],[117,172],[118,147],[118,174],[119,182],[120,181],[121,173],[123,131],[125,178],
+        [126,134],[126,186],[128,148],[132,158],[134,189],[144,188],[147,189],[149,174],[151,176],
+        [165,185],[172,186]
+      ];const word=document.getElementById('word'),result=document.getElementById('result'),bits=document.getElementById('bits'),witness=word.value;
+const edgeMap=new Map();let e=0;for(let v=0;v<64;v++)for(let a=0;a<6;a++){let w=v^(1<<a);if(v<w){edgeMap.set(v+','+w,e);edgeMap.set(w+','+v,e++);}}
+function audit(){let s=word.value.replace(/\s/g,'');bits.textContent='';if(!/^[0-5]{63,64}$/.test(s)){result.textContent='Expected 63 or 64 axis digits 0–5.';return;}let v=0,vs=[0],es=[],seen=1n;for(let i=0;i<63;i++){let w=v^(1<<Number(s[i]));if(seen&(1n<<BigInt(w))){result.textContent='Repeated vertex at step '+(i+1);return;}seen|=1n<<BigInt(w);es.push(edgeMap.get(v+','+w));v=w;vs.push(v);}if(!v||(v&(v-1))){result.textContent='Last vertex is not a neighbor of origin.';return;}let close=31-Math.clz32(v);if(s.length===64&&Number(s[63])!==close){result.textContent='Closing axis must be '+close;return;}es.push(edgeMap.get(v+',0'));let mask=0n;for(let id of es)mask|=1n<<BigInt(id);let hits=pairs.filter(([a,b])=>(mask&(1n<<BigInt(a)))&&(mask&(1n<<BigInt(b))));result.textContent='64/64 unique vertices · closure axis '+close+'\n64 selected edges · '+hits.length+' strict crossing pairs\n'+(hits.length?'Hamiltonian; projected crossing(s)':'PASS · noncrossing Hamiltonian witness')+'\nPacked 63-axis word: 189 bits';bits.textContent=Array.from({length:6},(_,a)=>'axis '+a+'  '+vs.map(v=>(v>>a)&1).join('')).join('\n');}
+document.getElementById('audit').onclick=audit;document.getElementById('example').onclick=()=>{word.value=witness;audit()};audit();
+</script></body></html>
