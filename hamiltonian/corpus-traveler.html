@@ -1,0 +1,511 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Root 6-Cube Cycle Corpus Traveler v9</title>
+<style>
+:root{color-scheme:dark}
+html,body{margin:0;height:100%;overflow:hidden;background:#05060a;color:#e8edf5;font:13px/1.35 system-ui,-apple-system,Segoe UI,sans-serif}
+canvas{display:block;width:100vw;height:100vh;cursor:grab}
+canvas:active{cursor:grabbing}
+#ui{position:fixed;left:12px;top:12px;width:370px;max-height:calc(100vh - 24px);overflow:auto;padding:12px;border:1px solid #2c3446;border-radius:12px;background:rgba(8,10,16,.88);backdrop-filter:blur(9px);box-shadow:0 12px 40px rgba(0,0,0,.35)}
+#ui h1{margin:0 0 8px;font-size:14px;font-weight:700}
+.row{display:grid;grid-template-columns:122px 1fr 58px;gap:8px;align-items:center;margin:7px 0}
+.twobtn{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:7px 0}
+.threebtn{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:7px 0}
+label{color:#b9c3d5}
+input,select,button{width:100%;box-sizing:border-box;accent-color:#82d8ff}
+button{padding:7px 8px;border:1px solid #39445c;border-radius:8px;color:#e8edf5;background:#151b29}
+button:hover{background:#1d2638}
+.val{text-align:right;font-variant-numeric:tabular-nums}
+#diag{position:fixed;right:12px;top:12px;width:370px;max-height:calc(100vh - 132px);overflow:auto;padding:12px;border:1px solid #2c3446;border-radius:12px;background:rgba(8,10,16,.88);backdrop-filter:blur(9px);box-shadow:0 12px 40px rgba(0,0,0,.38);font-variant-numeric:tabular-nums}
+#bitsPanel{position:fixed;left:394px;right:394px;bottom:12px;height:92px;padding:8px 10px;border:1px solid #2c3446;border-radius:12px;background:rgba(8,10,16,.72);backdrop-filter:blur(7px);box-shadow:0 12px 40px rgba(0,0,0,.28);overflow:hidden}
+.good{color:#9affb0}.bad{color:#ff9a9a}.warn{color:#ffd27d}.muted{color:#8793aa}
+.small{font-size:12px;color:#8793aa}
+table{border-collapse:collapse;width:100%;font-size:11px;margin-top:8px}
+td,th{border-bottom:1px solid rgba(255,255,255,.08);padding:3px 5px;text-align:left}
+@media(max-width:1050px){#diag{left:12px;right:12px;top:auto;bottom:120px;width:auto;max-height:28vh}#bitsPanel{left:12px;right:12px}#ui{width:340px}}
+:root{color-scheme:light}html,body{background:#f2f7f8;color:#1d3440}#ui,#diag,#bitsPanel{background:#fff;border-color:#d5e3e7;box-shadow:none;color:#1d3440}label,.small,.muted{color:#65717d}button,input,select{color:#1d3440;background:#fff;border-color:#d5e3e7}button:hover{background:#e7eff2}.good{color:#17664d}.bad{color:#aa3636}.warn{color:#966b20}#ui{left:auto;right:12px}#diag{right:auto;left:12px} </style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="ui">
+<h1>Root 6-Cube Cycle Corpus Traveler v9</h1><p><a href="../hamiltonian.html">← Research explainer</a> · Historical tool / work in progress</p>
+<div class="small">Corpus normalized: every path begins at 0; choose prefix metric to re-sort.</div>
+
+<div class="row"><label>Cycle</label><input id="cycleIndex" type="range" min="0" max="0" step="1" value="0"><span class="val" id="cycleIndexV"></span></div>
+<div class="row"><label>Prefix metric</label><select id="prefixMetric">
+<option value="xor" selected>xor powers</option>
+<option value="axis">axis index</option>
+<option value="phi">φ powers</option>
+<option value="iphi">inverse φ</option>
+<option value="centeredPhi">centered φ</option>
+</select><span></span></div>
+
+<div class="row"><label>Find hash/name</label><input id="search" placeholder="C-10555597 or hash"><button id="findBtn">find</button></div>
+<div class="threebtn"><button id="prevCycle">prev</button><button id="nextCycle">next</button><button id="randomCycle">random</button></div>
+
+<div class="row"><label>Travel step</label><input id="step" type="range" min="0" max="64" step="1" value="64"><span class="val" id="stepV"></span></div>
+<div class="threebtn"><button id="backStep">◀ step</button><button id="play">play</button><button id="fwdStep">step ▶</button></div>
+<div class="row"><label>Play speed</label><input id="speed" type="range" min="1" max="60" step="1" value="16"><span class="val" id="speedV"></span></div>
+
+<div class="row"><label>View path shift</label><input id="pathShift" type="range" min="0" max="63" step="1" value="0"><span class="val" id="pathShiftV"></span></div>
+<div class="row"><label>Zoom</label><input id="zoom" type="range" min="70" max="900" step="1" value="335"><span class="val" id="zoomV"></span></div>
+<div class="row"><label>Object Y</label><input id="objectYaw" type="range" min="0" max="6.28318" step=".001" value="0"><span class="val" id="objectYawV"></span></div>
+<div class="row"><label>Camera</label><select id="camera"><option value="ortho" selected>orthographic</option><option value="persp">perspective</option></select><span></span></div>
+<div class="row"><label>Tolerance</label><input id="tol3d" type="range" min="0.000001" max="0.01" step="0.0001" value="0.000001"><span class="val" id="tol3dV"></span></div>
+
+<label><input id="showCubeEdges" type="checkbox" checked> cube edges</label><br>
+<label><input id="showFullCycle" type="checkbox" checked> full cycle ghost</label><br>
+<label><input id="showTraversal" type="checkbox" checked> traveled prefix</label><br>
+<label><input id="showVertices" type="checkbox" checked> vertices</label><br>
+<label><input id="showLabels" type="checkbox"> vertex labels</label><br>
+<label><input id="showBinary" type="checkbox" checked> binary strip</label><br>
+<label><input id="showBadEdges" type="checkbox" checked> mark invalid/intersecting edges</label><br>
+
+<div class="twobtn"><button id="resetView">reset view</button><button id="verifyAll">verify all</button></div>
+<div class="twobtn"><button id="auditAutos">automorphism audit</button><button id="exportOrbit">export orbit</button></div>
+<div class="twobtn"><button id="exportBad">export bad report</button><button id="loadFileBtn">load JSON</button></div>
+<input id="fileInput" type="file" accept=".json,application/json" style="display:none"/>
+
+<div class="small">Keyboard: ←/→ cycle, [/]/space travel, V verify. Right panel shows details; bottom strip shows looped rainbow bits; cycles are rotated to start at 0; prefix metric selector re-sorts by xor, axis, φ, inverse φ, or centered φ; full cube edges are brighter; automorphism audit finds projection-safe cube symmetries and current-cycle orbit. Embedded public sample: 12 of 7045 historical cycles. Load a local JSON corpus to explore more.</div>
+</div>
+
+<div id="diag"></div>
+<div id="bitsPanel"></div>
+
+<script>
+'use strict';
+
+let corpus = {"exportedAt":"2026-06-21T16:29:29.664Z","normalizedAt":"generated-in-chat","normalization":"Each cycle path was rotated so path[0] == 0; orientation was preserved.","sort":"Default sort is ascending xor-powers prefix-sum rate; in the HTML, the selector can re-sort by axis, phi, inverse phi, or centered phi.","metricDefinitions":{"xor":{"label":"xor powers","weights":{"1":1,"2":2,"4":4,"8":8,"16":16,"32":32}},"axis":{"label":"axis index","weights":{"1":0,"2":1,"4":2,"8":3,"16":4,"32":5}},"phi":{"label":"φ powers","weights":{"1":1,"2":1.618033988749895,"4":2.618033988749895,"8":4.23606797749979,"16":6.854101966249686,"32":11.090169943749476}},"iphi":{"label":"inverse φ","weights":{"1":1,"2":0.6180339887498948,"4":0.38196601125010515,"8":0.23606797749978967,"16":0.14589803375031543,"32":0.09016994374947422}},"centeredPhi":{"label":"centered φ","weights":{"1":-2.618033988749895,"2":-1.618033988749895,"4":-1,"8":1,"16":1.618033988749895,"32":2.618033988749895}}},"cycles":[{"name":"C-9d4d927f","hash":"9d4d927f","path":[0,1,5,7,3,11,27,26,10,8,9,13,15,14,12,4,20,21,23,19,18,2,34,35,33,41,43,42,46,47,39,55,53,37,45,44,60,52,36,38,6,22,54,62,30,31,63,59,51,49,17,25,57,61,29,28,24,16,48,50,58,56,40,32],"source":"stored-cycle mutation","created":"2026-06-21T01:36:05.063Z","family":"freq:12-12-11-10-10-8|end:1|rows:12-12-11-10-9-8","symmetry":0.1,"length":119.83312105318934,"cycle":true,"prefixMetrics":{"xor":{"rate":0.3999902950310559,"early16":0.13664596273291926,"total":644,"min":1,"max":644},"axis":{"rate":0.4354707792207792,"early16":0.18181818181818182,"total":154,"min":0,"max":154},"phi":{"rate":0.4276206320462682,"early16":0.16756762696241623,"total":282.63621460498706,"min":1,"max":282.63621460498706},"iphi":{"rate":0.5776297699804441,"early16":0.30824758355260684,"total":27.665631459994945,"min":1,"max":27.665631459994945},"centeredPhi":{"rate":3.31476624471077,"early16":2.927050983124841,"total":-4.472135954999581,"min":-27.79837387624884,"max":-2.618033988749895}},"prefixRate":0.3999902950310559,"prefixEarly16":0.13664596273291926,"prefixAxisRate":0.4354707792207792,"prefixTotal":644,"normalizedStart":0},{"name":"C-e51c6d53","hash":"e51c6d53","path":[0,1,17,19,23,22,30,28,29,21,20,16,18,26,58,50,51,55,54,52,53,61,60,62,46,42,40,56,48,49,33,37,45,44,36,38,6,7,39,35,3,11,43,47,63,59,27,31,15,14,12,4,5,13,9,41,57,25,24,8,10,2,34,32],"source":"stored-cycle mutation","created":"2026-06-21T04:57:40.876Z","family":"freq:14-12-10-10-9-8|end:1|rows:14-12-10-10-9-7","symmetry":0.07317073170731707,"length":119.83312105318934,"cycle":true,"prefixMetrics":{"xor":{"rate":0.40129449838187703,"early16":0.16019417475728157,"total":618,"min":1,"max":618},"axis":{"rate":0.44003378378378377,"early16":0.1891891891891892,"total":148,"min":0,"max":148},"phi":{"rate":0.4298461992799416,"early16":0.1831204999464933,"total":272.92801067248763,"min":1,"max":272.92801067248763},"iphi":{"rate":0.5657965013432086,"early16":0.30442410126355895,"total":28.90169943749474,"min":1,"max":28.90169943749474},"centeredPhi":{"rate":1.397818268953068,"early16":0.9999999999999999,"total":-11.708203932499371,"min":-25.41640786499873,"max":-1}},"prefixRate":0.40129449838187703,"prefixEarly16":0.16019417475728157,"prefixAxisRate":0.44003378378378377,"prefixTotal":618,"normalizedStart":0},{"name":"C-c68bbc4b","hash":"c68bbc4b","path":[0,2,6,22,18,19,23,21,29,28,20,16,17,49,53,55,54,50,48,52,60,44,40,32,34,42,43,47,46,38,39,35,51,59,63,62,30,26,58,56,24,8,12,14,10,11,15,31,27,25,57,61,45,13,9,41,33,1,3,7,5,37,36,4],"source":"dfs cycle hit","created":"2026-06-21T02:43:39.508Z","family":"freq:20-10-10-9-8-6|end:1|rows:20-10-10-9-7-6","symmetry":0.040268456375838924,"length":119.83312105318934,"cycle":true,"prefixMetrics":{"xor":{"rate":0.40376059322033897,"early16":0.15932203389830507,"total":590,"min":2,"max":590},"axis":{"rate":0.45565878378378377,"early16":0.1891891891891892,"total":148,"min":1,"max":148},"phi":{"rate":0.4362371572729685,"early16":0.18286861589541342,"total":264.45587471748803,"min":1.618033988749895,"max":264.45587471748803},"iphi":{"rate":0.5481941599785699,"early16":0.308242535199353,"total":27.485291572496003,"min":0.6180339887498948,"max":27.485291572496003},"centeredPhi":{"rate":0.9305667523836826,"early16":0.762779679517024,"total":-18.47213595499958,"min":-26.944271909999152,"max":-1}},"prefixRate":0.40376059322033897,"prefixEarly16":0.15932203389830507,"prefixAxisRate":0.45565878378378377,"prefixTotal":590,"normalizedStart":0},{"name":"C-4eaf8a1f","hash":"4eaf8a1f","path":[0,8,10,14,15,11,27,25,29,28,24,26,18,16,17,21,20,22,23,19,3,7,5,1,33,35,51,49,48,32,40,56,60,61,57,59,58,62,30,31,63,55,53,37,45,41,9,13,12,44,46,42,43,47,39,38,6,4,36,52,54,50,34,2],"source":"stored-cycle mutation","created":"2026-06-21T03:52:41.367Z","family":"freq:16-13-12-8-8-6|end:1|rows:16-13-12-8-7-6","symmetry":0.04,"length":119.83312105318934,"cycle":true,"prefixMetrics":{"xor":{"rate":0.4060167910447761,"early16":0.11940298507462686,"total":536,"min":8,"max":536},"axis":{"rate":0.45496323529411764,"early16":0.17647058823529413,"total":136,"min":3,"max":136},"phi":{"rate":0.4379932796655771,"early16":0.158397987611574,"total":245.51160280748888,"min":4.23606797749979,"max":245.51160280748888},"iphi":{"rate":0.5411006599954301,"early16":0.29931274095672444,"total":30.068883707497264,"min":0.23606797749978967,"max":30.068883707497264},"centeredPhi":{"rate":0.7687669893971746,"early16":0.6072243715465978,"total":-30.180339887498945,"min":-35.41640786499873,"max":1}},"prefixRate":0.4060167910447761,"prefixEarly16":0.11940298507462686,"prefixAxisRate":0.45496323529411764,"prefixTotal":536,"normalizedStart":0},{"name":"C-16aa7c39","hash":"16aa7c39","path":[0,4,20,16,24,26,27,11,15,13,9,8,10,14,12,28,29,25,57,59,51,55,53,52,60,44,46,47,43,42,40,41,33,32,36,37,45,61,63,31,30,62,54,22,18,50,58,56,48,49,17,19,3,35,34,2,6,38,39,7,23,21,5,1],"source":"stored-cycle mutation","created":"2026-06-21T12:13:56.839Z","family":"freq:14-12-11-10-8-8|end:1|rows:14-12-11-10-8-7","symmetry":0.06666666666666667,"length":119.83312105318934,"cycle":true,"prefixMetrics":{"xor":{"rate":0.40860158862876256,"early16":0.1454849498327759,"total":598,"min":4,"max":598},"axis":{"rate":0.46258802816901406,"early16":0.20422535211267606,"total":142,"min":2,"max":142},"phi":{"rate":0.43970004022512243,"early16":0.1790872667343547,"total":264.45587471748814,"min":2.618033988749895,"max":264.45587471748814},"iphi":{"rate":0.527875542892033,"early16":0.2689058692575362,"total":29.95742752749558,"min":0.38196601125010515,"max":29.95742752749558},"centeredPhi":{"rate":0.86073251624024,"early16":0.6432372542187894,"total":-20.94427190999916,"min":-32.41640786499873,"max":0.6180339887498949}},"prefixRate":0.40860158862876256,"prefixEarly16":0.1454849498327759,"prefixAxisRate":0.46258802816901406,"prefixTotal":598,"normalizedStart":0},{"name":"C-dc3c3547","hash":"dc3c3547","path":[0,4,5,7,15,11,9,13,29,31,23,22,30,28,12,14,46,44,60,61,45,47,43,59,63,62,54,55,53,49,51,35,34,32,36,52,48,16,20,21,17,1,33,37,39,38,6,2,3,19,27,25,57,41,40,42,10,26,18,50,58,56,24,8],"source":"stored-cycle mutation","created":"2026-06-21T05:13:34.573Z","family":"freq:14-12-12-9-8-8|end:1|rows:14-12-11-9-8-8","symmetry":0.058823529411764705,"length":119.83312105318934,"cycle":true,"prefixMetrics":{"xor":{"rate":0.41252090301003347,"early16":0.18729096989966554,"total":598,"min":4,"max":598},"axis":{"rate":0.454375,"early16":0.22,"total":150,"min":2,"max":150},"phi":{"rate":0.43982404203056835,"early16":0.2061921686033585,"total":268.9280106724877,"min":2.618033988749895,"max":268.9280106724877},"iphi":{"rate":0.5481796252815202,"early16":0.2654746851677909,"total":27.596747752497688,"min":0.38196601125010515,"max":27.596747752497688},"centeredPhi":{"rate":1.2387413475940876,"early16":0.5991063585226793,"total":-12.472135954999583,"min":-25.94427190999916,"max":-1}},"prefixRate":0.41252090301003347,"prefixEarly16":0.18729096989966554,"prefixAxisRate":0.454375,"prefixTotal":598,"normalizedStart":0},{"name":"C-8979489b","hash":"8979489b","path":[0,2,10,8,12,14,15,13,5,7,6,4,36,37,45,44,46,62,58,59,43,42,34,35,33,32,40,41,9,1,17,25,57,49,48,52,20,22,23,21,53,55,51,19,3,11,27,26,18,50,54,38,39,47,63,61,29,31,30,28,60,56,24,16],"source":"dfs cycle hit","created":"2026-06-21T11:06:39.081Z","family":"freq:14-14-12-10-7-6|end:1|rows:14-14-11-10-7-6","symmetry":0.045454545454545456,"length":119.83312105318934,"cycle":true,"prefixMetrics":{"xor":{"rate":0.41265368852459017,"early16":0.12786885245901639,"total":610,"min":2,"max":610},"axis":{"rate":0.4405381944444444,"early16":0.1597222222222222,"total":144,"min":1,"max":144},"phi":{"rate":0.4357085810080679,"early16":0.15521866123898875,"total":268.9280106724876,"min":1.618033988749895,"max":268.9280106724876},"iphi":{"rate":0.5618784314665425,"early16":0.31852130721644145,"total":29.845971347493897,"min":0.6180339887498948,"max":29.845971347493897},"centeredPhi":{"rate":1.2151262654033943,"early16":1.2115605143318697,"total":-14.180339887498944,"min":-27.652475842498518,"max":-0.6180339887498949}},"prefixRate":0.41265368852459017,"prefixEarly16":0.12786885245901639,"prefixAxisRate":0.4405381944444444,"prefixTotal":610,"normalizedStart":0},{"name":"C-9eda2897","hash":"9eda2897","path":[0,2,6,14,15,31,30,62,63,55,53,52,48,49,57,61,60,44,36,38,39,37,33,1,17,16,20,28,29,21,23,7,3,11,10,42,46,47,43,35,34,50,54,22,18,26,27,19,51,59,58,56,24,25,9,41,45,13,5,4,12,8,40,32],"source":"dfs cycle hit","created":"2026-06-21T00:58:00.317Z","family":"freq:16-14-12-10-6-5|end:1|rows:16-13-12-10-6-5","symmetry":0.037037037037037035,"length":119.83312105318934,"cycle":true,"prefixMetrics":{"xor":{"rate":0.41457988410596025,"early16":0.15562913907284767,"total":604,"min":2,"max":604},"axis":{"rate":0.4479880136986301,"early16":0.1780821917808219,"total":146,"min":1,"max":146},"phi":{"rate":0.43988556688003405,"early16":0.177841687526825,"total":268.4558747174881,"min":1.618033988749895,"max":268.4558747174881},"iphi":{"rate":0.5576562026014539,"early16":0.31750153824421334,"total":29.373835392494325,"min":0.6180339887498948,"max":29.373835392494325},"centeredPhi":{"rate":1.200561271093947,"early16":1.0729490168751576,"total":-13.708203932499371,"min":-25.180339887498945,"max":-1.618033988749895}},"prefixRate":0.41457988410596025,"prefixEarly16":0.15562913907284767,"prefixAxisRate":0.4479880136986301,"prefixTotal":604,"normalizedStart":0},{"name":"C-9080fc89","hash":"9080fc89","path":[0,1,17,16,24,28,30,31,29,25,57,49,51,50,58,56,48,32,33,37,36,38,34,42,40,41,45,61,60,62,63,59,43,47,15,13,5,7,6,2,18,19,27,26,10,14,46,44,12,8,9,11,3,35,39,55,23,21,53,52,54,22,20,4],"source":"dfs cycle hit","created":"2026-06-21T04:35:56.818Z","family":"freq:14-14-11-8-8-8|end:1|rows:14-14-11-8-8-7","symmetry":0.05,"length":119.83312105318934,"cycle":true,"prefixMetrics":{"xor":{"rate":0.41548559479553904,"early16":0.18587360594795538,"total":538,"min":1,"max":538},"axis":{"rate":0.45592350746268656,"early16":0.21641791044776118,"total":134,"min":0,"max":134},"phi":{"rate":0.4440887838179752,"early16":0.2060869921173205,"total":245.5116028074889,"min":1,"max":245.5116028074889},"iphi":{"rate":0.5447454848024893,"early16":0.27138186029191197,"total":31.013155617496423,"min":1,"max":31.013155617496423},"centeredPhi":{"rate":0.7384101352271673,"early16":0.36402146657888107,"total":-29.41640786499873,"min":-34.65247584249852,"max":-1}},"prefixRate":0.41548559479553904,"prefixEarly16":0.18587360594795538,"prefixAxisRate":0.45592350746268656,"prefixTotal":538,"normalizedStart":0},{"name":"C-af7ecf89","hash":"af7ecf89","path":[0,4,5,7,3,2,18,26,30,31,27,59,51,19,23,55,53,49,57,41,40,44,36,37,39,35,43,47,63,62,60,61,45,13,15,11,9,25,29,21,17,1,33,32,34,50,58,42,10,8,12,14,46,38,6,22,54,52,20,28,24,56,48,16],"source":"stored-cycle mutation","created":"2026-06-21T14:50:56.375Z","family":"freq:14-11-10-10-10-8|end:1|rows:14-11-10-10-9-8","symmetry":0.08955223880597014,"length":119.83312105318934,"cycle":true,"prefixMetrics":{"xor":{"rate":0.4158280367231638,"early16":0.2189265536723164,"total":708,"min":4,"max":708},"axis":{"rate":0.44810267857142855,"early16":0.22023809523809523,"total":168,"min":2,"max":168},"phi":{"rate":0.438065371649996,"early16":0.2228323385743845,"total":304.8165544924859,"min":2.618033988749895,"max":304.8165544924859},"iphi":{"rate":0.5745028140536353,"early16":0.2879479143697805,"total":24.429563482495162,"min":0.38196601125010515,"max":24.429563482495162},"centeredPhi":{"rate":-1.261310500771345,"early16":-0.713525491562421,"total":6.472135954999581,"min":-16.090169943749473,"max":6.472135954999581}},"prefixRate":0.4158280367231638,"prefixEarly16":0.2189265536723164,"prefixAxisRate":0.44810267857142855,"prefixTotal":708,"normalizedStart":0},{"name":"C-95dfe387","hash":"95dfe387","path":[0,1,17,19,3,11,9,13,15,47,43,35,39,38,34,42,46,44,60,56,48,52,53,49,33,32,36,4,6,2,10,14,12,28,20,21,29,31,30,62,63,61,45,37,5,7,23,55,54,22,18,26,58,50,51,59,27,25,57,41,40,8,24,16],"source":"stored-cycle mutation","created":"2026-06-21T16:13:26.069Z","family":"freq:12-11-10-10-10-10|end:1|rows:12-11-10-10-10-9","symmetry":0.16216216216216214,"length":119.83312105318934,"cycle":true,"prefixMetrics":{"xor":{"rate":0.4170967125382263,"early16":0.17737003058103976,"total":654,"min":1,"max":654},"axis":{"rate":0.4625,"early16":0.21875,"total":160,"min":0,"max":160},"phi":{"rate":0.4432571583240382,"early16":0.19957061931547865,"total":287.87228258248683,"min":1,"max":287.87228258248683},"iphi":{"rate":0.5379222303013221,"early16":0.2640516653273685,"total":25.957427527495575,"min":1,"max":25.957427527495575},"centeredPhi":{"rate":0.5432421293903965,"early16":0.6773263372359081,"total":-3.552713678800501e-15,"min":-19.326237921249266,"max":0}},"prefixRate":0.4170967125382263,"prefixEarly16":0.17737003058103976,"prefixAxisRate":0.4625,"prefixTotal":654,"normalizedStart":0},{"name":"C-bbc36b6d","hash":"bbc36b6d","path":[0,8,10,11,27,26,30,14,12,13,5,4,20,16,24,28,29,61,63,59,58,50,34,38,46,42,40,56,48,52,36,32,33,35,51,19,3,2,18,22,6,7,39,37,45,44,60,62,54,55,53,21,23,31,15,47,43,41,9,25,57,49,17,1],"source":"dfs cycle hit","created":"2026-06-21T13:31:32.259Z","family":"freq:14-12-10-10-9-8|end:1|rows:14-12-10-9-9-8","symmetry":0.07317073170731707,"length":119.83312105318934,"cycle":true,"prefixMetrics":{"xor":{"rate":0.41801819620253167,"early16":0.14715189873417722,"total":632,"min":8,"max":632},"axis":{"rate":0.4599358974358974,"early16":0.1858974358974359,"total":156,"min":3,"max":156},"phi":{"rate":0.4446497348596444,"early16":0.1754109952200584,"total":281.40014662748723,"min":4.23606797749979,"max":281.40014662748723},"iphi":{"rate":0.5476829142757285,"early16":0.3143958007091923,"total":27.124611797498105,"min":0.23606797749978967,"max":27.124611797498105},"centeredPhi":{"rate":2.553586929413988,"early16":2.8680339887498962,"total":-3.9999999999999982,"min":-17.090169943749473,"max":1}},"prefixRate":0.41801819620253167,"prefixEarly16":0.14715189873417722,"prefixAxisRate":0.4599358974358974,"prefixTotal":632,"normalizedStart":0}]};
+let cycles = corpus.cycles || [];
+
+const canvas=document.getElementById('c'), ctx=canvas.getContext('2d',{alpha:false});
+let W=0,H=0,DPR=1,yaw=0,pitch=0,drag=false,lx=0,ly=0;
+let playing=false,lastTick=0,verifyCache=new Map(),badReport=null,autoAudit=null,orbitExport=null;
+
+const PHI=(1+Math.sqrt(5))/2;
+const ids=['cycleIndex','prefixMetric','search','step','speed','pathShift','zoom','objectYaw','camera','tol3d','showCubeEdges','showFullCycle','showTraversal','showVertices','showLabels','showBinary','showBadEdges'];
+const ui=Object.fromEntries(ids.map(id=>[id,document.getElementById(id)]));
+const vals=['cycleIndex','step','speed','pathShift','zoom','objectYaw','tol3d'].map(id=>[id,document.getElementById(id+'V')]);
+
+function resize(){DPR=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;canvas.width=W*DPR;canvas.height=H*DPR;ctx.setTransform(DPR,0,0,DPR,0,0);draw();}
+addEventListener('resize',resize);
+
+function popcount(x){let c=0;while(x){x&=x-1;c++;}return c;}
+function ham(a,b){return popcount(a^b);}
+function project6(mask){
+  const x=(mask&1)?1:0,y=(mask&2)?1:0,z=(mask&4)?1:0,u=(mask&8)?1:0,v=(mask&16)?1:0,w=(mask&32)?1:0;
+  return [(x-u)+(y+v)*PHI-PHI,(z-w)+(x+u)*PHI-PHI,(y-v)+(z+w)*PHI-PHI];
+}
+const pts3=Array.from({length:64},(_,i)=>project6(i));
+const cubeEdges=[];
+for(let m=0;m<64;m++) for(let a=0;a<6;a++){const n=m^(1<<a); if(m<n) cubeEdges.push([m,n]);}
+const edgeIdByKey=new Map();
+function edgeKey(a,b){return a<b?`${a}-${b}`:`${b}-${a}`;}
+for(let i=0;i<cubeEdges.length;i++) edgeIdByKey.set(edgeKey(cubeEdges[i][0],cubeEdges[i][1]),i);
+function edgeIdBetween(a,b){return edgeIdByKey.has(edgeKey(a,b))?edgeIdByKey.get(edgeKey(a,b)):-1;}
+
+function allPermutations(a){
+  if(a.length<=1) return [a.slice()];
+  const out=[];
+  for(let i=0;i<a.length;i++){
+    const rest=a.slice(0,i).concat(a.slice(i+1));
+    for(const p of allPermutations(rest)) out.push([a[i]].concat(p));
+  }
+  return out;
+}
+const bitPermutations=allPermutations([0,1,2,3,4,5]);
+
+function permuteBits(v,perm){
+  let out=0;
+  for(let i=0;i<6;i++) if(v&(1<<i)) out|=(1<<perm[i]);
+  return out;
+}
+function transformVertex(v,mask,perm){return permuteBits(v,perm)^mask;}
+function transformEdgeId(e,mask,perm){
+  const [a,b]=cubeEdges[e];
+  return edgeIdBetween(transformVertex(a,mask,perm), transformVertex(b,mask,perm));
+}
+function normalizedCycleKey(path){
+  if(!path || path.length!==64) return '';
+  const rot=(arr)=>{
+    const k=arr.indexOf(0);
+    if(k<0) return arr.slice();
+    return arr.slice(k).concat(arr.slice(0,k));
+  };
+  const f=rot(path);
+  const r=rot(path.slice().reverse());
+  const fs=f.join(','), rs=r.join(',');
+  return fs<rs?fs:rs;
+}
+function transformCyclePath(path,mask,perm){
+  return path.map(v=>transformVertex(v,mask,perm));
+}
+function buildKnownCycleKeySet(){
+  const set=new Set();
+  for(const c of cycles) set.add(normalizedCycleKey(c.path));
+  return set;
+}
+function buildConflictPairs(tol){
+  const tol2=tol*tol, pairs=[], set=new Set();
+  for(let i=0;i<cubeEdges.length;i++){
+    const [a,b]=cubeEdges[i];
+    for(let j=0;j<i;j++){
+      const [c,d]=cubeEdges[j];
+      if(a===c||a===d||b===c||b===d) continue;
+      const dsq=closestDistSqSeg3(pts3[a],pts3[b],pts3[c],pts3[d]);
+      if(dsq<=tol2){
+        pairs.push([i,j]);
+        set.add(i<j?`${i}-${j}`:`${j}-${i}`);
+      }
+    }
+  }
+  return {pairs,set};
+}
+function findSafeAutomorphisms(){
+  const tol=+ui.tol3d.value;
+  const conflicts=buildConflictPairs(tol);
+  const safe=[];
+  const t0=performance.now();
+  for(const perm of bitPermutations){
+    for(let mask=0;mask<64;mask++){
+      let ok=true;
+      for(const [a,b] of conflicts.pairs){
+        const ma=transformEdgeId(a,mask,perm), mb=transformEdgeId(b,mask,perm);
+        const key=ma<mb?`${ma}-${mb}`:`${mb}-${ma}`;
+        if(!conflicts.set.has(key)){ok=false;break;}
+      }
+      if(ok) safe.push({mask,perm:perm.slice()});
+    }
+  }
+  return {safe,conflictPairs:conflicts.pairs.length,ms:performance.now()-t0,tol};
+}
+function auditAutomorphisms(){
+  const cyc=currentCycle();
+  const found=findSafeAutomorphisms();
+  const known=buildKnownCycleKeySet();
+  const orbit=new Map();
+  let already=0;
+  for(const op of found.safe){
+    const key=normalizedCycleKey(transformCyclePath(cyc.path,op.mask,op.perm));
+    if(!orbit.has(key)){
+      orbit.set(key,{key,mask:op.mask,perm:op.perm});
+      if(known.has(key)) already++;
+    }
+  }
+  const orbitRows=[...orbit.values()];
+  orbitExport={
+    generatedAt:new Date().toISOString(),
+    cycle:cyc.name||cyc.hash||'cycle',
+    sourceHash:cyc.hash||null,
+    tolerance:found.tol,
+    conflictPairs:found.conflictPairs,
+    safeAutomorphisms:found.safe.length,
+    currentOrbitSize:orbitRows.length,
+    currentOrbitAlreadyInCorpus:already,
+    currentOrbitNewUnderCorpus:orbitRows.length-already,
+    operations:found.safe,
+    orbitRepresentatives:orbitRows
+  };
+  autoAudit=orbitExport;
+  draw();
+}
+function auditHtml(){
+  if(!autoAudit) return '<span class="muted">automorphism audit: not run</span><br>';
+  return `<hr><b>automorphism audit</b><br>`+
+    `projection conflict pairs: ${autoAudit.conflictPairs}; safe affine cube ops: ${autoAudit.safeAutomorphisms}/46080<br>`+
+    `current orbit size: ${autoAudit.currentOrbitSize}; already in corpus: ${autoAudit.currentOrbitAlreadyInCorpus}; new by this orbit: ${autoAudit.currentOrbitNewUnderCorpus}<br>`+
+    `<span class="muted">tol ${autoAudit.tolerance}; generated ${autoAudit.generatedAt}</span><br>`;
+}
+function exportOrbitReport(){
+  if(!orbitExport) auditAutomorphisms();
+  const blob=new Blob([JSON.stringify(orbitExport,null,2)],{type:'application/json'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='root_6cube_automorphism_orbit_audit.json';
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+
+function closestDistSqSeg3(a,b,c,d){
+  const ux=b[0]-a[0],uy=b[1]-a[1],uz=b[2]-a[2],vx=d[0]-c[0],vy=d[1]-c[1],vz=d[2]-c[2],wx=a[0]-c[0],wy=a[1]-c[1],wz=a[2]-c[2];
+  const A=ux*ux+uy*uy+uz*uz,B=ux*vx+uy*vy+uz*vz,C=vx*vx+vy*vy+vz*vz,D=ux*wx+uy*wy+uz*wz,E=vx*wx+vy*wy+vz*wz,EPS=1e-12;
+  let sN,sD=A*C-B*B,tN,tD=sD;
+  if(sD<EPS){sN=0;sD=1;tN=E;tD=C;}
+  else{sN=B*E-C*D;tN=A*E-B*D;if(sN<0){sN=0;tN=E;tD=C;}else if(sN>sD){sN=sD;tN=E+B;tD=C;}}
+  if(tN<0){tN=0;if(-D<0)sN=0;else if(-D>A)sN=sD;else{sN=-D;sD=A;}}
+  else if(tN>tD){tN=tD;if((-D+B)<0)sN=0;else if((-D+B)>A)sN=sD;else{sN=(-D+B);sD=A;}}
+  const sc=Math.abs(sN)<EPS?0:sN/sD,tc=Math.abs(tN)<EPS?0:tN/tD;
+  const dx=wx+sc*ux-tc*vx,dy=wy+sc*uy-tc*vy,dz=wz+sc*uz-tc*vz;
+  return dx*dx+dy*dy+dz*dz;
+}
+
+function rotateObjectY(p){const a=+ui.objectYaw.value,c=Math.cos(a),s=Math.sin(a);return[c*p[0]+s*p[2],p[1],-s*p[0]+c*p[2]];}
+function rotateCamera(p){const cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);const x=p[0],y=p[1],z=p[2];const x1=cy*x+sy*z,z1=-sy*x+cy*z;return[x1,cp*y-sp*z1,sp*y+cp*z1];}
+function viewCenter(){
+  const side=394;
+  const cx=(W>1050)?(side+(W-side*2)/2):W/2;
+  const cy=(H>760)?((H-92)/2):H/2;
+  return [cx,cy];
+}
+function screen(mask){
+  const r=rotateCamera(rotateObjectY(pts3[mask]));
+  const [cx,cy]=viewCenter();
+  if(ui.camera.value==='ortho')return[cx+r[0]*(+ui.zoom.value)*.28,cy-r[1]*(+ui.zoom.value)*.28,r[2]];
+  const d=7,k=(+ui.zoom.value)/(d-r[2]);
+  return[cx+r[0]*k,cy-r[1]*k,r[2]];
+}
+function clamp01(x){return Math.max(0,Math.min(1,x))}
+function lerp(a,b,t){return a+(b-a)*t}
+function mixRGB(A,B,t){return [lerp(A[0],B[0],t),lerp(A[1],B[1],t),lerp(A[2],B[2],t)]}
+function rgbString(c,a=1){return `rgba(${Math.round(c[0])},${Math.round(c[1])},${Math.round(c[2])},${a})`}
+// Zucchini-inspired looped rainbow: warm red start, full-spectrum middle,
+// then a red-violet close instead of stopping at ordinary violet.
+function zucchiniRainbow(t,a=1){
+  t=((t%1)+1)%1;
+  const stops=[
+    [0.00,[255, 54,  70]],  // red
+    [0.13,[255,126,  32]],  // orange
+    [0.27,[255,224,  64]],  // yellow
+    [0.42,[ 72,218,  94]],  // green
+    [0.56,[ 48,224, 205]],  // cyan
+    [0.70,[ 54,132, 255]],  // blue
+    [0.84,[122, 72, 255]],  // violet
+    [1.00,[238, 42, 168]]   // red-violet
+  ];
+  for(let i=0;i<stops.length-1;i++){
+    const a0=stops[i][0], a1=stops[i+1][0];
+    if(t>=a0 && t<=a1){
+      const u=(t-a0)/(a1-a0);
+      // smoothstep for softer zucchini-like interpolation
+      const s=u*u*(3-2*u);
+      return rgbString(mixRGB(stops[i][1],stops[i+1][1],s),a);
+    }
+  }
+  return rgbString(stops[stops.length-1][1],a);
+}
+function colorAt(t,a=1){return zucchiniRainbow(t,a)}
+
+function currentCycle(){return cycles[Math.max(0,Math.min(cycles.length-1,+ui.cycleIndex.value))] || {path:[]};}
+function sortCyclesByMetric(metric){
+  const current=currentCycle();
+  const currentKey=current.hash || current.name || '';
+  cycles.sort((a,b)=>{
+    const A=a.prefixMetrics?.[metric] || a.prefixMetrics?.xor || {rate:0,early16:0};
+    const B=b.prefixMetrics?.[metric] || b.prefixMetrics?.xor || {rate:0,early16:0};
+    return A.rate-B.rate || A.early16-B.early16 || ((a.hash||'')<(b.hash||'')?-1:1);
+  });
+  const idx=cycles.findIndex(c=>(c.hash||c.name||'')===currentKey);
+  if(idx>=0) ui.cycleIndex.value=idx;
+  ui.cycleIndex.max=Math.max(0,cycles.length-1);
+}
+function metricLabel(metric){
+  return corpus.metricDefinitions?.[metric]?.label || metric;
+}
+function shiftedPath(path){if(!path.length)return path;const k=((+ui.pathShift.value)%path.length+path.length)%path.length;return path.slice(k).concat(path.slice(0,k));}
+
+function verifyCycle(cyc){
+  if(!cyc || !Array.isArray(cyc.path)) return {ok:false,reason:'missing path'};
+  const path=cyc.path, tol=+ui.tol3d.value, tol2=tol*tol;
+  const seen=new Set(path), badSteps=[], badIntersections=[], lens=[];
+  if(path.length!==64) return {ok:false,reason:'length',pathLength:path.length};
+  if(seen.size!==64) return {ok:false,reason:'duplicate vertices',unique:seen.size};
+  for(let i=0;i<64;i++){
+    const a=path[i],b=path[(i+1)&63];
+    const eid=edgeIdBetween(a,b);
+    if(eid<0) badSteps.push(i);
+    const A=pts3[a],B=pts3[b];
+    lens.push(Math.hypot(B[0]-A[0],B[1]-A[1],B[2]-A[2]));
+  }
+  for(let i=0;i<64;i++){
+    const a=path[i],b=path[(i+1)&63];
+    for(let j=0;j<i;j++){
+      if(Math.abs(i-j)<=1) continue;
+      if(i===63 && j===0) continue;
+      const c=path[j],d=path[(j+1)&63];
+      if(a===c||a===d||b===c||b===d) continue;
+      const dsq=closestDistSqSeg3(pts3[a],pts3[b],pts3[c],pts3[d]);
+      if(dsq<=tol2) badIntersections.push([i,j,Math.sqrt(dsq)]);
+    }
+  }
+  const minLen=Math.min(...lens), maxLen=Math.max(...lens);
+  const uniqueLen=[...new Set(lens.map(x=>x.toFixed(12)))];
+  return {
+    ok:badSteps.length===0 && badIntersections.length===0 && uniqueLen.length===1,
+    badSteps,badIntersections,uniqueLen,lens,minLen,maxLen,
+    fullLength:lens.reduce((a,b)=>a+b,0),
+    storedLength:cyc.length,
+    lengthDelta:(cyc.length==null?NaN:lens.reduce((a,b)=>a+b,0)-cyc.length)
+  };
+}
+function getVerification(cyc){const key=(cyc.hash||cyc.name||ui.cycleIndex.value)+'|'+ui.tol3d.value; if(!verifyCache.has(key)) verifyCache.set(key,verifyCycle(cyc)); return verifyCache.get(key);}
+
+function drawEdge(p,a,b,color,width=1,alpha=1,dash=null){
+  const A=p[a],B=p[b];ctx.save();ctx.globalAlpha=alpha;ctx.strokeStyle=color;ctx.lineWidth=width;if(dash)ctx.setLineDash(dash);ctx.beginPath();ctx.moveTo(A[0],A[1]);ctx.lineTo(B[0],B[1]);ctx.stroke();ctx.restore();
+}
+function drawBinaryStrip(path,step){
+  const panel=document.getElementById('bitsPanel');
+  if(!panel) return;
+  if(!ui.showBinary.checked || !path.length){
+    panel.style.display='none';
+    return;
+  }
+  panel.style.display='block';
+
+  const available = Math.max(160, panel.clientWidth - 96);
+  const gap = 2;
+  const colW = Math.max(5, Math.min(13, Math.floor((available - gap*(path.length-1))/path.length)));
+  const bitW = Math.max(4, colW-2);
+
+  const cols=path.map((v,i)=>{
+    const t=i/Math.max(1,path.length-1);
+    const c=zucchiniRainbow(t,.96);
+    const cd=zucchiniRainbow(t,.33);
+    const glow=zucchiniRainbow(t,.72);
+    let bits='';
+    for(let b=5;b>=0;b--){
+      const on=(v>>b)&1;
+      bits += `<span class="${on?'on':'off'}" style="--bit:${on?c:cd};--edge:${c};"></span>`;
+    }
+    const active=i<step, cur=i===step%64;
+    return `<div class="bitcol ${active?'active':''} ${cur?'cur':''}" style="--col:${c};--glow:${glow};--cw:${colW}px;--bw:${bitW}px;" title="${i}: ${v} / ${v.toString(2).padStart(6,'0')}"><div class="idx">${i}</div><div class="stack">${bits}</div></div>`;
+  }).join('');
+  panel.innerHTML =
+    `<style>
+      #bitsPanel .bitsTitle{position:absolute;left:10px;top:8px;color:#cbd5e8;font-size:10px;line-height:1.15;width:76px}
+      #bitsPanel .bitsRow{position:absolute;left:88px;right:10px;top:8px;bottom:10px;display:flex;align-items:flex-end;justify-content:space-between;gap:${gap}px;overflow:visible}
+      #bitsPanel .bitcol{width:var(--cw);height:72px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;opacity:.42;flex:0 1 var(--cw);min-width:5px}
+      #bitsPanel .bitcol.active{opacity:.98}
+      #bitsPanel .bitcol.cur{filter:drop-shadow(0 0 7px var(--glow))}
+      #bitsPanel .bitcol.cur .idx{color:white}
+      #bitsPanel .idx{font-size:7px;color:var(--col);height:10px;line-height:10px;text-shadow:0 0 5px rgba(0,0,0,.8);transform:rotate(-35deg);transform-origin:center bottom;margin-bottom:2px}
+      #bitsPanel .stack{display:grid;grid-template-rows:repeat(6,7px);gap:1px}
+      #bitsPanel .stack span{width:var(--bw);height:7px;border:1px solid var(--edge);box-sizing:border-box;box-shadow:0 0 4px rgba(0,0,0,.35)}
+      #bitsPanel .stack .on{background:var(--bit)}
+      #bitsPanel .stack .off{background:rgba(0,0,0,.10);opacity:.33}
+      #bitsPanel:before{content:'';position:absolute;left:88px;right:10px;bottom:6px;height:2px;background:linear-gradient(90deg,
+        rgb(255,54,70) 0%,
+        rgb(255,126,32) 13%,
+        rgb(255,224,64) 27%,
+        rgb(72,218,94) 42%,
+        rgb(48,224,205) 56%,
+        rgb(54,132,255) 70%,
+        rgb(122,72,255) 84%,
+        rgb(238,42,168) 100%);
+        opacity:.88;border-radius:99px}
+    </style>
+    <div class="bitsTitle">cycle bits<br>${step}/64</div><div class="bitsRow">${cols}</div>`;
+}
+
+function draw(){
+  vals.forEach(([id,el])=>{if(el) el.textContent=(id==='cycleIndex'?`${+ui.cycleIndex.value+1}/${cycles.length}`:(+ui[id].value).toFixed(id==='step'||id==='speed'||id==='pathShift'||id==='zoom'?0:4));});
+  ctx.fillStyle='#f2f7f8';ctx.fillRect(0,0,W,H);
+  const pts=Array.from({length:64},(_,i)=>screen(i));
+  const cyc=currentCycle(), raw=cyc.path||[], path=shiftedPath(raw), step=Math.min(64,+ui.step.value), ver=getVerification(cyc);
+
+  if(ui.showCubeEdges.checked){for(const [a,b] of cubeEdges)drawEdge(pts,a,b,'rgba(185,215,255,.62)',1.25,.46);}
+  if(ui.showFullCycle.checked && path.length===64){
+    for(let i=0;i<64;i++)drawEdge(pts,path[i],path[(i+1)&63],colorAt(i/63,.35),2,.45);
+  }
+  if(ui.showBadEdges.checked && path.length===64){
+    for(const i of ver.badSteps||[])drawEdge(pts,raw[i],raw[(i+1)&63],'#ff5050',5,.95,[5,4]);
+    for(const pair of (ver.badIntersections||[]).slice(0,20)){
+      drawEdge(pts,raw[pair[0]],raw[(pair[0]+1)&63],'#ffd27d',4,.9,[3,5]);
+      drawEdge(pts,raw[pair[1]],raw[(pair[1]+1)&63],'#ffd27d',4,.9,[3,5]);
+    }
+  }
+  if(ui.showTraversal.checked && path.length===64){
+    for(let i=0;i<step;i++)drawEdge(pts,path[i],path[(i+1)&63],colorAt(i/63,.95),4,.98);
+  }
+  if(path.length===64){
+    const cur=path[step%64], prev=path[(step+63)%64];
+    drawEdge(pts,prev,cur,'rgba(255,255,255,.9)',7,.75);
+    ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(pts[cur][0],pts[cur][1],8,0,Math.PI*2);ctx.fill();
+    ctx.strokeStyle='#000';ctx.lineWidth=2;ctx.stroke();
+  }
+  if(ui.showVertices.checked){
+    for(let i=0;i<64;i++){ctx.fillStyle='rgba(238,246,255,.95)';ctx.beginPath();ctx.arc(pts[i][0],pts[i][1],3,0,Math.PI*2);ctx.fill();}
+  }
+  if(ui.showLabels.checked){
+    ctx.font='10px ui-monospace,SFMono-Regular,Menlo,monospace';
+    for(let i=0;i<64;i++){ctx.strokeStyle='rgba(0,0,0,.9)';ctx.lineWidth=3;ctx.strokeText(String(i),pts[i][0]+5,pts[i][1]-5);ctx.fillStyle='white';ctx.fillText(String(i),pts[i][0]+5,pts[i][1]-5);}
+  }
+  drawBinaryStrip(path,step);
+  renderDiag(cyc,ver,path,step);
+}
+
+function renderDiag(cyc,ver,path,step){
+  const ok=ver.ok?'<span class="good">valid strict cycle</span>':'<span class="bad">INVALID</span>';
+  const close = path.length===64 ? `${path[63]}→${path[0]} / ham=${ham(path[63],path[0])} / len=${ver.lens?ver.lens[63].toFixed(12):'n/a'}` : 'n/a';
+  const rows = path.slice(0,64).map((v,i)=>`<tr ${i===step%64?'style="color:#9affb0"':''}><td>${i}</td><td>${v}</td><td>${v.toString(2).padStart(6,'0')}</td><td>${i<63?path[i]^path[i+1]:path[63]^path[0]}</td></tr>`).join('');
+  document.getElementById('diag').innerHTML =
+    `<b>${cyc.name||cyc.hash||'cycle'}</b> ${ok}<br>`+
+    `<span class="muted">index ${+ui.cycleIndex.value+1}/${cycles.length}; source ${cyc.source||''}; created ${cyc.created||''}</span><br>`+
+    `step ${step}/64; current vertex ${path[step%64]}; closing edge ${close}<br>`+
+    `metric: ${metricLabel(ui.prefixMetric.value)}; prefix rate: ${Number.isFinite(cyc.prefixMetrics?.[ui.prefixMetric.value]?.rate)?cyc.prefixMetrics[ui.prefixMetric.value].rate.toFixed(6):'n/a'}; early16: ${Number.isFinite(cyc.prefixMetrics?.[ui.prefixMetric.value]?.early16)?cyc.prefixMetrics[ui.prefixMetric.value].early16.toFixed(6):'n/a'}; total: ${Number.isFinite(cyc.prefixMetrics?.[ui.prefixMetric.value]?.total)?cyc.prefixMetrics[ui.prefixMetric.value].total.toFixed(6):'n/a'}<br>`+
+    `bad unit steps: ${ver.badSteps?.length??'n/a'}; intersections: ${ver.badIntersections?.length??'n/a'}; unique edge lengths: ${ver.uniqueLen?.length??'n/a'}; edge length: ${ver.uniqueLen?.[0]||'n/a'}<br>`+
+    `closed length: ${ver.fullLength?.toFixed(12)||'n/a'}; stored length: ${Number.isFinite(ver.storedLength)?ver.storedLength.toFixed(12):'n/a'}; delta: ${Number.isFinite(ver.lengthDelta)?ver.lengthDelta.toFixed(12):'n/a'}<br>`+
+    `<span class="muted">family: ${cyc.family||''}</span><br>`+
+    auditHtml()+
+    `<div style="max-height:52vh;overflow:auto"><table><tr><th>i</th><th>v</th><th>bits</th><th>xor</th></tr>${rows}</table></div>`;
+}
+
+function stepDelta(d){ui.step.value=(+ui.step.value+d+65)%65;draw();}
+function cycleDelta(d){ui.cycleIndex.value=(+ui.cycleIndex.value+d+cycles.length)%cycles.length;draw();}
+function findCycle(){
+  const q=ui.search.value.trim().toLowerCase().replace(/^c-/,'');
+  if(!q)return;
+  const idx=cycles.findIndex(c=>(c.hash||'').toLowerCase().includes(q)||(c.name||'').toLowerCase().includes(q)||('c-'+(c.hash||'')).toLowerCase().includes(q));
+  if(idx>=0){ui.cycleIndex.value=idx;draw();}
+}
+function verifyAll(){
+  const old=+ui.cycleIndex.value,bad=[], t0=performance.now();
+  for(let i=0;i<cycles.length;i++){const v=verifyCycle(cycles[i]); if(!v.ok) bad.push({index:i,name:cycles[i].name,hash:cycles[i].hash,badSteps:v.badSteps?.length,badIntersections:v.badIntersections?.length,uniqueLen:v.uniqueLen?.length,reason:v.reason});}
+  badReport={checked:cycles.length,bad,tolerance:+ui.tol3d.value,elapsed:performance.now()-t0};
+  ui.cycleIndex.value=old;
+  alert(`checked ${cycles.length} cycles; invalid: ${bad.length}; elapsed ${(badReport.elapsed/1000).toFixed(2)}s`);
+  draw();
+}
+function exportBad(){
+  if(!badReport) verifyAll();
+  const blob=new Blob([JSON.stringify(badReport,null,2)],{type:'application/json'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='cycle_visual_verification_bad_report.json'; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+}
+function resetCorpus(newCorpus){
+  corpus=newCorpus; cycles=corpus.cycles||[];
+  ui.cycleIndex.max=Math.max(0,cycles.length-1); ui.cycleIndex.value=Math.min(+ui.cycleIndex.value, Math.max(0,cycles.length-1)); ui.step.value=Math.min(+ui.step.value,64); verifyCache.clear(); badReport=null; sortCyclesByMetric(ui.prefixMetric?.value || 'xor'); draw();
+}
+
+canvas.addEventListener('pointerdown',e=>{drag=true;lx=e.clientX;ly=e.clientY;canvas.setPointerCapture(e.pointerId);});
+canvas.addEventListener('pointermove',e=>{if(!drag)return; const dx=e.clientX-lx,dy=e.clientY-ly; lx=e.clientX;ly=e.clientY; yaw+=dx*.006; pitch+=dy*.006; draw();});
+canvas.addEventListener('pointerup',()=>drag=false);
+canvas.addEventListener('wheel',e=>{e.preventDefault();ui.zoom.value=Math.max(+ui.zoom.min,Math.min(+ui.zoom.max,+ui.zoom.value*(e.deltaY>0?.92:1.08)));draw();},{passive:false});
+
+for(const id of ids){ui[id].addEventListener('input',draw);ui[id].addEventListener('change',draw);}
+ui.prefixMetric.addEventListener('change',()=>{sortCyclesByMetric(ui.prefixMetric.value);draw();});
+document.getElementById('prevCycle').onclick=()=>cycleDelta(-1);
+document.getElementById('nextCycle').onclick=()=>cycleDelta(1);
+document.getElementById('randomCycle').onclick=()=>{ui.cycleIndex.value=Math.floor(Math.random()*cycles.length);draw();};
+document.getElementById('backStep').onclick=()=>stepDelta(-1);
+document.getElementById('fwdStep').onclick=()=>stepDelta(1);
+document.getElementById('findBtn').onclick=findCycle;
+document.getElementById('play').onclick=()=>{playing=!playing;document.getElementById('play').textContent=playing?'pause':'play';requestAnimationFrame(tick);};
+document.getElementById('resetView').onclick=()=>{yaw=0;pitch=0;ui.objectYaw.value=0;draw();};
+document.getElementById('verifyAll').onclick=verifyAll;
+document.getElementById('auditAutos').onclick=auditAutomorphisms;
+document.getElementById('exportOrbit').onclick=exportOrbitReport;
+document.getElementById('exportBad').onclick=exportBad;
+document.getElementById('loadFileBtn').onclick=()=>document.getElementById('fileInput').click();
+document.getElementById('fileInput').onchange=e=>{const f=e.target.files[0]; if(!f)return; const r=new FileReader(); r.onload=()=>{try{resetCorpus(JSON.parse(r.result));}catch(err){alert('JSON load failed: '+err.message);}}; r.readAsText(f);};
+addEventListener('keydown',e=>{if(e.key==='ArrowRight')cycleDelta(1); else if(e.key==='ArrowLeft')cycleDelta(-1); else if(e.key===']')stepDelta(1); else if(e.key==='[')stepDelta(-1); else if(e.key===' '){e.preventDefault();document.getElementById('play').click();} else if(e.key.toLowerCase()==='v')verifyAll();});
+function tick(t){if(!playing)return; if(t-lastTick>1000/(+ui.speed.value)){lastTick=t;stepDelta(1);} requestAnimationFrame(tick);}
+
+ui.cycleIndex.max=Math.max(0,cycles.length-1);
+sortCyclesByMetric(ui.prefixMetric.value);
+resize();
+</script>
+</body>
+</html>
