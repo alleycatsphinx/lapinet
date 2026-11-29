@@ -1,0 +1,693 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reversible Lattice | Noether and Helios Demonstrator</title>
+<style>
+:root{color-scheme:light;--paper:#f6f5f0;--ink:#263441;--muted:#65717d;--line:#ccd3d5;--blue:#2667bb;--red:#bf5a47;--green:#1b7862;--panel:#fffdf9;}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px}
+header{display:flex;align-items:center;justify-content:space-between;padding:13px 21px;border-bottom:1px solid var(--line);background:var(--panel);gap:18px}
+header h1{font-size:16px;font-weight:750;margin:0;letter-spacing:-.04em}
+header small{display:block;font-size:10px;font-weight:500;letter-spacing:.08em;color:var(--muted);margin-top:4px}
+.tag{display:inline-block;border:1px solid var(--line);padding:5px 9px;border-radius:4px;color:var(--muted);font-size:10px;letter-spacing:.05em}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 350px;min-height:calc(100vh - 59px)}
+.view{position:relative;min-height:640px;overflow:hidden}
+#field{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+#field.dragging{cursor:grabbing}
+.visual-top{position:absolute;top:22px;left:25px;pointer-events:none;max-width:360px}
+.visual-top .overline{font-size:10px;letter-spacing:.14em;color:var(--muted)}
+.visual-top h2{font-size:26px;line-height:1.1;margin:9px 0 12px;letter-spacing:-.06em}
+.visual-top p{line-height:1.65;color:#5e6974;font-size:11px;max-width:320px}
+.legend{position:absolute;bottom:18px;left:23px;display:flex;gap:16px;align-items:center;flex-wrap:wrap;font-size:10px;color:var(--muted);pointer-events:none}
+.legend i{display:inline-block;width:19px;height:3px;vertical-align:middle;margin-right:4px}
+#hover{position:absolute;right:17px;bottom:53px;width:290px;max-width:calc(100% - 35px);white-space:pre-wrap;pointer-events:none;border:1px solid #d6dcd9;border-radius:6px;background:#fffef3eF;padding:10px 13px;font-size:10px;line-height:1.65;display:none;box-shadow:0 10px 35px #24304718}
+.tools{position:absolute;right:20px;top:18px;display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end;max-width:52%}
+button{cursor:pointer;border-radius:5px;background:var(--panel);border:1px solid var(--line);padding:9px 11px;font:inherit;font-size:11px;color:var(--ink)}
+button:hover{border-color:var(--blue)}
+button:active{transform:translateY(1px)}
+button.primary{background:var(--ink);color:white;border-color:var(--ink)}
+button.primary:hover{background:#374a5d}
+button:disabled{cursor:default;opacity:.35}
+aside{background:var(--panel);border-left:1px solid var(--line);padding:19px;overflow-y:auto;max-height:calc(100vh - 59px)}
+aside section{border-bottom:1px solid #e4e8e6;padding-bottom:18px;margin-bottom:18px}
+aside section:last-child{border:0}
+h3{font-size:11px;margin:0 0 14px;letter-spacing:.1em;text-transform:uppercase}
+p{line-height:1.7;margin:10px 0}
+.muted{color:var(--muted)}
+.event-row{display:flex;justify-content:space-between;gap:12px;margin:9px 0}
+.event-row strong{font-weight:650}
+.stepnum{font-size:22px;font-weight:700;letter-spacing:-.06em}
+.controls{display:flex;gap:6px;flex-wrap:wrap}
+#scrub{width:100%;margin:15px 0 10px;accent-color:var(--ink)}
+#certificate{border:1px solid #b6d4c6;background:#edf7f0;color:#17664d;border-radius:5px;padding:10px 12px;line-height:1.65}
+#certificate.bad{border-color:#e8bdb5;background:#fff0ec;color:#b13b2b}
+.channel{display:flex;gap:9px;align-items:center;margin:10px 0;padding:8px;border:1px solid #e3e7e5;border-radius:5px}
+.dot{width:11px;height:11px;flex:none;border-radius:50%}
+#explain{font-size:12px;line-height:1.7}
+code{font-size:11px;background:#f0f3f2;padding:2px 4px;white-space:pre-wrap}
+.instructions{font-size:11px;color:var(--muted)}
+details{padding:8px 0}
+summary{cursor:pointer;font-size:11px}
+label{cursor:pointer}
+select{margin-left:8px;border:1px solid var(--line);background:var(--panel);font:inherit;font-size:11px;padding:5px 6px;border-radius:4px;max-width:100%}
+.view-range{width:100%;accent-color:var(--ink)}
+.steer-group{border:1px solid var(--line);border-radius:5px;padding:10px;margin:9px 0}
+.steer-group .steer-title{font-weight:700;margin-bottom:9px}
+.steer-group label{display:flex;justify-content:space-between;gap:6px;font-size:11px;margin-top:9px}
+.steer-group input[type="range"]{width:100%;accent-color:var(--ink)}
+.steer-status{font-size:10px;white-space:pre-wrap;line-height:1.6}
+details h4{margin:15px 0 5px;font-size:11px}
+.matrix{font-size:10px;overflow-x:auto;line-height:1.4;background:#f1f3f1;padding:8px;border-radius:4px}
+input[type="checkbox"]{accent-color:var(--ink)}
+.facts{background:#f1f3f0;border-radius:5px;padding:9px 10px;line-height:1.6;font-size:10px}
+@media(max-width:900px){.layout{display:block} .view{min-height:520px;height:65vh} aside{max-height:none;border-left:0;border-top:1px solid var(--line)}}
+</style>
+</head>
+<body>
+<header>
+ <div><h1>REVERSIBLE LATTICE <span style="font-weight:400">/ a small exact experiment</span></h1>
+ <small>NOETHER + HELIOS | E8 ROOT GEOMETRY / EXACT REVERSIBLE MOTION</small></div>
+</header>
+<main class="layout">
+ <div class="view" id="viewport">
+  <canvas id="field" aria-label="Interactive 3D projection of exact E8 lattice addresses, links, and reversible particle trajectories"></canvas>
+  <div class="visual-top">
+    <div class="overline" id="figureType">FIGURE 01 / E8 ROOT POLYTOPE / GOLDEN R3</div>
+    <h2>Paths through<br>the lattice.</h2>
+    <p>Every site keeps its exact eight-integer address. The 240 roots are the eight-dimensional polytope vertices; this view shows their 3D projection. Drag to orbit, use two fingers to pan, pinch or scroll to zoom.</p>
+  </div>
+  <div class="tools">
+   <button id="less" title="Fewer local lattice shells">- Lattice</button>
+   <button id="more" title="More local lattice shells">+ Lattice</button>
+   <button id="resetcam">Reset view</button>
+   <button id="xy">XY</button><button id="xz">XZ</button><button id="yz">YZ</button>
+   <button id="export" title="Save the current exact-state 3D diagram as a PNG">Export PNG</button>
+  </div>
+  <div class="legend">
+    <span><i style="background:#b1b9b9;height:1px"></i>exact E8 adjacency</span>
+    <span><i style="background:var(--blue)"></i>particle 17</span>
+    <span><i style="background:var(--red)"></i>particle 43</span>
+    <span>cross = exact shared collision site</span>
+  </div>
+  <div id="hover"></div>
+ </div>
+ <aside>
+  <section>
+    <h3>01 / Walk one logical frame</h3>
+    <p><label for="demoMode">Trajectory model</label> <select id="demoMode"><option value="multi" selected>Repeated collisions (up to 5 particles)</option><option value="pair">One binary collision (2 particles)</option></select></p>
+    <div class="facts" id="eventsSummary">Constructing exact trajectories...</div>
+    <div class="event-row"><span class="muted">Event index</span><strong id="frame">24</strong></div>
+    <div class="event-row"><span class="muted">Substep</span><strong id="phase">BEFORE</strong></div>
+    <div class="event-row"><span class="muted">Timeline position</span><span class="stepnum" id="step">1 / 54</span></div>
+    <input id="scrub" type="range" min="0" max="53" value="0" aria-label="Move through exact simulation substeps">
+    <div class="controls">
+     <button id="prev">Back 1</button><button id="next" class="primary">Forward 1</button>
+     <button id="play">Play</button><button id="reverse">Play reverse</button>
+    </div>
+    <p id="explain"></p>
+  </section>
+  <section>
+    <h3>02 / Incoming E8 directions</h3>
+    <p class="muted">Steer the first two particles. In repeated-collision mode three additional particles rendezvous at later exact sites. Release a slider to recompute the full reversible history.</p>
+    <div class="steer-group">
+      <div class="steer-title"><span style="color:var(--blue)">●</span> Particle 17</div>
+      <label for="incomingAz0">Azimuth <output id="incomingAz0Value">201°</output></label>
+      <input id="incomingAz0" type="range" min="0" max="359" step="1" value="201">
+      <label for="incomingEl0">Elevation <output id="incomingEl0Value">0°</output></label>
+      <input id="incomingEl0" type="range" min="-90" max="90" step="1" value="0">
+    </div>
+    <div class="steer-group">
+      <div class="steer-title"><span style="color:var(--red)">●</span> Particle 43</div>
+      <label for="incomingAz1">Azimuth <output id="incomingAz1Value">45°</output></label>
+      <input id="incomingAz1" type="range" min="0" max="359" step="1" value="45">
+      <label for="incomingEl1">Elevation <output id="incomingEl1Value">-35°</output></label>
+      <input id="incomingEl1" type="range" min="-90" max="90" step="1" value="-35">
+    </div>
+    <div class="facts steer-status" id="incomingStatus">Computing valid incoming channels…</div>
+    <p><button id="resetIncoming">Reset incoming directions</button></p>
+    <p class="muted">Azimuth is measured in the projected XZ plane and elevation toward +Y. The available collision-compatible directions are discrete, so the achieved headings may differ from your requests.</p>
+  </section>
+  <section>
+    <h3>03 / Exact record inspection</h3>
+    <div id="particles"></div>
+    <div class="facts" id="address"></div>
+    <p class="instructions">Move the pointer over a visible node to inspect its exact eight-integer coordinate, including nodes not occupied by particles.</p>
+  </section>
+  <section>
+    <h3>04 / Reversibility certificate</h3>
+    <div id="certificate">Running independent inverse verification...</div>
+    <p>Reverse is not a visual trick: for each event, the inverse transport runs first, then the collision reflection is reapplied to the restored site.</p>
+    <button id="verify">Run full 57,600-reflection audit</button>
+    <button id="exportData">Export exact trace JSON</button>
+    <details><summary>Mathematical mechanics and invariants</summary>
+     <p><code>S[n+1] = T[n]( C[n]( S[n] ) )</code></p>
+     <p><code>S[n] = C[n]^-1( T[n]^-1( S[n+1] ) )</code></p>
+     <p>A root hop uses eight 12-bit modular integers: <code>k'=(k+r[c]) mod 4096</code>. Its integer gate phase is invariant along the selected root, so reversal subtracts that same root at the same event index.</p>
+     <p>A collision uses a root reflection <code>v' = v-(v dot n)n</code> with <code>n dot (vA+vB)=0</code>. This is involutive and preserves pair momentum and quadratic norm. Partner selection uses immutable IDs and exact co-occupancy, not GPU record order.</p>
+     <h4>The exact E8 lattice</h4>
+     <p>The simulation stores eight 12-bit integer lattice coefficients <code>k</code>, not floating-point 3D positions. An integer basis <code>B</code> maps them to eight icosian numerators <code>z = Bk = (a0,b0,...,a3,b3)</code>. The numerators obey the extended Hamming [8,4,4] parity code, and the E8 quadratic form is <code>Q(k) = k^T G k = (z dot z)/2</code>, where <code>G = B^T B / 2</code>. The 240 root channels all have <code>Q(root) = 2</code>.</p>
+     <h4>Golden H4 folding matrix</h4>
+     <p>With <code>φ = (1+√5)/2</code>, the icosian-to-H4 map is <code>q = Fφ z</code>, where <code>q_i = (a_i + φ b_i)/2</code>. Written explicitly, this 4-by-8 real folding matrix is:</p>
+     <pre class="matrix">          [1 φ 0 0 0 0 0 0]
+Fφ = 1/2  [0 0 1 φ 0 0 0 0]
+          [0 0 0 0 1 φ 0 0]
+          [0 0 0 0 0 0 1 φ]</pre>
+     <p>The golden display uses <code>(q1,q2,q3)</code> relative to the collision site, discarding <code>q0</code>. It is therefore a non-injective 8D-to-3D visualization, not an inverse transform or an alteration of the lattice physics. The original eight integers remain authoritative.</p>
+     <h4>Scheduled paths and exact holds</h4>
+     <p>Every colored trajectory segment is the 3D projection of a legal E8 root hop; a ring records a scheduled hold with no change in the exact site. A bend requires a real channel change at one of the numbered exact-site collisions. No smooth or arbitrary direction interpolation is used. The repeated-collision fixture positions extra partners by reversing the same scheduled transport, then verifies the complete multi-particle history with inverse streaming followed by inverse collision.</p>
+     <h4>H4 reflections lifted to integer E8 matrices</h4>
+     <p>The 120 original H4 normals come from the 600-cell and form one half of the 240 E8 root channels; their golden-scaled companions supply the other half. For an H4 root <code>r</code>, reflection in the four real folded coordinates is <code>Rr(q) = q - 2(q dot r)/(r dot r) r</code>. Because the icosian coefficients lie in the golden integer ring <code>Z[φ]</code>, this operation lifts exactly to an integer 8-by-8 matrix <code>Mr</code> on the E8 coefficients. The implementation constructs each column by reflecting <code>B e_j</code> and mapping back through <code>B</code>.</p>
+     <p>The invariants are <code>Mr² = I</code> and <code>Mr^T G Mr = G</code>. A genuine E8 root collision uses the corresponding discrete reflection on the two root velocities, with admissibility chosen so their summed momentum is preserved. The folding matrix itself is not invertible over real 8D space; the lifted lattice reflection is.</p>
+     <p>Exact inverse transport and collisions are independently checked on stored eight-integer states. These certificates do not establish isotropy, thermal relaxation or reversibility of every process in the larger simulation.</p>
+    </details>
+  </section>
+  <section>
+   <h3>05 / Geometry and camera</h3>
+   <p><label for="geometry">Geometry</label><select id="geometry"><option value="root">E8 root polytope (240 vertices)</option><option value="local">Exact local walk patch</option></select></p>
+   <p><label for="projection">R3 display map</label><select id="projection"><option value="orthogonal">Orthogonal E8 to R3</option><option value="golden" selected>Golden H4 to R3</option></select></p>
+   <p><label for="angle">Include links up to <output id="angleValue">55 deg</output> off nearest display axis</label><input class="view-range" id="angle" type="range" min="0" max="55" step="1" value="55" aria-label="Maximum deviation from a display axis"></p>
+   <p class="muted">0 degrees shows only axis-aligned background links; increase the threshold to reveal off-axis lattice directions. Particle trajectories are always visible.</p>
+   <p><label><input type="checkbox" id="lattice" checked> Show lattice links and sites</label></p>
+   <p><label><input type="checkbox" id="hull" checked> E8 polytope edges (6,720 exact)</label></p>
+   <p><label><input type="checkbox" id="spokes" checked> Root-step spokes from collision site</label></p>
+   <p><label><input type="checkbox" id="future" checked> Show upcoming trajectory in faint ink</label></p>
+   <p><label><input type="checkbox" id="fitPaths" checked> Fit full paths (uncheck to inspect root cell)</label></p>
+   <p><label><input type="checkbox" id="holds" checked> Show scheduled holds as rings</label></p>
+   <p><label><input type="checkbox" id="collisions" checked> Show collision sites and event numbers</label></p>
+   <p><label><input type="checkbox" id="axes"> Show three projection axes</label></p>
+   <p><label><input type="checkbox" id="perspective" checked> Apply perspective (on by default)</label></p>
+   <p class="muted">Gosset 4_21 is an 8D polytope with 240 root vertices. The collision site is its interior center, not an extra root vertex. The local patch shows selected legal root translations. Both R3 display maps lose dimensions; neither changes the simulation.</p>
+   <p class="muted">Mathematics and simulation: <strong>Noether and Helios</strong>.</p>
+  </section>
+ </aside>
+</main>
+<script type="module">
+import {
+ buildTimeline,verifyTimeline,localLattice,e8RootPolytope,
+ chooseCollisionChannels,validateAlgebra,
+ DEMO_COLLISION_FRAME,DEMO_SITE,DEMO_IDS,gateFor,projectTo3D
+} from './reversible-lattice-core.mjs';
+import {buildMultiTimeline,verifyMultiTimeline} from './multi-collision-e8.mjs';
+const $=id=>document.getElementById(id);
+const COLORS=['#2667bb','#bf5a47','#267c6b','#936b9b','#aa803b','#586579','#6e8794','#8d806b'];
+let timeline,patch,depth=2,pos=0,run=null,yaw=-0.72,pitch=0.56,zoom=1.25;
+let projectionMode='golden',panX=0,panY=0;
+let W=0,H=0,ctx=$('field').getContext('2d'),scale=1,viewRadius=1;
+const tracks=[];
+function rebuildTracks(){
+ tracks.length=0;
+ const streams=timeline.stages.filter(s=>s.phase==='stream');
+ for(let i=0;i<timeline.ids.length;i++){
+   tracks.push(streams.map(s=>({
+     frame:s.frame,
+     point:projectTo3D(s.records[i].coords,DEMO_SITE,projectionMode)
+   })));
+ }
+}
+function rebuildGeometry(){
+ projectionMode=$('projection').value;
+ patch=$('geometry').value==='root'
+   ?e8RootPolytope({projection:projectionMode})
+   :localLattice(timeline,{depth,projection:projectionMode});
+ rebuildTracks();
+ $('figureType').textContent=$('geometry').value==='root'
+  ?'FIGURE 01 / E8 ROOT POLYTOPE / '+projectionMode.toUpperCase()+' R3'
+  :'FIGURE 01 / LOCAL ROOT WALK / '+projectionMode.toUpperCase()+' R3';
+ $('less').disabled=$('more').disabled=$('geometry').value!=='local';
+ draw();
+}
+function buildCurrent(input=null){
+ const opts={start:18,end:36,seed:17,threshold:3072,incomingAngles:input};
+ return $('demoMode').value==='multi'
+  ?buildMultiTimeline({...opts,targetTurns:3,minTurns:1})
+  :buildTimeline(opts);
+}
+function certificate(){
+ return timeline.mode==='multi'?verifyMultiTimeline(timeline):verifyTimeline(timeline);
+}
+function start(){
+ timeline=buildCurrent();
+ const defaultStep=timeline.stages.findIndex(s=>
+   s.frame===DEMO_COLLISION_FRAME&&s.phase==='before');
+ pos=defaultStep>=0?defaultStep:0;
+ $('scrub').max=timeline.stages.length-1;
+ resetIncomingControls();
+ rebuildGeometry();
+ renderPanel();
+ check();
+ draw();
+}
+function resize(){
+ const box=$('viewport').getBoundingClientRect(),d=Math.min(devicePixelRatio||1,2);
+ W=box.width;H=box.height;
+ $('field').width=Math.max(1,Math.round(W*d));
+ $('field').height=Math.max(1,Math.round(H*d));
+ ctx.setTransform(d,0,0,d,0,0);draw();
+}
+// Every projection subtracts the collision-site address, so pivot is exactly zero.
+function updateCameraExtent(){
+ const p=patch.points.map(n=>n.point);
+ if($('fitPaths').checked)
+   for(const track of tracks)for(const step of track)p.push(step.point);
+ viewRadius=Math.max(.8,...p.map(q=>Math.hypot(...q)));
+ scale=Math.min(W,H)*.35/viewRadius*zoom;
+}
+function project(p){
+ const [a,b,c]=p;
+ const x=a*Math.cos(yaw)-c*Math.sin(yaw);
+ const z=a*Math.sin(yaw)+c*Math.cos(yaw);
+ const y=b*Math.cos(pitch)-z*Math.sin(pitch);
+ const dep=b*Math.sin(pitch)+z*Math.cos(pitch);
+ const perspective=$('perspective').checked
+   ?1/(1+Math.max(-.45,dep/(viewRadius*5))):1;
+ return {
+  x:W*.5+panX+x*scale*perspective,
+  y:H*.53+panY-y*scale*perspective,
+  z:dep,size:perspective
+ };
+}
+function axisDeviation(a,b){
+ const d=[b[0]-a[0],b[1]-a[1],b[2]-a[2]];
+ const length=Math.hypot(...d);
+ if(length<1e-12)return 0;
+ return Math.acos(Math.min(1,Math.max(...d.map(Math.abs))/length))
+   *180/Math.PI;
+}
+function line(a,b,color,width=1,alpha=1){
+ if(!a||!b)return;
+ ctx.save();ctx.globalAlpha=alpha;ctx.strokeStyle=color;ctx.lineWidth=width;
+ ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();
+ ctx.restore();
+}
+function circle(p,r,fill,stroke=null){
+ ctx.beginPath();ctx.arc(p.x,p.y,r,0,2*Math.PI);
+ if(fill){ctx.fillStyle=fill;ctx.fill();}
+ if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=1.7;ctx.stroke();}
+}
+function arrow(a,b,color){
+ if(!a||!b)return;
+ const dx=b.x-a.x,dy=b.y-a.y,l=Math.hypot(dx,dy);
+ if(l<13)return;
+ const x=b.x-dx/l*9,y=b.y-dy/l*9;
+ ctx.strokeStyle=color;ctx.lineWidth=2;ctx.beginPath();
+ ctx.moveTo(x-dx/l*5+dy/l*4,y-dy/l*5-dx/l*4);
+ ctx.lineTo(x,y);
+ ctx.lineTo(x-dx/l*5-dy/l*4,y-dy/l*5+dx/l*4);
+ ctx.stroke();
+}
+function draw(){
+ if(!W||!H||!timeline)return;
+ ctx.clearRect(0,0,W,H);ctx.fillStyle='#f6f5f0';ctx.fillRect(0,0,W,H);
+ updateCameraExtent();
+ const stage=timeline.stages[pos],curFrame=stage.frame;
+ const nodeMap=new Map(patch.points.map(n=>[n.key,n]));
+ const projected=new Map(patch.points.map(n=>[n.key,project(n.point)]));
+ if($('lattice').checked){
+  const maxAngle=Number($('angle').value)+1e-9;
+  const edges=patch.edges.filter(e=>
+   (e.kind!=='polytope'||$('hull').checked)&&
+   (e.kind!=='root-step'||$('spokes').checked)&&
+   axisDeviation(nodeMap.get(e.a).point,nodeMap.get(e.b).point)<=maxAngle
+  ).map(e=>({kind:e.kind,
+   a:projected.get(e.a),b:projected.get(e.b)
+  })).filter(e=>e.a&&e.b).sort((x,y)=>
+   ((x.a.z+x.b.z)/2)-((y.a.z+y.b.z)/2));
+  for(const e of edges){
+   const shell=e.kind==='polytope';
+   line(e.a,e.b,'#7d8a8c',shell?.55:.85,
+     shell?.11:(e.kind==='root-step'?.13:.33));
+  }
+  for(const n of patch.points){
+   const p=projected.get(n.key);
+   circle(p,n.role==='center'?2.7:Math.max(.65,Math.min(1.5,p.size)),
+      n.role==='center'?'#1b2831':'#68787666');
+  }
+ }
+ if($('axes').checked){
+  const o=project([0,0,0]);
+  for(let j=0;j<3;j++){
+   const v=[0,0,0];v[j]=viewRadius*.75;
+   line(o,project(v),['#826cba','#6a9875','#b98e66'][j],1.5,.75);
+  }
+ }
+ const current=stage.records.map(r=>project(
+   projectTo3D(r.coords,DEMO_SITE,projectionMode)));
+ for(let id=0;id<stage.records.length;id++){
+  const pts=tracks[id],color=COLORS[id%COLORS.length];
+  let previous=project(projectTo3D(
+     timeline.stages[0].records[id].coords,DEMO_SITE,projectionMode));
+  for(let k=0;k<pts.length;k++){
+   const pt=project(pts[k].point);
+   const past=pts[k].frame<curFrame||
+       (pts[k].frame===curFrame&&stage.phase==='stream');
+   const visible=past||$('future').checked;
+   const hold=Math.hypot(pt.x-previous.x,pt.y-previous.y)<1e-8;
+   if(visible&&!hold)line(previous,pt,color,past?3:1.3,past?.87:.20);
+   if(visible&&hold&&$('holds').checked){
+    ctx.save();ctx.globalAlpha=past?.8:.22;
+    circle(pt,3.5,null,color);ctx.restore();
+   }
+   if(past&&!hold)arrow(previous,pt,color);
+   previous=pt;
+  }
+  const q=current[id];
+  circle(q,7,'#fffefa',color);
+  circle(q,4.5,color);
+  ctx.fillStyle=color;ctx.font='bold 11px ui-monospace,monospace';
+  ctx.fillText(String(stage.records[id].id),q.x+10,q.y-11);
+ }
+ // Mark exact shared collision with a radial cross.
+ const hit=project(projectTo3D(DEMO_SITE,DEMO_SITE,projectionMode));
+ ctx.save();ctx.strokeStyle='#202f3b';ctx.lineWidth=1.7;
+ for(let j=0;j<4;j++){
+  const a=j*Math.PI/4;
+  ctx.beginPath();ctx.moveTo(hit.x+Math.cos(a)*6,hit.y+Math.sin(a)*6);
+  ctx.lineTo(hit.x+Math.cos(a)*12,hit.y+Math.sin(a)*12);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(hit.x-Math.cos(a)*6,hit.y-Math.sin(a)*6);
+  ctx.lineTo(hit.x-Math.cos(a)*12,hit.y-Math.sin(a)*12);ctx.stroke();
+ }
+ ctx.restore();
+ if($('collisions').checked){
+  for(const f of timeline.frames)for(const e of f.changes){
+   const pt=project(projectTo3D(e.site,DEMO_SITE,projectionMode));
+   ctx.save();ctx.globalAlpha=f.frame<=curFrame?.95:.28;
+   circle(pt,4.5,'#263441');
+   ctx.font='bold 10px ui-monospace,monospace';
+   ctx.fillStyle='#263441';ctx.fillText(String(f.frame),pt.x+8,pt.y-9);
+   ctx.restore();
+  }
+ }
+ // Inspection target list includes exact sites and current particle states.
+ window.__hoverSites=[...stage.records.map(r=>({point:project(
+   projectTo3D(r.coords,DEMO_SITE,projectionMode)),coords:r.coords,id:r.id})),
+ ...patch.points.map(n=>({point:project(n.point),coords:n.coords}))];
+}
+function formatAngle(n){return (Math.round(n*10)/10).toFixed(1);}
+function updateIncomingLabels(){
+ for(let i=0;i<2;i++){
+  for(const code of ['Az','El']){
+   const id='incoming'+code+i;
+   $('incoming'+code+i+'Value').textContent=$(
+      id).value+'°';
+  }
+ }
+}
+function showIncomingSelection(){
+ const s=timeline.selected;
+ const names=['17','43'];
+ const entries=[s.a,s.b],out=[s.outA,s.outB];
+ const lines=names.map((name,i)=>{
+   const angle=s.realized[i];
+   const error=s.errors?.[i]||0;
+   return 'ID '+name+' | root '+entries[i]+' → '+out[i]+
+      ' | actual '+formatAngle(angle.azimuth)+'° az, '+
+      formatAngle(angle.elevation)+'° elev'+
+      (s.requested?' | error '+formatAngle(error)+'°':'');
+ });
+ lines.push('Exact collision control '+s.control+
+   ' | '+s.candidateCount+' ordered eligible root pairs');
+ $('incomingStatus').textContent=lines.join('\n');
+}
+function resetIncomingControls(){
+ const defaultPair=chooseCollisionChannels();
+ for(let i=0;i<2;i++){
+   $('incomingAz'+i).value=String(
+     Math.round(defaultPair.realized[i].azimuth)%360);
+   $('incomingEl'+i).value=String(
+     Math.round(defaultPair.realized[i].elevation));
+ }
+ updateIncomingLabels();
+}
+function requestedIncomingAngles(){
+ return [0,1].map(i=>({
+   azimuth:Number($('incomingAz'+i).value),
+   elevation:Number($('incomingEl'+i).value)
+ }));
+}
+function applyIncomingAngles(reset=false){
+ stop();
+ const input=reset?null:requestedIncomingAngles();
+ try{
+   const nextTimeline=buildCurrent(input);
+   const proof=nextTimeline.mode==='multi'
+      ?verifyMultiTimeline(nextTimeline):verifyTimeline(nextTimeline);
+   if(!proof.ok||!proof.phaseCertificate)
+     throw Error('Exact inverse failed; directions not applied');
+   timeline=nextTimeline;
+   if($('geometry').value==='local')rebuildGeometry();
+   else rebuildTracks();
+   renderPanel();
+   showIncomingSelection();
+   check(false);
+ }catch(error){
+   $('incomingStatus').textContent='Direction error: '+error.message;
+ }
+}
+function renderPanel(){
+ const stage=timeline.stages[pos];
+ $('eventsSummary').textContent=stage.records.length+
+   ' particles | '+timeline.collisionCount+' changed collisions | '+
+   (timeline.hopCount??'?')+' hops | '+(timeline.holdCount??'?')+' holds';
+ $('frame').textContent=stage.frame;
+ $('phase').textContent=stage.phase.toUpperCase();
+ $('step').textContent=(pos+1)+' / '+timeline.stages.length;
+ $('scrub').value=pos;
+ $('prev').disabled=pos===0;
+ $('next').disabled=pos>=timeline.stages.length-1;
+ const changes=stage.changes;
+ showIncomingSelection();
+ let message='';
+ if(stage.phase==='before'){
+  message='PRE-COLLISION: Each stable ID has an exact eight-integer site and a directed root channel. Canonical same-site pairing depends on sites and IDs, not mutable channels.';
+ }else if(stage.phase==='collision'){
+  message='COLLISION: Apply a reflection to both root velocities at the same exact site. Momentum and root norms remain invariant; position is unchanged in this substep.';
+ }else{
+  message='STREAM: Gate each channel using the same integer event index. An accepted root moves the exact address by one root. Reversal first subtracts the root, restoring the previous co-occupancy.';
+ }
+ if(changes.length){
+  const c=changes[0];
+  message+=' EVENT: IDs '+c.stableA+' / '+c.stableB+
+   ' channels '+c.before.join(' / ')+' -> '+c.after.join(' / ')+
+   ', reflection control '+c.control+'.';
+ }
+ $('explain').textContent=message;
+ $('particles').innerHTML='';
+ for(let i=0;i<stage.records.length;i++){
+  const r=stage.records[i];
+  const gate=gateFor(r,stage.frame,timeline.seed,timeline.threshold);
+  const motion=stage.motions?.[i];
+  const div=document.createElement('div');
+  div.className='channel';
+  const dot=document.createElement('div');dot.className='dot';
+  dot.style.background=COLORS[i%COLORS.length];div.appendChild(dot);
+  const info=document.createElement('div');
+  info.innerHTML='<strong>ID '+r.id+' | root '+r.ch+
+      '</strong><div class="muted">gate '+gate.phase+' / '+gate.threshold+
+      ' | '+(motion?(motion.moved?'HOP':'HOLD'):(gate.moves?'hop':'hold'))+'</div>';
+  div.appendChild(info);$('particles').appendChild(div);
+ }
+ $('address').textContent=stage.records.map(r=>
+   'ID '+r.id+': ['+r.coords.join(', ')+']').join('\n');
+ draw();
+}
+function setStep(n){
+ pos=Math.max(0,Math.min(timeline.stages.length-1,n));renderPanel();
+}
+function stop(){
+ if(run!==null){clearInterval(run);run=null;}
+ $('play').textContent='Play';$('reverse').textContent='Play reverse';
+}
+function playback(dir){
+ stop();
+ run=setInterval(()=>{
+  const next=pos+dir;
+  if(next<0||next>=timeline.stages.length){stop();return;}
+  setStep(next);
+ },450);
+ if(dir>0)$('play').textContent='Pause';
+ else $('reverse').textContent='Pause';
+}
+function check(full=false){
+ try{
+  const certificate=timeline.mode==='multi'
+    ?verifyMultiTimeline(timeline):verifyTimeline(timeline);
+  const algebra=validateAlgebra({
+   seed:timeline.seed,threshold:timeline.threshold,full
+  });
+  const ok=certificate.ok&&certificate.phaseCertificate;
+  $('certificate').className=ok?'':'bad';
+  $('certificate').textContent=ok?
+    'PASS | '+certificate.checked+'/'+certificate.frames+
+    ' exact inverse frames | '+algebra.transports+
+    ' transport inverses | '+algebra.reflections+
+    ' '+(full?'exhaustive':'sampled')+' root reflections | bitwise state restored':
+    'FAILED | inverse mismatch at frame '+certificate.frame;
+ }catch(error){
+  $('certificate').className='bad';
+  $('certificate').textContent='FAILED | '+error.message;
+ }
+}
+$('next').onclick=()=>{stop();setStep(pos+1);};
+$('prev').onclick=()=>{stop();setStep(pos-1);};
+$('scrub').oninput=e=>{stop();setStep(Number(e.target.value));};
+$('play').onclick=()=>run!==null?stop():playback(1);
+$('reverse').onclick=()=>run!==null?stop():playback(-1);
+$('verify').onclick=()=>check(true);
+$('exportData').onclick=()=>{
+ const proof=certificate();
+ const evidence={
+  schema:'noether-e8-trace-v1',
+  model:'E8/H4 canonical exact-site collision then scheduled root transport',
+  publicationScope:'small-demonstrator-only',
+  sourceVisibility:'local-unpublished',
+  seed:timeline.seed,threshold:timeline.threshold,
+  start:timeline.start,end:timeline.end,
+  stableIDs:Array.from(timeline.ids),
+  collisionSite:Array.from(DEMO_SITE),
+  selected:timeline.selected,
+  initial:Array.from(timeline.initial),
+  final:Array.from(timeline.final),
+  inverseCertificate:proof,
+  frames:timeline.frames.map(f=>({
+   n:f.frame,
+   before:Array.from(f.before),
+   afterCollision:Array.from(f.afterCollision),
+   afterStream:Array.from(f.afterStream),
+   changes:f.changes
+  }))
+ };
+ const blob=new Blob([JSON.stringify(evidence,null,2)],{type:'application/json'});
+ const href=URL.createObjectURL(blob);
+ const link=document.createElement('a');
+ link.href=href;link.download='noether-e8-exact-trace.json';link.click();
+ setTimeout(()=>URL.revokeObjectURL(href),1000);
+};
+$('less').onclick=()=>{depth=Math.max(1,depth-1);rebuildGeometry();};
+$('more').onclick=()=>{depth=Math.min(3,depth+1);rebuildGeometry();};
+$('resetcam').onclick=()=>{yaw=-.72;pitch=.56;zoom=1.25;panX=0;panY=0;draw();};
+$('xy').onclick=()=>{yaw=0;pitch=0;draw();};
+$('xz').onclick=()=>{yaw=0;pitch=Math.PI/2;draw();};
+$('yz').onclick=()=>{yaw=Math.PI/2;pitch=0;draw();};
+$('geometry').onchange=rebuildGeometry;
+$('projection').onchange=rebuildGeometry;
+$('demoMode').onchange=()=>{
+ stop();
+ try{
+  const t=buildCurrent();
+  if(!(t.mode==='multi'?verifyMultiTimeline(t):verifyTimeline(t)).ok)
+    throw Error('Exact inverse failed');
+  timeline=t;
+  pos=timeline.stages.findIndex(s=>
+    s.frame===DEMO_COLLISION_FRAME&&s.phase==='before');
+  rebuildGeometry();renderPanel();check(false);
+ }catch(e){$('eventsSummary').textContent='Mode unavailable: '+e.message;}
+};
+for(let i=0;i<2;i++)for(const code of ['Az','El']){
+ const el=$('incoming'+code+i);
+ el.oninput=()=>{
+  updateIncomingLabels();
+  if($('demoMode').value==='pair')applyIncomingAngles();
+ };
+ el.onchange=()=>{
+  if($('demoMode').value==='multi')applyIncomingAngles();
+ };
+}
+$('resetIncoming').onclick=()=>{
+ resetIncomingControls();
+ applyIncomingAngles(true);
+};
+$('angle').oninput=()=>{
+ $('angleValue').textContent=$('angle').value+' deg';draw();
+};
+$('export').onclick=()=>{
+ const s=timeline.stages[pos];
+ const link=document.createElement('a');
+ link.href=$('field').toDataURL('image/png');
+ link.download='noether-e8-'+s.frame+'-'+s.phase+'.png';
+ link.click();
+};
+for(const id of ['lattice','hull','spokes','future','fitPaths','holds','collisions','axes','perspective'])$(id).onchange=draw;
+// Single pointer orbits. Two simultaneous pointers pan by their centroid,
+ // with pinch scaling; the collision site remains the fixed orbit pivot.
+const pointers=new Map();
+let gestureCenter=null,gestureDistance=0;
+function gesture(){
+ const pts=[...pointers.values()];
+ if(pts.length<2)return null;
+ const p=pts[0],q=pts[1];
+ return {x:(p.x+q.x)*.5,y:(p.y+q.y)*.5,
+   distance:Math.hypot(p.x-q.x,p.y-q.y)};
+}
+function clearPointer(id){
+ pointers.delete(id);
+ const g=gesture();
+ gestureCenter=g?{x:g.x,y:g.y}:null;
+ gestureDistance=g?.distance||0;
+ if(pointers.size===0)$('field').classList.remove('dragging');
+}
+$('field').addEventListener('pointerdown',e=>{
+ pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+ $('field').setPointerCapture(e.pointerId);
+ $('field').classList.add('dragging');
+ const g=gesture();
+ gestureCenter=g?{x:g.x,y:g.y}:null;
+ gestureDistance=g?.distance||0;
+});
+$('field').addEventListener('pointerup',e=>clearPointer(e.pointerId));
+$('field').addEventListener('pointercancel',e=>clearPointer(e.pointerId));
+$('field').addEventListener('lostpointercapture',e=>clearPointer(e.pointerId));
+$('field').addEventListener('contextmenu',e=>e.preventDefault());
+$('field').addEventListener('pointermove',e=>{
+ if(pointers.has(e.pointerId)){
+  const last=pointers.get(e.pointerId);
+  pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  const g=gesture();
+  if(g){
+    if(gestureCenter){panX+=g.x-gestureCenter.x;panY+=g.y-gestureCenter.y;}
+    if(gestureDistance>0)
+      zoom=Math.max(.3,Math.min(8,zoom*g.distance/gestureDistance));
+    gestureCenter={x:g.x,y:g.y};
+    gestureDistance=g.distance;
+  }else if(e.shiftKey||e.buttons===2){
+    panX+=e.clientX-last.x;panY+=e.clientY-last.y;
+  }else{
+    yaw+=(e.clientX-last.x)*.008;
+    pitch=Math.max(-1.5,Math.min(1.5,
+      pitch+(e.clientY-last.y)*.007));
+  }
+  draw();
+  $('hover').style.display='none';
+  return;
+ }
+ const bounds=$('field').getBoundingClientRect();
+ const px=e.clientX-bounds.left,py=e.clientY-bounds.top;
+ let selected=null,distance=18;
+ for(const n of window.__hoverSites||[]){
+  const d=Math.hypot(n.point.x-px,n.point.y-py);
+  if(d<distance){distance=d;selected=n;}
+ }
+ if(selected){
+  $('hover').style.display='block';
+  $('hover').textContent=(selected.id===undefined?'':'PARTICLE '+selected.id+'\n')+
+      'EXACT E8 ADDRESS\n['+selected.coords.join(', ')+
+      ']\n\nR3 projection (display only)\n['+
+      projectTo3D(selected.coords,DEMO_SITE,projectionMode)
+        .map(x=>x.toFixed(5)).join(', ')+']';
+ }else $('hover').style.display='none';
+});
+$('field').addEventListener('wheel',e=>{
+ e.preventDefault();zoom=Math.max(.45,Math.min(5,zoom*Math.exp(-e.deltaY*.001)));draw();
+},{passive:false});
+window.addEventListener('keydown',e=>{
+ if(e.target instanceof HTMLInputElement)return;
+ if(e.key==='ArrowRight'){stop();setStep(pos+1);e.preventDefault();}
+ if(e.key==='ArrowLeft'){stop();setStep(pos-1);e.preventDefault();}
+ if(e.key===' '){e.preventDefault();run!==null?stop():playback(1);}
+});
+window.addEventListener('resize',resize);
+start();resize();
+</script>
+</body>
+</html>
