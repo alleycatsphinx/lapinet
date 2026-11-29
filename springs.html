@@ -2,9 +2,9 @@
 <html lang="en">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="A small reversible integer springs and flocking demonstration">
-<title>Lapinet · Reversible Springs V2</title><link rel="stylesheet" href="./springs-v2.css?v=6"></head>
+<title>Lapinet · Reversible Forces</title><link rel="stylesheet" href="./springs-v2.css?v=6"><style>html.embedded header{display:none!important}html.embedded .layout{height:100dvh;min-height:0}html.embedded aside{max-height:100dvh}html.embedded .view{min-height:0}html.embedded body{margin:0}html.embedded .layout{grid-template-columns:minmax(0,1fr) 360px}@media(max-width:950px){html.embedded .layout{display:grid;grid-template-columns:minmax(0,1fr) 310px}html.embedded .viewer,html.embedded .view{height:100dvh;min-height:0}}</style><script>if(new URLSearchParams(location.search).get('embed')==='1')document.documentElement.classList.add('embedded');</script></head>
 <body>
-<header><div><h1>REVERSIBLE SPRINGS</h1><small>NOETHER + HELIOS / V2 · NAVIGATION: TESSERA</small></div><nav aria-label="Lapinet navigation"><a href="./">Overview</a><a href="./noether-h4-62/reversible-lattice.html">Scheduled collisions</a><a href="./lattice.html?v=2">Lattices</a><a href="./e6-transport.html">E6 transport</a><a href="./hamiltonian.html">Hamiltonian cycles</a></nav></header>
+<header><div><h1>REVERSIBLE FORCES</h1><small>NOETHER + HELIOS / FORCES V2 · NAVIGATION: TESSERA</small></div><nav aria-label="Lapinet navigation"><a href="./">Overview</a><a href="./scheduled-transport.html?mode=e8">Scheduled transport</a><a href="./lattice.html?v=3">Lattices</a><a href="./scheduled-transport.html?mode=e6">E6 transport</a><a href="./hamiltonian.html">Hamiltonian cycles</a></nav></header>
 <main class="layout">
  <div class="viewer" id="viewport">
    <canvas id="view" aria-label="WebGPU visualization of reversible integer springs and particle trajectories"></canvas>
@@ -20,7 +20,7 @@
    </section>
    <section id="demoPresets"><h3>02 / Demo presets</h3>
     <div class="preset-buttons" role="group" aria-label="Simulation demos">
-     <button id="demoSprings" aria-pressed="false">Springs</button>
+     <button id="demoSprings" aria-pressed="false">Forces</button>
      <button id="demoFlock" aria-pressed="true">Flock</button>
      <button id="demoDynamic" aria-pressed="false">Dynamic</button>
      <button id="demoLinear" aria-pressed="false">Linear</button>
@@ -165,7 +165,7 @@ Linear particles can instead receive an optional uniform negative-Y gravity kick
 <div class="metric"><span>GPU</span><strong id="gpu">—</strong></div>
 <div class="metric"><span>Canvas</span><strong id="format">—</strong></div></div>
    </section>
-   <section><p class="subtle">Noether + Helios · Reversible Springs V2. Physics and GPU kernels inherited from the existing Lapinet Springs implementation; the original page is unchanged.</p><a href="./docs/REVERSIBLE_SPRINGS_LIVE_COEFFICIENTS_2026-11-14.md">Coefficient history notes</a></section>
+   <section><p class="subtle">Noether + Helios · Reversible Forces V2. Physics and GPU kernels inherited from the existing Lapinet Springs implementation; the original page is unchanged.</p><a href="./docs/REVERSIBLE_SPRINGS_LIVE_COEFFICIENTS_2026-11-14.md">Coefficient history notes</a></section>
  </aside>
 </main>
 <script type="module" src="./src/systems/reversible-springs/springs-view-v2.js?v=11"></script>
