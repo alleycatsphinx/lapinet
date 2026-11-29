@@ -1,0 +1,3055 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Q6 GPU Frontier Generator v21 Interval Atlas</title>
+<style>
+  body { margin:0; font:14px/1.4 system-ui, -apple-system, Segoe UI, sans-serif; background:#111; color:#ddd; }
+  header { padding:12px 16px; background:#181818; border-bottom:1px solid #333; }
+  h1 { font-size:18px; margin:0 0 6px; }
+  main { display:grid; grid-template-columns: 420px 1fr; gap:0; min-height:calc(100vh - 60px); }
+  aside { padding:14px; border-right:1px solid #333; background:#151515; overflow:auto; }
+  section { padding:14px; overflow:auto; }
+  label { display:block; margin:10px 0 4px; color:#bbb; }
+  input, select, button, textarea { width:100%; box-sizing:border-box; background:#222; color:#eee; border:1px solid #444; padding:8px; border-radius:6px; }
+  button { cursor:pointer; background:#2b3b50; margin-top:8px; }
+  button:hover { background:#35506d; }
+  button:disabled { opacity:.5; cursor:not-allowed; }
+  .row { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .statgrid { display:grid; grid-template-columns:repeat(4,minmax(120px,1fr)); gap:8px; margin-bottom:14px; }
+  .stat { background:#1b1b1b; border:1px solid #333; padding:10px; border-radius:8px; }
+  .stat b { display:block; font-size:20px; color:#fff; }
+  canvas { width:100%; height:384px; image-rendering:pixelated; background:#000; border:1px solid #333; }
+  pre { background:#0b0b0b; border:1px solid #333; border-radius:8px; padding:10px; overflow:auto; max-height:260px; }
+  .small { font-size:12px; color:#999; }
+  .ok { color:#7bd88f; }
+  .warn { color:#ffc66d; }
+  .bad { color:#ff6b6b; }
+
+  .inspectorWrap{margin-top:10px; border:1px solid #333; border-radius:12px; padding:8px; background:#0d0d0d;}
+  .inspectorControls{display:grid; grid-template-columns:1fr auto auto auto; gap:8px; align-items:center;}
+  .inspectorControls textarea{background:#090909; color:#eee; border:1px solid #383838; border-radius:8px; padding:6px; font:11px ui-monospace,monospace; min-height:42px;}
+  .inspectorControls button{background:#252525; color:#eee; border:1px solid #444; border-radius:8px; padding:6px 9px; font:11px ui-monospace,monospace; font-weight:800;}
+  .miniTableWrap{max-height:340px; overflow:auto; border:1px solid #282828; border-radius:8px; margin-top:8px;}
+  #v27Table{border-collapse:separate; border-spacing:2px; table-layout:fixed; width:max-content; min-width:100%;}
+  #v27Table th,#v27Table td{box-sizing:border-box; border:1px solid rgba(255,255,255,.05); text-align:center; vertical-align:middle; min-width:17px; width:17px; height:16px; padding:0; font-size:9px;}
+  #v27Table th{background:#111; color:#ddd; position:sticky; top:0; z-index:2;}
+  #v27Table .rowHead{position:sticky; left:0; z-index:3; width:74px; min-width:74px; background:#111; color:#ddd; text-align:left; padding-left:5px; font-weight:800;}
+  #v27Table .one{background:#d8d8d8; color:#111; font-weight:900;}
+  #v27Table .zero{background:#181818; color:#555;}
+  #v27Table .xor{box-shadow:inset 0 0 0 2px rgba(245,245,245,.95),0 0 9px rgba(225,225,225,.35); outline:1px solid rgba(255,255,255,.55); outline-offset:-3px;}
+  #v27Table .ok{background:#a9d8a9; color:#081;}
+  #v27Table .bad{background:#b94a4a; color:#fff;}
+  #v27Table .cross{background:#ff1515; color:#fff; font-weight:900;}
+  #v27Table .ext{background:#666; color:#eee;}
+  #v27Table .int{background:#303030; color:#ddd;}
+
+
+.flashBound {
+  animation: boundFlash 1.25s ease-in-out 0s 3;
+}
+@keyframes boundFlash {
+  0% { outline: 0 solid transparent; filter: none; }
+  30% { outline: 6px solid #ffd54a; filter: brightness(1.45); }
+  100% { outline: 0 solid transparent; filter: none; }
+}
+.lowerBoundBox {
+  border: 1px solid #777;
+  border-radius: 6px;
+  padding: 8px;
+  margin: 6px 0;
+  background: rgba(255,255,255,0.04);
+}
+.lowerBoundBox code {
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+
+.intervalAtlasBox {
+  border:1px solid #555;
+  border-radius:8px;
+  padding:8px;
+  margin:8px 0;
+  background:rgba(255,255,255,0.035);
+}
+#intervalAtlasCanvas {
+  width:100%;
+  height:220px;
+  display:block;
+  background:#050505;
+  border:1px solid #333;
+  border-radius:6px;
+  image-rendering: pixelated;
+}
+#intervalAtlasLegend {
+  display:grid;
+  grid-template-columns: repeat(5, auto);
+  gap:8px 14px;
+  align-items:center;
+  font-size:12px;
+  margin:6px 0;
+}
+.swatch {
+  display:inline-block;
+  width:12px;
+  height:12px;
+  border:1px solid #777;
+  vertical-align:middle;
+  margin-right:4px;
+}
+#intervalAtlasSummary {
+  max-height:220px;
+}
+body{background:#f2f7f8;color:#1d3440}header,aside,section{background:#fff;border-color:#d5e3e7}label,.small{color:#65717d}input,select,button,textarea{color:#1d3440;background:#fff;border-color:#d5e3e7}button:hover{background:#e7eff2}.stat,pre{color:#1d3440;background:#f1f3f0;border-color:#d5e3e7}.stat b{color:#1d3440}.ok{color:#17664d}.warn{color:#936219}.bad{color:#a83838}</style>
+</head>
+<body>
+<header>
+  <h1>Q6 WebGPU Frontier Generator v21 Interval Atlas</h1>
+  <div class="small">GPU expands legal Hamiltonian path frontiers; CPU canonicalizes/de-dupes. v21: interval-atlas view over GPU proof cylinders, with run-to-exhaustion, lower-bound tracking, and prefix interval visualization. If init fails, run from <code>http://localhost</code> and use Chrome/Edge with hardware acceleration enabled.</div>
+<p><a href="../hamiltonian.html">← Hamiltonian research</a> · Historical experimental search tool, work in progress. WebGPU required; large frontiers consume substantial memory.</p></header>
+<main>
+<aside>
+  <label>Forced prefix / lowest branch seed</label>
+  <input id="prefix" value="010201" spellcheck="false">
+  <div class="small">Examples: <code>010201</code> lowest canonical family, <code>010213</code> locked/rare branch, <code>01020310</code> rare but fertile branch. For Gray-like w-run exploration, try <code>01020130403234041203234</code>.</div>
+
+  <label>Current lowest canonical boundary</label>
+  <textarea id="boundary" rows="3" spellcheck="false">0102013040323404120323521201302120240203150205414021232024521242</textarea>
+  <div class="small">Auto-lower mode generates legal lexicographic probe prefixes below this boundary, deepest-first.</div>
+
+  <div class="row">
+    <div>
+      <label>Min probe depth</label>
+      <input id="minProbeDepth" type="number" value="24">
+    </div>
+    <div>
+      <label>Max probes per boundary</label>
+      <input id="maxProbes" type="number" value="80">
+    </div>
+  </div>
+
+  <div class="row">
+    <div>
+      <label>Max auto prefixes</label>
+      <input id="maxAutoPrefixes" type="number" value="500">
+    </div>
+    <div>
+      <label>Stop after novel</label>
+      <select id="stopAfterNovel">
+        <option value="no">no, keep chasing</option>
+        <option value="yes">yes, pause on lower find</option>
+      </select>
+    </div>
+  </div>
+
+  <label>Projected crossing policy</label>
+  <select id="crossingPolicy">
+    <option value="reject">reject crossing candidates</option>
+    <option value="keep">keep but label crossings</option>
+  </select>
+
+  <label>Corpus / boundary key</label>
+  <select id="corpusKeyMode">
+    <option value="projection">projection-safe: rotation/reversal only</option>
+    <option value="raw">raw word exactly as generated</option>
+    <option value="abstract">abstract Q6 quotient: rotation/reversal/axis relabel</option>
+  </select>
+  <div class="small">For projected non-crossing search, use projection-safe. The default boundary is a verified non-crossing projected cycle from the known corpus. Abstract quotient words may fail the fixed visualized projection after axis relabeling.</div>
+
+  <label>Boundary objective</label>
+  <select id="boundaryObjective">
+    <option value="lex">lexicographic projection word</option>
+    <option value="structural">structural bitwall grammar</option>
+  </select>
+  <div class="small">Structural mode ranks by component-run grammar first: w≈32 run, then v/u≈16, z/y≈8, then lexicographic tie-break. It is a best-so-far search objective; full proof is only exact for lexicographic order.</div>
+
+  <div class="row">
+    <div>
+      <label>Proof batch size</label>
+      <input id="proofBatchSize" type="number" value="16">
+    </div>
+    <div>
+      <label>Batch overflow policy</label>
+      <select id="batchOverflowPolicy">
+        <option value="split_all">split all batch parents</option>
+        <option value="retry_single">retry single-prefix fallback</option>
+      </select>
+    </div>
+  </div>
+
+  <button id="autoBtn" disabled>Auto Pursue Lower</button>
+  <button id="exhaustiveLowerBtn" disabled>Exhaustive Lower Proof</button>
+  <button id="runToExhaustionBtn" disabled>Run To Exhaustion</button>
+  <button id="intervalAtlasBtn" disabled>Run Interval Atlas</button>
+  <button id="prefixUpwardBtn" disabled>Prefix Upward Search</button>
+  <button id="prefixDirectBtn" disabled>Direct Prefix Run</button>
+  <button id="prefixDiagnoseBtn" type="button">Diagnose Prefix</button>
+  <button id="pauseAutoBtn" disabled>Pause Auto</button>
+  <button id="deleteCorpusBtn" type="button">Delete Corpus</button>
+  <button id="saveSessionBtn" type="button">Save Checkpoint</button>
+  <button id="restoreSessionBtn" type="button">Restore Checkpoint</button>
+  <label><input id="enableAutosave" type="checkbox"> Enable localStorage autosave</label>
+  <label><input id="ignoreStopAfterNovel" type="checkbox" checked> Exhaustive modes ignore “Stop after novel”</label>
+  <label><input id="notifyLowerBound" type="checkbox" checked> Notify on new lower bound</label>
+  <label><input id="beepLowerBound" type="checkbox" checked> Beep on new lower bound</label>
+  <label><input id="autoCheckpointLowerBound" type="checkbox" checked> Save checkpoint on new lower bound</label>
+  <label><input id="atlasAutoUpdate" type="checkbox" checked> Auto-update interval atlas</label>
+  <label>Atlas ordering
+    <select id="atlasOrder">
+      <option value="lex">lex / prefix order</option>
+      <option value="depth">depth bands</option>
+      <option value="status">status groups</option>
+      <option value="width">interval width</option>
+    </select>
+  </label>
+  <label>Atlas scale
+    <select id="atlasScale">
+      <option value="equal">equal cylinders</option>
+      <option value="logwidth">log interval width</option>
+      <option value="depth">depth as y-axis</option>
+    </select>
+  </label>
+  <div class="small">v21 maps the proof as intervals/cylinders in the ordered edge-word enumeration. It keeps running until the proof queue is empty.</div>
+
+
+  <div class="row">
+    <div>
+      <label>Max input states</label>
+      <input id="maxIn" type="number" value="1048576">
+    </div>
+    <div>
+      <label>Max output states</label>
+      <input id="maxOut" type="number" value="1048576">
+    </div>
+  </div>
+
+  <div class="row">
+    <div>
+      <label>Workgroup size</label>
+      <input id="wgSize" type="number" value="128">
+    </div>
+    <div>
+      <label>CPU chunk readback</label>
+      <input id="readChunk" type="number" value="262144">
+    </div>
+  </div>
+
+  <label>Mode</label>
+  <select id="mode">
+    <option value="exhaustive">Exhaustive frontier from prefix</option>
+    <option value="lex">Lexicographic upward, bounded frontier</option>
+  </select>
+
+  <label>Branch order for GPU emission</label>
+  <select id="branchOrder">
+    <option value="012345">012345</option>
+    <option value="543210">543210</option>
+    <option value="010213">010213 repeating probe</option>
+    <option value="balanced">balanced/reordered 0,1,3,2,4,5</option>
+  </select>
+
+  <button id="initBtn">Initialize WebGPU</button>
+  <button id="seedBtn" disabled>Seed Prefix</button>
+  <button id="stepBtn" disabled>Step One Depth</button>
+  <button id="runBtn" disabled>Run Until Stop</button>
+  <button id="stopBtn" disabled>Stop</button>
+  <button id="exportBtn" disabled>Export Corpus JSON</button>
+
+  <label>Known canonical words to exclude, optional</label>
+  <textarea id="known" rows="8" spellcheck="false" placeholder="Paste canonicalGroupWord entries, one per line, to suppress known hits."></textarea>
+
+  <pre id="log"></pre>
+</aside>
+<section>
+  <div class="statgrid">
+    <div class="stat">Depth<b id="depth">0</b></div>
+    <div class="stat">Frontier<b id="frontier">0</b></div>
+    <div class="stat">Valid cycles<b id="valids">0</b></div>
+    <div class="stat">Novel canonical<b id="novels">0</b></div>
+    <div class="stat">Last output<b id="lastOut">0</b></div>
+    <div class="stat">Overflow<b id="overflow">no</b></div>
+    <div class="stat">M states/s<b id="rate">0</b></div>
+    <div class="stat">Elapsed<b id="elapsed">0s</b></div>
+    <div class="stat">Auto queue<b id="autoQueue">0</b></div>
+    <div class="stat">Prefixes tried<b id="prefixesTried">0</b></div>
+    <div class="stat">Lower finds<b id="lowerFinds">0</b></div>
+    <div class="stat">Cross reject<b id="crossRejects">0</b></div>
+    <div class="stat">Cross kept<b id="crossKept">0</b></div>
+    <div class="stat">Biplane pairs<b id="biplanePairs">—</b></div>
+    <div class="stat">Proof queue<b id="proofQueue">0</b></div>
+    <div class="stat">Proof status<b id="proofStatus">idle</b></div>
+    <div class="stat">Batch size<b id="proofBatchReadout">1</b></div>
+    <div class="stat">Structural score<b id="structScore">—</b></div>
+    <div class="stat">Proof expanded<b id="proofExpanded">0</b></div>
+    <div class="stat">Proof elapsed<b id="proofElapsed">0s</b></div>
+    <div class="stat">Exhaustion loops<b id="exhaustionLoops">0</b></div>
+    <div class="stat">Queue rebuilds<b id="queueRebuilds">0</b></div>
+    <div class="stat">Lower bounds<b id="lowerBoundCount">0</b></div>
+    <div class="stat">Atlas intervals<b id="atlasIntervalCount">0</b></div>
+    <div class="stat">Atlas unresolved<b id="atlasUnresolvedCount">0</b></div>
+    <div class="stat">Best prefix<b id="bestPrefix">—</b></div>
+  </div>
+  <canvas id="bitwall" width="1024" height="384"></canvas>
+  <h3>Latest novel canonical words</h3>
+  <pre id="novelList"></pre>
+  <h3>Auto lower-bound report</h3>
+  <pre id="autoReport"></pre>
+
+  <h3>CPU audit / visualizer convention</h3>
+  <textarea id="auditWord" rows="3" spellcheck="false" placeholder="Paste a 64-edge word or click latest generated word"></textarea>
+  <div class="row">
+    <button id="auditBtn" type="button">Audit word</button>
+    <button id="auditBoundaryBtn" type="button">Audit boundary</button>
+  </div>
+  <pre id="auditReport"></pre>
+
+  <div class="inspectorWrap">
+    <h3>Embedded v27 bitwise axes / vertices / verification inspector</h3>
+    <div class="small">Same convention as GPU search: 64 wrapped edges, E0→E63, axis a flips 1&lt;&lt;a. Hamiltonian validity and projected crossings are shown separately.</div>
+    <div class="inspectorControls">
+      <textarea id="v27Input" spellcheck="false" placeholder="Paste candidate word, or load latest/boundary"></textarea>
+      <button id="v27RenderBtn" type="button">Render v27</button>
+      <button id="v27LatestBtn" type="button">Latest</button>
+      <button id="v27BoundaryBtn" type="button">Boundary</button>
+    </div>
+    <pre id="v27Status"></pre>
+    <div class="miniTableWrap"><table id="v27Table"></table></div>
+  </div>
+  <h3>Notes</h3>
+  <pre>
+State representation:
+  lo, hi       64-bit visited mask split into two u32s
+  v            current Q6 vertex 0..63
+  depth        edge count already emitted
+  word[6]      64 axis symbols packed as 3-bit fields into 6 u32s
+
+GPU step:
+  each input state emits legal child states:
+    depth < 63: next vertex must be unvisited
+    depth = 63: final edge must close to origin
+
+CPU:
+  reads completed cycles,
+  canonicalizes by rotation/reversal/first-seen axis roles,
+  removes duplicates,
+  exports corpus.
+  </pre>
+</section>
+</main>
+
+<script type="module">
+const $ = id => document.getElementById(id);
+const logEl = $("log");
+function log(msg, cls="") {
+  const line = `[${new Date().toLocaleTimeString()}] ${msg}\n`;
+  logEl.textContent += line;
+  logEl.scrollTop = logEl.scrollHeight;
+}
+
+let device, pipeline, bindGroupLayout;
+let stateA, stateB, metaBuf, readMetaBuf, crossConflictBuf, exteriorFlagsBuf;
+let frontierCount = 0, depth = 0;
+let running = false, initialized = false;
+let novel = new Map();
+let known = new Set();
+let startTime = 0, lastRateTime = 0, lastRateStates = 0;
+let totalExpanded = 0;
+let latestWords = [];
+let autoRunning = false;
+let autoQueue = [];
+let triedPrefixes = new Set();
+let autoPrefixResults = [];
+let lowerFinds = 0;
+let currentAutoPrefix = "";
+let lastCompletedRawCount = 0;
+let lastCompletedNovelCountBefore = 0;
+let invalidCompletedCount = 0;
+let crossingRejectedCount = 0;
+let crossingKeptCount = 0;
+let acceptedNonCrossingCount = 0;
+let novelMeta = new Map();
+let proofMode = false;
+let proofQueue = [];
+let proofSeen = new Set();
+let proofResolved = 0;
+let proofSplit = 0;
+let proofDead = 0;
+let proofCompleted = 0;
+let proofGeneration = 0;
+let proofBatches = 0;
+let proofBatchStates = 0;
+let currentBatchPrefixes = [];
+let proofTotalExpanded = 0;
+let proofStartTime = 0;
+let proofLastRateTime = 0;
+let proofLastRateStates = 0;
+let proofRunActive = false;
+let prefixSearchRoot = "";
+const SESSION_KEY = "q6_gpu_v18_checkpoint";
+let lastHeartbeat = 0;
+let lastCrashNote = "";
+let exhaustionLoops = 0;
+let queueRebuilds = 0;
+let runToExhaustionMode = false;
+let lowerBoundHistory = [];
+let lastBoundaryBeforeRun = "";
+let intervalAtlasMode = false;
+let intervalAtlasRuns = 0;
+
+const STATE_U32S = 16; // lo, hi, v, depth, word0..word5, usedCrossDomainMask0..5
+const STATE_BYTES = STATE_U32S * 4;
+
+const shader = /* wgsl */`
+struct Params {
+  inCount: u32,
+  outCapacity: u32,
+  branchMode: u32,
+  pad0: u32,
+};
+
+@group(0) @binding(0) var<storage, read> inStates: array<u32>;
+@group(0) @binding(1) var<storage, read_write> outStates: array<u32>;
+@group(0) @binding(2) var<storage, read_write> counters: array<atomic<u32>>;
+@group(0) @binding(3) var<uniform> params: Params;
+@group(0) @binding(4) var<storage, read> crossConflictMasks: array<u32>; // 192 edges * 6 u32
+@group(0) @binding(5) var<storage, read> exteriorFlags: array<u32>;       // 192 edges; 1 = exterior
+
+fn getBit(lo: u32, hi: u32, v: u32) -> bool {
+  if (v < 32u) { return ((lo >> v) & 1u) != 0u; }
+  return ((hi >> (v - 32u)) & 1u) != 0u;
+}
+
+fn setBitLo(lo: u32, v: u32) -> u32 { return lo | (1u << v); }
+fn setBitHi(hi: u32, v: u32) -> u32 { return hi | (1u << (v - 32u)); }
+
+fn isOneHot(v: u32) -> bool { return v != 0u && ((v & (v - 1u)) == 0u); }
+
+fn axisOfOneHot(v: u32) -> u32 {
+  var a: u32 = 0u;
+  var x: u32 = v;
+  loop {
+    if ((x & 1u) != 0u) { return a; }
+    x = x >> 1u;
+    a = a + 1u;
+  }
+  return 0u;
+}
+
+fn branchAxis(i: u32, mode: u32) -> u32 {
+  if (mode == 1u) { return 5u - i; }
+  if (mode == 2u) {
+    let r = i % 6u;
+    if (r == 0u) { return 0u; }
+    if (r == 1u) { return 1u; }
+    if (r == 2u) { return 0u; }
+    if (r == 3u) { return 2u; }
+    if (r == 4u) { return 1u; }
+    return 3u;
+  }
+  if (mode == 3u) {
+    if (i == 0u) { return 0u; }
+    if (i == 1u) { return 1u; }
+    if (i == 2u) { return 3u; }
+    if (i == 3u) { return 2u; }
+    if (i == 4u) { return 4u; }
+    return 5u;
+  }
+  return i;
+}
+
+fn edgeId(v: u32, a: u32) -> u32 {
+  // Undirected Q6 edge id in 0..191.
+  // For axis a, the lower endpoint has bit a = 0.
+  let lower = v & ~(1u << a);
+  let lowMask = (1u << a) - 1u;
+  let compressed = (lower & lowMask) | ((lower >> (a + 1u)) << a);
+  return a * 32u + compressed;
+}
+
+fn markEdge(m0: u32, m1: u32, m2: u32, m3: u32, m4: u32, m5: u32, eid: u32) -> array<u32,6> {
+  var m = array<u32,6>(m0,m1,m2,m3,m4,m5);
+  let idx = eid / 32u;
+  let off = eid % 32u;
+  m[idx] = m[idx] | (1u << off);
+  return m;
+}
+
+fn edgeConflictsWithMask(eid: u32, m0: u32, m1: u32, m2: u32, m3: u32, m4: u32, m5: u32) -> bool {
+  let b = eid * 6u;
+  if ((crossConflictMasks[b + 0u] & m0) != 0u) { return true; }
+  if ((crossConflictMasks[b + 1u] & m1) != 0u) { return true; }
+  if ((crossConflictMasks[b + 2u] & m2) != 0u) { return true; }
+  if ((crossConflictMasks[b + 3u] & m3) != 0u) { return true; }
+  if ((crossConflictMasks[b + 4u] & m4) != 0u) { return true; }
+  if ((crossConflictMasks[b + 5u] & m5) != 0u) { return true; }
+  return false;
+}
+
+fn addEdgeBiplaneMask(v: u32, a: u32, m0: u32, m1: u32, m2: u32, m3: u32, m4: u32, m5: u32) -> array<u32,7> {
+  // Return [ok, nm0..nm5]. Exterior edges are protected and do not occupy crossing domains.
+  let eid = edgeId(v, a);
+  if (exteriorFlags[eid] != 0u) {
+    return array<u32,7>(1u,m0,m1,m2,m3,m4,m5);
+  }
+  if (edgeConflictsWithMask(eid, m0,m1,m2,m3,m4,m5)) {
+    return array<u32,7>(0u,m0,m1,m2,m3,m4,m5);
+  }
+  let nm = markEdge(m0,m1,m2,m3,m4,m5,eid);
+  return array<u32,7>(1u,nm[0],nm[1],nm[2],nm[3],nm[4],nm[5]);
+}
+
+fn writeAxis(w0: u32, w1: u32, w2: u32, w3: u32, w4: u32, w5: u32, depth: u32, axis: u32) -> array<u32,6> {
+  var w = array<u32,6>(w0,w1,w2,w3,w4,w5);
+  let bitpos = depth * 3u;
+  let idx = bitpos / 32u;
+  let off = bitpos % 32u;
+  w[idx] = w[idx] | ((axis & 7u) << off);
+  if (off > 29u) {
+    w[idx + 1u] = w[idx + 1u] | ((axis & 7u) >> (32u - off));
+  }
+  return w;
+}
+
+fn copyState(baseOut: u32, lo: u32, hi: u32, v: u32, newDepth: u32, w: array<u32,6>, m: array<u32,6>) {
+  outStates[baseOut + 0u] = lo;
+  outStates[baseOut + 1u] = hi;
+  outStates[baseOut + 2u] = v;
+  outStates[baseOut + 3u] = newDepth;
+  outStates[baseOut + 4u] = w[0];
+  outStates[baseOut + 5u] = w[1];
+  outStates[baseOut + 6u] = w[2];
+  outStates[baseOut + 7u] = w[3];
+  outStates[baseOut + 8u] = w[4];
+  outStates[baseOut + 9u] = w[5];
+  outStates[baseOut + 10u] = m[0];
+  outStates[baseOut + 11u] = m[1];
+  outStates[baseOut + 12u] = m[2];
+  outStates[baseOut + 13u] = m[3];
+  outStates[baseOut + 14u] = m[4];
+  outStates[baseOut + 15u] = m[5];
+}
+
+@compute @workgroup_size(128)
+fn main(@builtin(global_invocation_id) gid: vec3<u32>) {
+  let idx = gid.x;
+  if (idx >= params.inCount) { return; }
+  let base = idx * 16u;
+  let lo = inStates[base + 0u];
+  let hi = inStates[base + 1u];
+  let v = inStates[base + 2u];
+  let d = inStates[base + 3u];
+  let w0 = inStates[base + 4u];
+  let w1 = inStates[base + 5u];
+  let w2 = inStates[base + 6u];
+  let w3 = inStates[base + 7u];
+  let w4 = inStates[base + 8u];
+  let w5 = inStates[base + 9u];
+  let m0 = inStates[base + 10u];
+  let m1 = inStates[base + 11u];
+  let m2 = inStates[base + 12u];
+  let m3 = inStates[base + 13u];
+  let m4 = inStates[base + 14u];
+  let m5 = inStates[base + 15u];
+
+  if (d >= 64u) { return; }
+
+  if (d == 63u) {
+    if (!isOneHot(v)) { return; }
+    let a = axisOfOneHot(v);
+    let added = addEdgeBiplaneMask(v, a, m0,m1,m2,m3,m4,m5);
+    if (added[0] == 0u) { return; }
+    let w = writeAxis(w0,w1,w2,w3,w4,w5,d,a);
+    let outIdx = atomicAdd(&counters[0], 1u);
+    if (outIdx >= params.outCapacity) {
+      atomicStore(&counters[1], 1u);
+      return;
+    }
+    let nm = array<u32,6>(added[1],added[2],added[3],added[4],added[5],added[6]);
+    copyState(outIdx * 16u, lo, hi, 0u, 64u, w, nm);
+    return;
+  }
+
+  for (var ii: u32 = 0u; ii < 6u; ii = ii + 1u) {
+    let a = branchAxis(ii, params.branchMode);
+    let nv = v ^ (1u << a);
+    if (getBit(lo, hi, nv)) { continue; }
+
+    let added = addEdgeBiplaneMask(v, a, m0,m1,m2,m3,m4,m5);
+    if (added[0] == 0u) { continue; }
+
+    var nlo = lo;
+    var nhi = hi;
+    if (nv < 32u) { nlo = setBitLo(lo, nv); }
+    else { nhi = setBitHi(hi, nv); }
+
+    let w = writeAxis(w0,w1,w2,w3,w4,w5,d,a);
+    let outIdx = atomicAdd(&counters[0], 1u);
+    if (outIdx >= params.outCapacity) {
+      atomicStore(&counters[1], 1u);
+      return;
+    }
+    let nm = array<u32,6>(added[1],added[2],added[3],added[4],added[5],added[6]);
+    copyState(outIdx * 16u, nlo, nhi, nv, d + 1u, w, nm);
+  }
+}
+`;
+
+function packAxis(words, depth, a) {
+  const bitpos = depth * 3;
+  const idx = Math.floor(bitpos / 32);
+  const off = bitpos % 32;
+  words[idx] = (words[idx] | ((a & 7) << off)) >>> 0;
+  if (off > 29) words[idx + 1] = (words[idx + 1] | ((a & 7) >>> (32 - off))) >>> 0;
+}
+
+function unpackWord(words) {
+  let out = "";
+  for (let d=0; d<64; d++) {
+    const bitpos = d * 3;
+    const idx = Math.floor(bitpos / 32);
+    const off = bitpos % 32;
+    let v = (words[idx] >>> off) & 7;
+    if (off > 29) v |= (words[idx+1] << (32-off)) & 7;
+    out += String(v);
+  }
+  return out;
+}
+
+function firstSeenRoles(word) {
+  const map = new Map();
+  let next = 0, out = "";
+  for (const ch of word) {
+    if (!map.has(ch)) map.set(ch, String(next++));
+    out += map.get(ch);
+  }
+  return out;
+}
+
+function rotateStr(s, r) { return s.slice(r) + s.slice(0,r); }
+
+function canonical(word) {
+  let best = null;
+  const rev = [...word].reverse().join("");
+  for (const oriented of [word, rev]) {
+    for (let r=0; r<64; r++) {
+      const pat = firstSeenRoles(rotateStr(oriented, r));
+      if (best === null || pat < best) best = pat;
+    }
+  }
+  return best;
+}
+
+function reverseWord(word) {
+  return word.split("").reverse().join("");
+}
+
+function rotateWord(word, r) {
+  return word.slice(r) + word.slice(0,r);
+}
+
+function projectionCanonical(word) {
+  // Projection-safe cycle canonicalization:
+  // rotation/reversal of the edge cycle are okay; arbitrary axis relabeling is NOT okay
+  // because the fixed Q6→3D projection assigns distinct geometry to the six axes.
+  let best = null;
+  for (const oriented of [word, reverseWord(word)]) {
+    for (let r=0; r<64; r++) {
+      const x = rotateWord(oriented, r);
+      if (best === null || x < best) best = x;
+    }
+  }
+  return best;
+}
+
+function corpusKeyForWord(raw) {
+  const mode = $("corpusKeyMode") ? $("corpusKeyMode").value : "projection";
+  if (mode === "raw") return raw;
+  if (mode === "abstract") return canonical(raw);
+  return projectionCanonical(raw);
+}
+
+function keyModeLabel() {
+  const mode = $("corpusKeyMode") ? $("corpusKeyMode").value : "projection";
+  if (mode === "raw") return "raw generated word";
+  if (mode === "abstract") return "abstract group canonical";
+  return "projection-safe canonical";
+}
+
+
+function stateFromPrefix(prefix) {
+  ensureBiplaneTables();
+  let lo = 1, hi = 0, v = 0, d = 0;
+  const w = new Uint32Array(6);
+  const usedMask = new Uint32Array(6);
+  for (const ch of prefix.trim()) {
+    const a = Number(ch);
+    if (!(a>=0 && a<=5)) throw new Error("Bad prefix symbol: " + ch);
+    const nv = v ^ (1 << a);
+    const seen = nv < 32 ? ((lo >>> nv) & 1) : ((hi >>> (nv-32)) & 1);
+    if (seen) throw new Error(`Prefix revisits vertex at depth ${d+1}; axis ${a}`);
+
+    const eid = edgeIdCPU(v, a);
+    const tables = ensureBiplaneTables();
+    if(tables.exterior[eid] === 0){
+      for(let k=0;k<6;k++){
+        if((tables.conflict[eid*6+k] & usedMask[k]) !== 0){
+          throw new Error(`Prefix has projected biplane/crossing conflict at depth ${d}; edgeId ${eid}`);
+        }
+      }
+      usedMask[Math.floor(eid/32)] |= (1 << (eid%32));
+    }
+
+    packAxis(w, d, a);
+    if (nv < 32) lo |= (1 << nv);
+    else hi |= (1 << (nv-32));
+    v = nv;
+    d++;
+  }
+  return new Uint32Array([lo>>>0, hi>>>0, v>>>0, d>>>0, w[0],w[1],w[2],w[3],w[4],w[5], usedMask[0],usedMask[1],usedMask[2],usedMask[3],usedMask[4],usedMask[5]]);
+}
+
+function branchMode() {
+  const v = $("branchOrder").value;
+  if (v === "543210") return 1;
+  if (v === "010213") return 2;
+  if (v === "balanced") return 3;
+  return 0;
+}
+
+
+function crashNote(msg) {
+  lastCrashNote = `[${new Date().toLocaleTimeString()}] ${msg}`;
+  if ($("crashDiag")) $("crashDiag").textContent = lastCrashNote + "\n\n" + ($("crashDiag").textContent || "");
+  try { sessionStorage.setItem("q6_gpu_last_crash_note", lastCrashNote); } catch(e) {}
+  log(msg, "bad");
+}
+
+window.addEventListener("error", (ev) => {
+  crashNote("Unhandled JS error: " + (ev.message || "unknown") + " at " + (ev.filename || "") + ":" + (ev.lineno || ""));
+});
+window.addEventListener("unhandledrejection", (ev) => {
+  const r = ev.reason;
+  crashNote("Unhandled promise rejection: " + (r && (r.message || r.toString()) || "unknown"));
+});
+
+function restoreCrashNote() {
+  try {
+    const prior = sessionStorage.getItem("q6_gpu_last_crash_note");
+    if (prior && $("crashDiag")) $("crashDiag").textContent = "Previous session note:\n" + prior;
+  } catch(e) {}
+}
+
+function estimateBufferMiB() {
+  const maxIn = Number($("maxIn")?.value || 0);
+  const maxOut = Number($("maxOut")?.value || 0);
+  const stateBytes = (typeof STATE_U32S !== "undefined" ? STATE_U32S : 16) * 4;
+  // stateA + stateB + counts/results approximate
+  return ((maxIn + maxOut) * stateBytes + maxOut * 4 + 8 * 1024 * 1024) / (1024*1024);
+}
+
+function guardMemorySettings() {
+  const est = estimateBufferMiB();
+  if ($("crashDiag")) {
+    $("crashDiag").textContent = `Estimated active GPU buffer footprint: ~${est.toFixed(1)} MiB\n` + ($("crashDiag").textContent || "");
+  }
+  if (est > 220) {
+    log(`Warning: estimated GPU buffer footprint is high (~${est.toFixed(1)} MiB). Consider maxIn/maxOut ≤ 1,048,576 and batch size ≤ 16.`, "warn");
+  }
+}
+
+async function init() {
+  log("Checking WebGPU...");
+  if (!("gpu" in navigator)) {
+    throw new Error("navigator.gpu is missing. Use Chrome/Edge 113+, or Safari Technology Preview, and serve from http://localhost rather than some restricted contexts.");
+  }
+
+  const adapter = await navigator.gpu.requestAdapter({ powerPreference: "high-performance" });
+  if (!adapter) {
+    throw new Error("No WebGPU adapter returned. Check browser WebGPU support, GPU blocklist, and hardware acceleration settings.");
+  }
+
+  let info = null;
+  try {
+    if (adapter.requestAdapterInfo) info = await adapter.requestAdapterInfo();
+  } catch (e) {}
+  if (info) log(`Adapter: ${info.vendor || ""} ${info.architecture || ""} ${info.device || ""}`.trim());
+
+  device = await adapter.requestDevice();
+  restoreCrashNote();
+  device.lost.then(info => {
+    crashNote("WebGPU device lost: " + (info && info.reason ? info.reason : "unknown") + " — " + (info && info.message ? info.message : ""));
+    running = false;
+    autoRunning = false;
+    proofMode = false;
+    proofRunActive = false;
+  exhaustionLoops = 0;
+  queueRebuilds = 0;
+  runToExhaustionMode = false;
+  clearLowerBoundHistory();
+  intervalAtlasMode = false;
+  intervalAtlasRuns = 0;
+  updateIntervalAtlas();
+  });
+  device.lost.then(info => log("Device lost: " + info.message, "bad"));
+  device.addEventListener("uncapturederror", ev => log("WebGPU validation error: " + ev.error.message, "bad"));
+
+  log("Compiling shader...");
+  const module = device.createShaderModule({ code: shader });
+  if (module.getCompilationInfo) {
+    const info = await module.getCompilationInfo();
+    const messages = info.messages || [];
+    for (const m of messages) {
+      log(`WGSL ${m.type} line ${m.lineNum}:${m.linePos} — ${m.message}`, m.type === "error" ? "bad" : "warn");
+    }
+    const errors = messages.filter(m => m.type === "error");
+    if (errors.length) throw new Error("WGSL shader compilation failed; see log above.");
+  }
+
+  bindGroupLayout = device.createBindGroupLayout({
+    entries: [
+      { binding:0, visibility:GPUShaderStage.COMPUTE, buffer:{ type:"read-only-storage" } },
+      { binding:1, visibility:GPUShaderStage.COMPUTE, buffer:{ type:"storage" } },
+      { binding:2, visibility:GPUShaderStage.COMPUTE, buffer:{ type:"storage" } },
+      { binding:3, visibility:GPUShaderStage.COMPUTE, buffer:{ type:"uniform" } },
+      { binding:4, visibility:GPUShaderStage.COMPUTE, buffer:{ type:"read-only-storage" } },
+      { binding:5, visibility:GPUShaderStage.COMPUTE, buffer:{ type:"read-only-storage" } },
+    ]
+  });
+
+  const biplaneTables = ensureBiplaneTables();
+  crossConflictBuf = device.createBuffer({ size:biplaneTables.conflict.byteLength, usage:GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST });
+  exteriorFlagsBuf = device.createBuffer({ size:biplaneTables.exterior.byteLength, usage:GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST });
+  device.queue.writeBuffer(crossConflictBuf, 0, biplaneTables.conflict);
+  device.queue.writeBuffer(exteriorFlagsBuf, 0, biplaneTables.exterior);
+
+  log("Creating compute pipeline...");
+  pipeline = await device.createComputePipelineAsync({
+    layout: device.createPipelineLayout({ bindGroupLayouts:[bindGroupLayout] }),
+    compute: { module, entryPoint:"main" }
+  });
+
+  initialized = true;
+  $("seedBtn").disabled = false;
+  $("autoBtn").disabled = false;
+  $("exhaustiveLowerBtn").disabled = false;
+  if ($("runToExhaustionBtn")) $("runToExhaustionBtn").disabled = false;
+  if ($("intervalAtlasBtn")) $("intervalAtlasBtn").disabled = false;
+  $("prefixUpwardBtn").disabled = false;
+  if ($("prefixDirectBtn")) $("prefixDirectBtn").disabled = false;
+  log("WebGPU initialized OK", "ok");
+}
+
+function allocBuffers() {
+  guardMemorySettings();
+  let maxIn = Number($("maxIn").value);
+  let maxOut = Number($("maxOut").value);
+  const limit = device && device.limits && device.limits.maxStorageBufferBindingSize ? device.limits.maxStorageBufferBindingSize : 134217728;
+  const cap = Math.floor(limit / STATE_BYTES);
+  if (maxIn > cap) {
+    maxIn = cap;
+    $("maxIn").value = String(cap);
+    log(`maxIn clamped to ${cap.toLocaleString()} states`, "warn");
+  }
+  if (maxOut > cap) {
+    maxOut = cap;
+    $("maxOut").value = String(cap);
+    log(`maxOut clamped to ${cap.toLocaleString()} states`, "warn");
+  }
+  log(`Allocating maxIn=${maxIn.toLocaleString()}, maxOut=${maxOut.toLocaleString()}, storage cap=${cap.toLocaleString()} states`);
+  stateA = device.createBuffer({ size: maxIn * STATE_BYTES, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_DST | GPUBufferUsage.COPY_SRC });
+  stateB = device.createBuffer({ size: maxOut * STATE_BYTES, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_SRC | GPUBufferUsage.COPY_DST });
+  metaBuf = device.createBuffer({ size: 16, usage: GPUBufferUsage.STORAGE | GPUBufferUsage.COPY_SRC | GPUBufferUsage.COPY_DST });
+  readMetaBuf = device.createBuffer({ size: 16, usage: GPUBufferUsage.MAP_READ | GPUBufferUsage.COPY_DST });
+}
+
+function seed() {
+  allocBuffers();
+  novel.clear();
+  latestWords = [];
+  known = new Set($("known").value.split(/\s+/).map(s=>s.trim()).filter(Boolean));
+  const st = stateFromPrefix($("prefix").value);
+  device.queue.writeBuffer(stateA, 0, st.buffer);
+  frontierCount = 1;
+  depth = st[3];
+  totalExpanded = 0;
+  startTime = performance.now();
+  lastRateTime = startTime;
+  lastRateStates = 0;
+  updateStats(0,false);
+  $("stepBtn").disabled = false;
+  $("runBtn").disabled = false;
+  $("exportBtn").disabled = false;
+  log(`Seeded prefix ${$("prefix").value}; depth ${depth}`);
+}
+
+
+function normalizeAxisWordForAudit(text) {
+  const digits = (text || "").replace(/[^0-9]/g, "").split("").map(ch => String(Math.min(5, Number(ch))));
+  const notes = [];
+  let arr = digits.slice(0, 64);
+  if (digits.length > 64) notes.push(`truncated ${digits.length - 64} excess symbols`);
+  if (arr.length === 63) {
+    let v = 0;
+    for (const ch of arr) v ^= (1 << Number(ch));
+    if (v !== 0 && (v & (v - 1)) === 0) {
+      const a = Math.floor(Math.log2(v));
+      arr.push(String(a));
+      notes.push(`inferred final closure E63=${a}`);
+    } else {
+      arr.push("0");
+      notes.push(`could not infer final closure; appended 0`);
+    }
+  }
+  if (arr.length < 63) {
+    notes.push(`padded ${64 - arr.length} trailing zeros`);
+    while (arr.length < 64) arr.push("0");
+  }
+  while (arr.length < 64) arr.push("0");
+  return { word: arr.join(""), notes };
+}
+
+function cpuValidateHamiltonian(wordText) {
+  const norm = normalizeAxisWordForAudit(wordText);
+  const word = norm.word;
+  let v = 0;
+  const vertices = [0];
+  const seen = new Set([0]);
+  const repeatEdges = [];
+  const problems = [];
+  for (let t=0; t<64; t++) {
+    const a = Number(word[t]);
+    if (!(a >= 0 && a <= 5)) {
+      problems.push(`bad axis at E${t}: ${word[t]}`);
+      return { ok:false, word, notes:norm.notes, problems, vertices, uniqueCount:seen.size };
+    }
+    const next = v ^ (1 << a);
+    vertices.push(next);
+    if (t < 63) {
+      if (seen.has(next)) {
+        problems.push(`repeat vertex after E${t}: ${next.toString(16).padStart(2,"0")}`);
+        repeatEdges.push(t);
+      }
+      seen.add(next);
+    }
+    v = next;
+  }
+  if (vertices[64] !== 0) problems.push(`does not close: terminal=${vertices[64].toString(16).padStart(2,"0")}`);
+  if (seen.size !== 64) problems.push(`Hamiltonian failure: ${seen.size}/64 unique vertices`);
+  const ok = problems.length === 0;
+  return { ok, word, notes:norm.notes, problems, vertices, uniqueCount:seen.size, repeatEdges };
+}
+
+const PHI_Q6 = (1 + Math.sqrt(5)) / 2;
+const PROJ_Q6 = Array.from({length:64}, (_,mask)=>{
+  const x=(mask&1)?1:0, y=(mask&2)?1:0, z=(mask&4)?1:0, u=(mask&8)?1:0, vv=(mask&16)?1:0, w=(mask&32)?1:0;
+  return [(x-u)+(y+vv)*PHI_Q6-PHI_Q6,
+          (z-w)+(x+u)*PHI_Q6-PHI_Q6,
+          (y-vv)+(z+w)*PHI_Q6-PHI_Q6];
+});
+function sub3(a,b){return [a[0]-b[0],a[1]-b[1],a[2]-b[2]];}
+function cross3(a,b){return [a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0]];}
+function dot3(a,b){return a[0]*b[0]+a[1]*b[1]+a[2]*b[2];}
+function norm2_3(a){return dot3(a,a);}
+function edgeKeyQ6(a,b){return a<b ? `${a}-${b}` : `${b}-${a}`;}
+function clamp01Q6(x){ return Math.max(0, Math.min(1, x)); }
+
+function computeExteriorEdgesQ6(){
+  const exterior = new Set();
+  const eps = 1e-9;
+  for(let a=0; a<64; a++){
+    for(let axis=0; axis<6; axis++){
+      const b = a ^ (1 << axis);
+      if(a > b) continue;
+      const pa = PROJ_Q6[a], pb = PROJ_Q6[b], ab = sub3(pb, pa);
+      let isExterior = false;
+      for(let c=0; c<64 && !isExterior; c++){
+        if(c === a || c === b) continue;
+        const n = cross3(ab, sub3(PROJ_Q6[c], pa));
+        if(norm2_3(n) < eps) continue;
+        let pos = false, neg = false;
+        for(let q=0; q<64; q++){
+          const s = dot3(n, sub3(PROJ_Q6[q], pa));
+          if(s > 1e-8) pos = true;
+          if(s < -1e-8) neg = true;
+          if(pos && neg) break;
+        }
+        if(!(pos && neg)) isExterior = true;
+      }
+      if(isExterior) exterior.add(edgeKeyQ6(a,b));
+    }
+  }
+  return exterior;
+}
+const EXTERIOR_EDGES_Q6 = computeExteriorEdgesQ6();
+
+function edgeClassQ6(v, axis){
+  const u = v ^ (1 << axis);
+  return EXTERIOR_EDGES_Q6.has(edgeKeyQ6(v,u)) ? "exterior" : "interior";
+}
+
+function segmentInteriorIntersectionQ6(e0, e1){
+  const p1 = PROJ_Q6[e0.a], q1 = PROJ_Q6[e0.b], p2 = PROJ_Q6[e1.a], q2 = PROJ_Q6[e1.b];
+  const d1 = sub3(q1, p1), d2 = sub3(q2, p2), r = sub3(p1, p2);
+  const a = dot3(d1,d1), e = dot3(d2,d2), f = dot3(d2,r);
+  const EPS = 1e-8;
+  let s, t;
+  if(a <= EPS || e <= EPS) return false;
+  const c = dot3(d1,r);
+  const b = dot3(d1,d2);
+  const denom = a*e - b*b;
+  if(Math.abs(denom) > EPS) s = clamp01Q6((b*f - c*e) / denom);
+  else s = 0;
+  t = (b*s + f) / e;
+  if(t < 0){ t = 0; s = clamp01Q6(-c/a); }
+  else if(t > 1){ t = 1; s = clamp01Q6((b-c)/a); }
+  if(s <= 1e-6 || s >= 1-1e-6 || t <= 1e-6 || t >= 1-1e-6) return false;
+  const cp1 = [p1[0]+d1[0]*s, p1[1]+d1[1]*s, p1[2]+d1[2]*s];
+  const cp2 = [p2[0]+d2[0]*t, p2[1]+d2[1]*t, p2[2]+d2[2]*t];
+  return norm2_3(sub3(cp1, cp2)) < 1e-10;
+}
+
+function computeProjectedCrossingEdges(word, vertices){
+  const edgeInfos = [];
+  for(let t=0; t<64; t++){
+    const a = vertices[t];
+    const axis = Number(word[t]);
+    const b = a ^ (1 << axis);
+    const cls = edgeClassQ6(a, axis);
+    edgeInfos.push({t,a,b,cls});
+  }
+  const crossing = new Set();
+  for(let i=0; i<edgeInfos.length; i++){
+    const ei = edgeInfos[i];
+    if(ei.cls !== "interior") continue;
+    for(let j=i+1; j<edgeInfos.length; j++){
+      const ej = edgeInfos[j];
+      if(ej.cls !== "interior") continue;
+      const adjacentInCycle = Math.abs(i-j) <= 1 || Math.abs(i-j) === 63;
+      if(adjacentInCycle) continue;
+      if(ei.a===ej.a || ei.a===ej.b || ei.b===ej.a || ei.b===ej.b) continue;
+      if(segmentInteriorIntersectionQ6(ei, ej)){ crossing.add(i); crossing.add(j); }
+    }
+  }
+  return crossing;
+}
+
+function fullCandidateAudit(wordText){
+  const ham = cpuValidateHamiltonian(wordText);
+  if(!ham.ok) return {...ham, crossingEdges:new Set(), crossingCount:0, nonCrossing:false};
+  const crossingEdges = computeProjectedCrossingEdges(ham.word, ham.vertices);
+  return {...ham, crossingEdges, crossingCount:crossingEdges.size, nonCrossing:crossingEdges.size === 0};
+}
+
+function clearCorpus(){
+  if(!confirm("Delete the accumulated novel corpus in this page session? This cannot be undone unless you already exported it.")) return;
+  novel.clear();
+  novelMeta.clear();
+  latestWords = [];
+  lowerFinds = 0;
+  invalidCompletedCount = 0;
+  crossingRejectedCount = 0;
+  crossingKeptCount = 0;
+  acceptedNonCrossingCount = 0;
+  autoPrefixResults = [];
+  proofQueue = [];
+  proofSeen = new Set();
+  proofResolved = 0;
+  proofSplit = 0;
+  proofDead = 0;
+  proofCompleted = 0;
+  proofBatches = 0;
+  proofBatchStates = 0;
+  proofTotalExpanded = 0;
+  proofStartTime = 0;
+  proofRunActive = false;
+  exhaustionLoops = 0;
+  queueRebuilds = 0;
+  runToExhaustionMode = false;
+  clearLowerBoundHistory();
+  intervalAtlasMode = false;
+  intervalAtlasRuns = 0;
+  updateIntervalAtlas();
+  localStorage.removeItem(SESSION_KEY);
+  drawBitwall();
+  updateStats(0,false);
+  updateAutoReport();
+  $("novelList").textContent = "";
+  if($("auditReport")) $("auditReport").textContent = "Corpus deleted.";
+  log("Accumulated corpus deleted.", "warn");
+}
+
+function edgeIdCPU(v, a){
+  const lower = v & ~(1 << a);
+  const lowMask = (1 << a) - 1;
+  const compressed = (lower & lowMask) | ((lower >> (a + 1)) << a);
+  return a * 32 + compressed;
+}
+
+function computeBiplaneCrossTables(){
+  // Integer tables derived from the projected biplane/crossing-domain geometry.
+  // exteriorFlags[eid] = 1 means the edge is protected/boundary.
+  // conflict[eid, k] is a 192-edge bitmask of interior edges crossing eid.
+  const conflict = new Uint32Array(192 * 6);
+  const exterior = new Uint32Array(192);
+  const edgeInfo = [];
+  for(let axis=0; axis<6; axis++){
+    for(let c=0; c<32; c++){
+      const lower = (c & ((1<<axis)-1)) | ((c >> axis) << (axis+1));
+      const a = lower;
+      const b = lower ^ (1 << axis);
+      const eid = axis*32 + c;
+      const cls = edgeClassQ6(a, axis);
+      exterior[eid] = cls === "exterior" ? 1 : 0;
+      edgeInfo[eid] = {eid, axis, a, b, cls};
+    }
+  }
+  for(let i=0; i<192; i++){
+    const ei = edgeInfo[i];
+    if(ei.cls !== "interior") continue;
+    for(let j=i+1; j<192; j++){
+      const ej = edgeInfo[j];
+      if(ej.cls !== "interior") continue;
+      // Shared endpoints are contacts, not crossings. This also protects path-adjacent contacts.
+      if(ei.a===ej.a || ei.a===ej.b || ei.b===ej.a || ei.b===ej.b) continue;
+      if(segmentInteriorIntersectionQ6(ei, ej)){
+        conflict[i*6 + Math.floor(j/32)] |= (1 << (j%32));
+        conflict[j*6 + Math.floor(i/32)] |= (1 << (i%32));
+      }
+    }
+  }
+  let crossingPairs = 0;
+  for(let i=0; i<192; i++){
+    for(let k=0; k<6; k++){
+      let x = conflict[i*6+k];
+      while(x){ crossingPairs += x & 1; x >>>= 1; }
+    }
+  }
+  crossingPairs = Math.floor(crossingPairs / 2);
+  return {conflict, exterior, crossingPairs, exteriorCount:Array.from(exterior).reduce((a,b)=>a+b,0)};
+}
+
+let BIPLANE_TABLES = null;
+function ensureBiplaneTables(){
+  if(!BIPLANE_TABLES){
+    BIPLANE_TABLES = computeBiplaneCrossTables();
+    log(`Biplane/cross-domain tables: ${BIPLANE_TABLES.crossingPairs} crossing pairs, ${BIPLANE_TABLES.exteriorCount}/192 exterior protected edges`, "ok");
+  }
+  return BIPLANE_TABLES;
+}
+
+function buildUsedCrossMaskForWordPrefix(prefix){
+  const tables = ensureBiplaneTables();
+  const mask = new Uint32Array(6);
+  let v = 0;
+  for(let d=0; d<prefix.length; d++){
+    const a = Number(prefix[d]);
+    const eid = edgeIdCPU(v, a);
+    if(tables.exterior[eid] === 0){
+      for(let k=0; k<6; k++){
+        if((tables.conflict[eid*6+k] & mask[k]) !== 0){
+          throw new Error(`Prefix has projected biplane/crossing conflict at depth ${d}, edgeId ${eid}`);
+        }
+      }
+      mask[Math.floor(eid/32)] |= (1 << (eid%32));
+    }
+    v = v ^ (1 << a);
+  }
+  return mask;
+}
+
+function gpuBiplanePruneEnabled(){
+  return true;
+}
+
+
+
+
+function auditWord(wordText, writeToBox=true) {
+  const res = cpuValidateHamiltonian(wordText);
+  const can = canonical(res.word);
+  const full = fullCandidateAudit(res.word);
+  if (writeToBox && $("auditWord")) $("auditWord").value = res.word;
+  const lines = [];
+  lines.push(`word: ${res.word}`);
+  lines.push(`length: ${res.word.length}`);
+  lines.push(`Hamiltonian Q6 cycle: ${res.ok ? "YES" : "NO"}`);
+  lines.push(`projected non-crossing: ${full.nonCrossing ? "YES" : "NO"}`);
+  lines.push(`projected crossing edge columns: ${full.crossingCount}`);
+  lines.push(`unique vertices: ${res.uniqueCount}/64`);
+  lines.push(`terminal: ${res.vertices[64] === undefined ? "?" : res.vertices[64].toString(16).padStart(2,"0")}`);
+  lines.push(`projection-safe canonical: ${projectionCanonical(res.word)}`);
+  lines.push(`structural canonical: ${structuralCanonical(res.word).word}`);
+  lines.push(`structural score: ${structuralScoreLabel(structuralCanonical(res.word).word)}`);
+  lines.push(`abstract group canonical: ${can}`);
+  lines.push(`already projection canonical: ${projectionCanonical(res.word) === res.word ? "yes" : "no"}`);
+  lines.push(`already abstract canonical: ${can === res.word ? "yes" : "no"}`);
+  if (res.notes.length) lines.push(`notes: ${res.notes.join("; ")}`);
+  if (res.problems.length) {
+    lines.push("problems:");
+    for (const p of res.problems.slice(0,20)) lines.push("  " + p);
+  }
+  lines.push("");
+  lines.push("vertex trace:");
+  for (let i=0; i<Math.min(65, res.vertices.length); i++) {
+    lines.push(`${String(i).padStart(2,"0")}: ${res.vertices[i].toString(2).padStart(6,"0")} ${res.vertices[i].toString(16).padStart(2,"0")}`);
+  }
+  if ($("auditReport")) $("auditReport").textContent = lines.join("\n");
+  if ($("v27Input")) v27Render(res.word);
+  return res;
+}
+
+
+async function readCompletedStates(buf, count) {
+  if (count <= 0) return;
+  const chunk = Number($("readChunk").value);
+  const maxRead = Math.min(count, chunk);
+  const readBuf = device.createBuffer({ size: maxRead * STATE_BYTES, usage: GPUBufferUsage.MAP_READ | GPUBufferUsage.COPY_DST });
+  const enc = device.createCommandEncoder();
+  enc.copyBufferToBuffer(buf, 0, readBuf, 0, maxRead * STATE_BYTES);
+  device.queue.submit([enc.finish()]);
+  await readBuf.mapAsync(GPUMapMode.READ);
+  const arr = new Uint32Array(readBuf.getMappedRange().slice(0));
+  readBuf.unmap();
+
+  for (let i=0; i<maxRead; i++) {
+    const base = i*STATE_U32S;
+    const d = arr[base+3];
+    if (d !== 64) continue;
+    const w = arr.slice(base+4, base+10);
+    const raw = unpackWord(w);
+    const audit = fullCandidateAudit(raw);
+    if (!audit.ok) {
+      invalidCompletedCount++;
+      log("Rejected GPU completion failing Hamiltonian audit: " + audit.problems.slice(0,2).join("; "), "bad");
+      continue;
+    }
+    const crossingPolicy = $("crossingPolicy") ? $("crossingPolicy").value : "reject";
+    if (!audit.nonCrossing && crossingPolicy === "reject") {
+      crossingRejectedCount++;
+      continue;
+    }
+    if (!audit.nonCrossing) crossingKeptCount++;
+    else acceptedNonCrossingCount++;
+
+    const abstractCanonical = canonical(raw);
+    const projectionKey = projectionCanonical(raw);
+    const structuralRep = structuralCanonical(raw);
+    const displayedWord = objectiveWord(raw);
+    const key = displayedWord;
+
+    // Critical: displayed/exported boundary word must itself pass the fixed projection test.
+    const displayAudit = fullCandidateAudit(displayedWord);
+    if (!displayAudit.ok || (crossingPolicy === "reject" && !displayAudit.nonCrossing)) {
+      invalidCompletedCount++;
+      log("Rejected display key failing projection-safe audit under objective " + boundaryObjective(), "bad");
+      continue;
+    }
+
+    if (!known.has(key) && !novel.has(key)) {
+      novel.set(key, displayedWord);
+      novelMeta.set(key, {
+        rawGeneratedWord: raw,
+        displayedProjectionWord: displayedWord,
+        projectionCanonical: projectionKey,
+        structuralCanonical: structuralRep.word,
+        structuralStats: structuralRep.stats,
+        structuralKey: structuralRep.key,
+        abstractCanonical,
+        keyMode: keyModeLabel(),
+        boundaryObjective: boundaryObjective(),
+        nonCrossing:displayAudit.nonCrossing,
+        crossingCount:displayAudit.crossingCount,
+        crossingEdges:Array.from(displayAudit.crossingEdges).sort((a,b)=>a-b)
+      });
+      latestWords.unshift(`${displayedWord}${displayAudit.nonCrossing ? "" : "  [crossing:" + displayAudit.crossingCount + "]"}  {${structuralScoreLabel(displayedWord)}}`);
+      if (latestWords.length > 50) latestWords.pop();
+      if ($("auditWord")) auditWord(displayedWord, true);
+      autoSaveSessionSoon();
+
+      const b = $("boundary") ? $("boundary").value.trim() : "";
+      if (b && isObjectiveBetter(displayedWord, b)) {
+        $("boundary").value = displayedWord;
+        lowerFinds++;
+        log("New boundary under " + boundaryObjective() + ": " + displayedWord + " " + structuralScoreLabel(displayedWord), "ok");
+        saveSession(false);
+      }
+    }
+  }
+  drawBitwall();
+}
+
+async function step() {
+  if (frontierCount <= 0 || depth >= 64) return;
+  const maxOut = Number($("maxOut").value);
+  const wg = Number($("wgSize").value);
+
+  const params = new Uint32Array([frontierCount, maxOut, branchMode(), 0]);
+  const paramBuf = device.createBuffer({ size: 16, usage: GPUBufferUsage.UNIFORM | GPUBufferUsage.COPY_DST });
+  device.queue.writeBuffer(paramBuf, 0, params);
+  device.queue.writeBuffer(metaBuf, 0, new Uint32Array([0,0,0,0]));
+
+  const bg = device.createBindGroup({
+    layout: bindGroupLayout,
+    entries: [
+      { binding:0, resource:{ buffer:stateA } },
+      { binding:1, resource:{ buffer:stateB } },
+      { binding:2, resource:{ buffer:metaBuf } },
+      { binding:3, resource:{ buffer:paramBuf } },
+      { binding:4, resource:{ buffer:crossConflictBuf } },
+      { binding:5, resource:{ buffer:exteriorFlagsBuf } },
+    ]
+  });
+
+  const enc = device.createCommandEncoder();
+  const pass = enc.beginComputePass();
+  pass.setPipeline(pipeline);
+  pass.setBindGroup(0, bg);
+  pass.dispatchWorkgroups(Math.ceil(frontierCount / wg));
+  pass.end();
+  enc.copyBufferToBuffer(metaBuf, 0, readMetaBuf, 0, 16);
+  device.queue.submit([enc.finish()]);
+  await readMetaBuf.mapAsync(GPUMapMode.READ);
+  const meta = new Uint32Array(readMetaBuf.getMappedRange().slice(0));
+  readMetaBuf.unmap();
+
+  const outCount = Math.min(meta[0], maxOut);
+  const overflow = meta[1] !== 0;
+  totalExpanded += frontierCount;
+  if (proofMode || proofRunActive) proofTotalExpanded += frontierCount;
+
+  if (depth + 1 === 64) {
+    await readCompletedStates(stateB, outCount);
+    frontierCount = 0;
+    depth = 64;
+  } else {
+    [stateA, stateB] = [stateB, stateA];
+    frontierCount = outCount;
+    depth += 1;
+  }
+
+  updateStats(outCount, overflow);
+  if (overflow) log(`Overflow at depth ${depth}: output capped at ${maxOut}`, "warn");
+}
+
+async function runLoop() {
+  running = true;
+  $("runBtn").disabled = true;
+  $("stopBtn").disabled = false;
+  while (running && frontierCount > 0 && depth < 64) {
+    await step();
+    await new Promise(r => setTimeout(r, 8));
+  }
+  running = false;
+  $("runBtn").disabled = false;
+  $("stopBtn").disabled = true;
+  log("Run stopped");
+}
+
+function updateStats(lastOut, overflow) {
+  $("depth").textContent = depth;
+  $("frontier").textContent = frontierCount.toLocaleString();
+  $("valids").textContent = depth === 64 ? lastOut.toLocaleString() : "0";
+  $("novels").textContent = novel.size.toLocaleString();
+  $("lastOut").textContent = lastOut.toLocaleString();
+  $("overflow").textContent = overflow ? "YES" : "no";
+  $("overflow").className = overflow ? "bad" : "";
+  const now = performance.now();
+  const elapsed = (now - startTime) / 1000;
+  $("elapsed").textContent = `${elapsed.toFixed(1)}s`;
+  const dt = (now - lastRateTime) / 1000;
+  if (dt > .25) {
+    const rate = (totalExpanded - lastRateStates) / dt / 1e6;
+    $("rate").textContent = rate.toFixed(2);
+    lastRateTime = now;
+    lastRateStates = totalExpanded;
+  }
+  $("novelList").textContent = latestWords.join("\n");
+  if ($("autoReport")) updateAutoReport();
+}
+
+function drawBitwall() {
+  const canvas = $("bitwall");
+  const ctx = canvas.getContext("2d");
+  const w = Math.min(canvas.width, Math.max(1, novel.size));
+  const img = ctx.createImageData(canvas.width, canvas.height);
+  const words = Array.from(novel.keys()).slice(-canvas.width);
+  for (let x=0; x<words.length; x++) {
+    const word = words[x];
+    for (let t=0; t<64; t++) {
+      const a = Number(word[t]);
+      const y = t*6 + a;
+      const p = (y*canvas.width + x)*4;
+      img.data[p] = img.data[p+1] = img.data[p+2] = 255;
+      img.data[p+3] = 255;
+    }
+  }
+  ctx.putImageData(img,0,0);
+}
+
+
+function validatePrefixString(prefix) {
+  let v = 0;
+  const seen = new Set([0]);
+  for (let i=0; i<prefix.length; i++) {
+    const a = Number(prefix[i]);
+    if (!(a>=0 && a<=5)) return false;
+    const nv = v ^ (1 << a);
+    if (seen.has(nv)) return false;
+    seen.add(nv);
+    v = nv;
+  }
+  return true;
+}
+
+function legalLowerProbePrefixes(boundary, minDepth=12, maxProbes=80) {
+  boundary = boundary.trim();
+  const rows = [];
+  for (let i=0; i<boundary.length; i++) {
+    const cur = Number(boundary[i]);
+    const base = boundary.slice(0,i);
+    for (let a=0; a<cur; a++) {
+      const p = base + String(a);
+      if (p.length < minDepth) continue;
+      if (validatePrefixString(p)) {
+        rows.push({
+          prefix:p,
+          depth:p.length,
+          remaining:64-p.length,
+          diverge:i,
+          from:cur,
+          to:a
+        });
+      }
+    }
+  }
+  rows.sort((a,b) => (b.depth - a.depth) || a.prefix.localeCompare(b.prefix));
+  return rows.slice(0, maxProbes);
+}
+
+function rebuildAutoQueueFromBoundary() {
+  const minDepth = Number($("minProbeDepth").value);
+  const maxProbes = Number($("maxProbes").value);
+  const boundary = $("boundary").value.trim();
+  const probes = legalLowerProbePrefixes(boundary, minDepth, maxProbes);
+  for (const r of probes) {
+    if (!triedPrefixes.has(r.prefix) && !autoQueue.find(x => x.prefix === r.prefix)) {
+      autoQueue.push(r);
+    }
+  }
+  autoQueue.sort((a,b) => (b.depth - a.depth) || a.prefix.localeCompare(b.prefix));
+  updateAutoReport();
+  log(`Auto queue rebuilt from boundary; ${autoQueue.length} pending probes`);
+}
+
+function updateAutoReport() {
+  $("autoQueue").textContent = autoQueue.length.toLocaleString();
+  $("prefixesTried").textContent = triedPrefixes.size.toLocaleString();
+  $("lowerFinds").textContent = lowerFinds.toLocaleString();
+  $("bestPrefix").textContent = currentAutoPrefix ? currentAutoPrefix.slice(0,12) + "…" : "—";
+  if ($("crossRejects")) $("crossRejects").textContent = crossingRejectedCount.toLocaleString();
+  if ($("crossKept")) $("crossKept").textContent = crossingKeptCount.toLocaleString();
+  if ($("biplanePairs") && BIPLANE_TABLES) $("biplanePairs").textContent = BIPLANE_TABLES.crossingPairs.toLocaleString();
+  if ($("proofQueue")) $("proofQueue").textContent = proofQueue.length.toLocaleString();
+  if ($("proofBatchReadout")) $("proofBatchReadout").textContent = (Number($("proofBatchSize")?.value || 1)).toLocaleString();
+  if ($("exhaustionLoops")) $("exhaustionLoops").textContent = exhaustionLoops.toLocaleString();
+  if ($("queueRebuilds")) $("queueRebuilds").textContent = queueRebuilds.toLocaleString();
+  if ($("lowerBoundCount")) $("lowerBoundCount").textContent = lowerBoundHistory.length.toLocaleString();
+  atlasTick();
+  if ($("structScore")) $("structScore").textContent = structuralScoreLabel($("boundary")?.value?.trim() || "");
+  const lines = [];
+  lines.push("corpus key mode: " + keyModeLabel());
+  lines.push("boundary objective: " + boundaryObjective());
+  if (boundaryObjective() === "structural") lines.push("NOTE: structural objective is best-so-far/guided; lexicographic proof cover is exact only for lex mode.");
+  lines.push("boundary:");
+  lines.push($("boundary").value.trim());
+  lines.push("");
+  lines.push("prefix search root: " + (prefixSearchRoot || "—"));
+  lines.push("current prefix: " + (currentAutoPrefix || "—"));
+  lines.push("queue: " + autoQueue.length);
+  lines.push("tried: " + triedPrefixes.size);
+  lines.push("lower finds: " + lowerFinds);
+  lines.push("proof queue: " + proofQueue.length);
+  lines.push("proof resolved: " + proofResolved);
+  lines.push("proof split: " + proofSplit);
+  lines.push("proof dead: " + proofDead);
+  lines.push("proof completed: " + proofCompleted);
+  lines.push("proof total expanded: " + proofTotalExpanded.toLocaleString());
+  lines.push("run-to-exhaustion mode: " + (runToExhaustionMode ? "yes" : "no"));
+  lines.push("exhaustion loops: " + exhaustionLoops.toLocaleString());
+  lines.push("queue rebuilds: " + queueRebuilds.toLocaleString());
+  lines.push("lower bound improvements: " + lowerBoundHistory.length.toLocaleString());
+  lines.push("interval atlas mode: " + (intervalAtlasMode ? "yes" : "no"));
+  lines.push("interval atlas runs: " + intervalAtlasRuns.toLocaleString());
+  if (lowerBoundHistory.length) lines.push("latest lower bound: " + lowerBoundHistory[lowerBoundHistory.length-1].newBoundary);
+  lines.push("Hamiltonian rejected completions: " + invalidCompletedCount);
+  lines.push("projected-crossing rejected: " + crossingRejectedCount);
+  lines.push("projected-crossing kept: " + crossingKeptCount);
+  lines.push("accepted non-crossing: " + acceptedNonCrossingCount);
+  lines.push("");
+  lines.push("next probes:");
+  for (const r of autoQueue.slice(0,12)) {
+    lines.push(`${r.prefix}  # depth ${r.depth}, ${r.from}->${r.to} @ ${r.diverge}, rem ${r.remaining}`);
+  }
+  lines.push("");
+  lines.push("recent prefix results:");
+  for (const r of autoPrefixResults.slice(-20).reverse()) {
+    lines.push(`${r.status} | ${r.prefix} | depth ${r.depth} | lastOut ${r.lastOut} | novelDelta ${r.novelDelta} | lower ${r.lowerDelta} | ${r.elapsed.toFixed(2)}s`);
+  }
+  $("autoReport").textContent = lines.join("\n");
+}
+
+function resetForPrefix(prefix) {
+  $("prefix").value = prefix;
+  allocBuffers();
+  // Do not clear novel map in auto mode; it is our accumulated corpus for the session.
+  known = new Set($("known").value.split(/\s+/).map(s=>s.trim()).filter(Boolean));
+  const st = stateFromPrefix(prefix);
+  device.queue.writeBuffer(stateA, 0, st.buffer);
+  frontierCount = 1;
+  depth = st[3];
+  totalExpanded = 0;
+  startTime = performance.now();
+  lastRateTime = startTime;
+  lastRateStates = 0;
+  updateStats(0,false);
+}
+
+async function runCurrentPrefixToStop(prefixRecord) {
+  const prefix = prefixRecord.prefix;
+  currentAutoPrefix = prefix;
+  triedPrefixes.add(prefix);
+  const t0 = performance.now();
+  const novelBefore = novel.size;
+  const boundaryBefore = $("boundary").value.trim();
+  let lowerBefore = lowerFinds;
+  let status = "complete";
+  let lastOutLocal = 0;
+
+  try {
+    resetForPrefix(prefix);
+  } catch (e) {
+    autoPrefixResults.push({
+      prefix, depth:prefixRecord.depth, status:"seed_error:" + (e.message || e.toString()),
+      lastOut:0, novelDelta:0, lowerDelta:0, elapsed:(performance.now()-t0)/1000
+    });
+    updateAutoReport();
+    return;
+  }
+
+  while (autoRunning && frontierCount > 0 && depth < 64) {
+    const beforeDepth = depth;
+    const beforeFrontier = frontierCount;
+    await step();
+    lastOutLocal = Number($("lastOut").textContent.replace(/,/g,"")) || 0;
+    // If step() stopped due to frontier > maxIn or validation issue, break.
+    if (!running && frontierCount > Number($("maxIn").value)) {
+      status = "frontier_exceeds_maxIn";
+      break;
+    }
+    const overflow = $("overflow").textContent === "YES";
+    if (overflow) {
+      status = "overflow";
+      break;
+    }
+    // Yield control
+    await new Promise(r => setTimeout(r, 8));
+    if (beforeDepth === depth && beforeFrontier === frontierCount) {
+      status = "stalled";
+      break;
+    }
+  }
+
+  if (depth >= 64) status = "closed";
+  if (frontierCount === 0 && depth < 64 && status === "complete") status = "dead";
+
+  const novelDelta = novel.size - novelBefore;
+  const boundaryAfter = $("boundary").value.trim();
+  const lowerDelta = lowerFinds - lowerBefore;
+  autoPrefixResults.push({
+    prefix, depth:prefixRecord.depth, status, lastOut:lastOutLocal,
+    novelDelta, lowerDelta, elapsed:(performance.now()-t0)/1000
+  });
+  updateAutoReport();
+
+  if (lowerDelta > 0) {
+    rebuildAutoQueueFromBoundary();
+    if ($("stopAfterNovel").value === "yes") {
+      autoRunning = false;
+      log("Paused because a lower boundary was found.");
+    }
+  }
+}
+
+
+
+
+function serializeSession() {
+  const records = Array.from(novel.entries()).map(([key, displayedProjectionWord]) => ({
+    key,
+    displayedProjectionWord,
+    meta: novelMeta.get(key) || {}
+  }));
+  return {
+    version:"v14",
+    boundary:$("boundary")?.value?.trim() || "",
+    prefix:$("prefix")?.value?.trim() || "",
+    crossingPolicy:$("crossingPolicy")?.value || "reject",
+    corpusKeyMode:$("corpusKeyMode")?.value || "projection",
+    boundaryObjective:$("boundaryObjective")?.value || "lex",
+    known:$("known")?.value || "",
+    records,
+    lowerFinds,
+    invalidCompletedCount,
+    crossingRejectedCount,
+    crossingKeptCount,
+    acceptedNonCrossingCount,
+    proofMetrics:{ proofQueue:proofQueue.length, proofResolved, proofSplit, proofDead, proofCompleted, proofGeneration, proofBatches, proofBatchStates, proofTotalExpanded }
+  };
+}
+
+function saveSession(manual=true) {
+  try {
+    if (!manual && !($("enableAutosave") && $("enableAutosave").checked)) return;
+    // Avoid synchronous localStorage writes while a GPU loop is hot; they can hitch badly.
+    if (!manual && (autoRunning || proofRunActive)) return;
+    const payload = JSON.stringify(serializeSession());
+    localStorage.setItem(SESSION_KEY, payload);
+    if (manual) log(`Checkpoint saved to browser localStorage (${(payload.length/1024).toFixed(1)} KiB).`, "ok");
+  } catch(e) {
+    log("Checkpoint save failed: " + (e.message || e.toString()), "bad");
+  }
+}
+
+function restoreSession() {
+  try {
+    const raw = localStorage.getItem(SESSION_KEY);
+    if (!raw) { log("No saved v14 session found.", "warn"); return; }
+    const s = JSON.parse(raw);
+    if (s.boundary && $("boundary")) $("boundary").value = s.boundary;
+    if (s.prefix && $("prefix")) $("prefix").value = s.prefix;
+    if (s.crossingPolicy && $("crossingPolicy")) $("crossingPolicy").value = s.crossingPolicy;
+    if (s.corpusKeyMode && $("corpusKeyMode")) $("corpusKeyMode").value = s.corpusKeyMode;
+    if (s.boundaryObjective && $("boundaryObjective")) $("boundaryObjective").value = s.boundaryObjective;
+    if (typeof s.known === "string" && $("known")) $("known").value = s.known;
+
+    novel.clear();
+    novelMeta.clear();
+    latestWords = [];
+    for (const r of (s.records || [])) {
+      novel.set(r.key, r.displayedProjectionWord);
+      novelMeta.set(r.key, r.meta || {});
+      latestWords.unshift(r.displayedProjectionWord);
+    }
+    latestWords = latestWords.slice(0,50);
+
+    lowerFinds = s.lowerFinds || 0;
+    invalidCompletedCount = s.invalidCompletedCount || 0;
+    crossingRejectedCount = s.crossingRejectedCount || 0;
+    crossingKeptCount = s.crossingKeptCount || 0;
+    acceptedNonCrossingCount = s.acceptedNonCrossingCount || 0;
+    proofTotalExpanded = (s.proofMetrics && s.proofMetrics.proofTotalExpanded) || 0;
+
+    drawBitwall();
+    updateStats(0,false);
+    updateAutoReport();
+    $("novelList").textContent = latestWords.join("\n");
+    if ($("boundary")?.value) v27Render($("boundary").value);
+    log(`Session restored: ${novel.size} corpus records.`, "ok");
+  } catch(e) {
+    log("Session restore failed: " + (e.message || e.toString()), "bad");
+  }
+}
+
+function autoSaveSessionSoon() {
+  // Disabled by default in v18 because synchronous localStorage during WebGPU runs
+  // can contribute to apparent page reloads/hangs on some browsers.
+  if (!($("enableAutosave") && $("enableAutosave").checked)) return;
+  if (!autoRunning && !proofRunActive && (novel.size % 25 === 0 || lowerFinds > 0)) saveSession(false);
+}
+
+function verticesForWord(word) {
+  let v = 0;
+  const vertices = [0];
+  for (let i=0; i<64; i++) {
+    v = v ^ (1 << Number(word[i]));
+    vertices.push(v);
+  }
+  return vertices;
+}
+
+function linearRuns(bits) {
+  const out = [];
+  let s = 0;
+  for (let i=1; i<bits.length; i++) {
+    if (bits[i] !== bits[s]) {
+      out.push({bit:bits[s], start:s, end:i-1, len:i-s});
+      s = i;
+    }
+  }
+  out.push({bit:bits[s], start:s, end:bits.length-1, len:bits.length-s});
+  return out;
+}
+
+function maxRunForAxis(word, axis) {
+  const verts = verticesForWord(word);
+  const bits = [];
+  for (let i=0; i<64; i++) bits.push((verts[i] >> axis) & 1);
+  return Math.max(...linearRuns(bits).map(r => r.len));
+}
+
+function structuralStats(word) {
+  // axis names: x=0,y=1,z=2,u=3,v=4,w=5
+  return {
+    x:maxRunForAxis(word,0),
+    y:maxRunForAxis(word,1),
+    z:maxRunForAxis(word,2),
+    u:maxRunForAxis(word,3),
+    v:maxRunForAxis(word,4),
+    w:maxRunForAxis(word,5)
+  };
+}
+
+function structuralKeyForFixedWord(word) {
+  const s = structuralStats(word);
+  // Smaller is better. First term enforces the user's expected w half-run.
+  // Then prefer v/u around 16 and z/y around 8; x is a small final hierarchy preference.
+  return [
+    Math.abs(32 - s.w), -s.w,
+    Math.abs(16 - s.v), Math.abs(16 - s.u), -Math.max(s.v,s.u),
+    Math.abs(8 - s.z), Math.abs(8 - s.y), -Math.max(s.z,s.y),
+    Math.abs(4 - s.x), -s.x,
+    word
+  ];
+}
+
+function compareArrayKey(a,b) {
+  for (let i=0; i<Math.min(a.length,b.length); i++) {
+    if (a[i] < b[i]) return -1;
+    if (a[i] > b[i]) return 1;
+  }
+  return a.length - b.length;
+}
+
+function structuralCanonical(word) {
+  // Projection-safe orientations only: rotations and reversal. No axis relabeling.
+  let bestWord = null;
+  let bestKey = null;
+  for (const oriented of [word, reverseWord(word)]) {
+    for (let r=0; r<64; r++) {
+      const x = rotateWord(oriented, r);
+      const k = structuralKeyForFixedWord(x);
+      if (bestKey === null || compareArrayKey(k,bestKey) < 0) {
+        bestKey = k;
+        bestWord = x;
+      }
+    }
+  }
+  return {word:bestWord, key:bestKey, stats:structuralStats(bestWord)};
+}
+
+function boundaryObjective() {
+  return $("boundaryObjective") ? $("boundaryObjective").value : "lex";
+}
+
+function objectiveWord(raw) {
+  // Return a projection-valid representative for the selected objective.
+  if (boundaryObjective() === "structural") return structuralCanonical(raw).word;
+  return corpusKeyForWord(raw);
+}
+
+function objectiveKey(word) {
+  if (boundaryObjective() === "structural") return structuralKeyForFixedWord(word);
+  return [word];
+}
+
+function isObjectiveBetter(candidateWord, boundaryWord) {
+  if (!boundaryWord) return true;
+  return compareArrayKey(objectiveKey(candidateWord), objectiveKey(boundaryWord)) < 0;
+}
+
+function structuralScoreLabel(word) {
+  if (!word || word.length !== 64) return "—";
+  const s = structuralStats(word);
+  const k = structuralKeyForFixedWord(word).slice(0,10).join(",");
+  return `w${s.w} v${s.v} u${s.u} z${s.z} y${s.y} x${s.x} | ${k}`;
+}
+
+function prefixCurrentVertexAndMasks(prefix) {
+  const tables = ensureBiplaneTables();
+  let lo = 1, hi = 0, v = 0;
+  const usedMask = new Uint32Array(6);
+  for (let d=0; d<prefix.length; d++) {
+    const a = Number(prefix[d]);
+    if (!(a>=0 && a<=5)) return null;
+    const nv = v ^ (1 << a);
+    const seen = nv < 32 ? ((lo >>> nv) & 1) : ((hi >>> (nv-32)) & 1);
+    if (seen) return null;
+    const eid = edgeIdCPU(v, a);
+    if(tables.exterior[eid] === 0){
+      for(let k=0;k<6;k++){
+        if((tables.conflict[eid*6+k] & usedMask[k]) !== 0) return null;
+      }
+      usedMask[Math.floor(eid/32)] |= (1 << (eid%32));
+    }
+    if (nv < 32) lo |= (1 << nv);
+    else hi |= (1 << (nv-32));
+    v = nv;
+  }
+  return {lo:lo>>>0, hi:hi>>>0, v:v>>>0, usedMask};
+}
+
+function legalProjectionChildren(prefix) {
+  const st = prefixCurrentVertexAndMasks(prefix);
+  if (!st) return [];
+  if (prefix.length >= 64) return [];
+  const children = [];
+  const tables = ensureBiplaneTables();
+
+  // At depth 63 the only legal child is forced closure to origin.
+  if (prefix.length === 63) {
+    const v = st.v;
+    if (v !== 0 && (v & (v-1)) === 0) {
+      const a = Math.floor(Math.log2(v));
+      const eid = edgeIdCPU(v, a);
+      let ok = true;
+      if (tables.exterior[eid] === 0) {
+        for(let k=0;k<6;k++) {
+          if ((tables.conflict[eid*6+k] & st.usedMask[k]) !== 0) ok = false;
+        }
+      }
+      if (ok) children.push(prefix + String(a));
+    }
+    return children;
+  }
+
+  for (let a=0; a<6; a++) {
+    const nv = st.v ^ (1 << a);
+    const seen = nv < 32 ? ((st.lo >>> nv) & 1) : ((st.hi >>> (nv-32)) & 1);
+    if (seen) continue;
+    const eid = edgeIdCPU(st.v, a);
+    let ok = true;
+    if (tables.exterior[eid] === 0) {
+      for(let k=0;k<6;k++) {
+        if ((tables.conflict[eid*6+k] & st.usedMask[k]) !== 0) { ok = false; break; }
+      }
+    }
+    if (ok) children.push(prefix + String(a));
+  }
+  return children;
+}
+
+function initialLowerCover(boundary) {
+  // Disjoint lexicographic cylinders covering all words strictly lower than boundary.
+  const rows = [];
+  const b = boundary.trim();
+  for (let i=0; i<b.length; i++) {
+    const cur = Number(b[i]);
+    const base = b.slice(0,i);
+    for (let a=0; a<cur; a++) {
+      const p = base + String(a);
+      if (prefixCurrentVertexAndMasks(p)) {
+        rows.push({
+          prefix:p,
+          depth:p.length,
+          remaining:64-p.length,
+          diverge:i,
+          from:cur,
+          to:a,
+          generation:proofGeneration
+        });
+      }
+    }
+  }
+  rows.sort((a,b) => (b.depth - a.depth) || a.prefix.localeCompare(b.prefix));
+  return rows;
+}
+
+function proofQueuePush(rec) {
+  if (!rec || !rec.prefix) return;
+  if (proofSeen.has(rec.prefix)) return;
+  proofSeen.add(rec.prefix);
+  proofQueue.push(rec);
+}
+
+function rebuildProofQueueFromBoundary(reason="boundary") {
+  proofGeneration++;
+  proofQueue = [];
+  proofSeen = new Set();
+  proofResolved = 0;
+  proofSplit = 0;
+  proofDead = 0;
+  proofCompleted = 0;
+  proofBatches = 0;
+  proofBatchStates = 0;
+  proofTotalExpanded = 0;
+  proofStartTime = 0;
+  proofRunActive = false;
+  exhaustionLoops = 0;
+  queueRebuilds = 0;
+  runToExhaustionMode = false;
+  clearLowerBoundHistory();
+  intervalAtlasMode = false;
+  intervalAtlasRuns = 0;
+  updateIntervalAtlas();
+  localStorage.removeItem(SESSION_KEY);
+  const rows = initialLowerCover($("boundary").value.trim());
+  for (const r of rows) proofQueuePush(r);
+  proofQueue.sort((a,b) => (b.depth - a.depth) || a.prefix.localeCompare(b.prefix));
+  log(`Proof queue rebuilt from ${reason}; ${proofQueue.length} lower cylinders`, "ok");
+  updateAutoReport();
+}
+
+function splitOverflowingPrefix(rec) {
+  const children = legalProjectionChildren(rec.prefix);
+  let added = 0;
+  for (const child of children) {
+    proofQueuePush({
+      prefix: child,
+      depth: child.length,
+      remaining:64-child.length,
+      diverge: rec.diverge,
+      from: rec.from,
+      to: rec.to,
+      parent: rec.prefix,
+      generation:proofGeneration
+    });
+    added++;
+  }
+  proofSplit++;
+  proofQueue.sort((a,b) => (b.depth - a.depth) || a.prefix.localeCompare(b.prefix));
+  return added;
+}
+
+function updateProofStatus(status) {
+  if ($("proofQueue")) $("proofQueue").textContent = proofQueue.length.toLocaleString();
+  if ($("proofBatchReadout")) $("proofBatchReadout").textContent = (Number($("proofBatchSize")?.value || 1)).toLocaleString();
+  if ($("exhaustionLoops")) $("exhaustionLoops").textContent = exhaustionLoops.toLocaleString();
+  if ($("queueRebuilds")) $("queueRebuilds").textContent = queueRebuilds.toLocaleString();
+  if ($("lowerBoundCount")) $("lowerBoundCount").textContent = lowerBoundHistory.length.toLocaleString();
+  atlasTick();
+  if ($("structScore")) $("structScore").textContent = structuralScoreLabel($("boundary")?.value?.trim() || "");
+  if ($("proofStatus")) $("proofStatus").textContent = status || (proofMode ? "running" : "idle");
+}
+
+
+function seedBatchFromRecords(records) {
+  if (!records.length) throw new Error("Empty proof batch");
+  const d = records[0].prefix.length;
+  for (const r of records) {
+    if (r.prefix.length !== d) throw new Error("Mixed-depth batch not allowed");
+  }
+
+  // Reallocate GPU buffers for the batch if needed, but do not reset proof-level counters.
+  allocBuffers();
+  known = new Set($("known").value.split(/\s+/).map(s=>s.trim()).filter(Boolean));
+
+  const states = new Uint32Array(records.length * STATE_U32S);
+  for (let i=0; i<records.length; i++) {
+    const st = stateFromPrefix(records[i].prefix);
+    states.set(st, i * STATE_U32S);
+  }
+  device.queue.writeBuffer(stateA, 0, states.buffer);
+  frontierCount = records.length;
+  depth = d;
+
+  // Batch-local UI start is okay, but proof-level totals are tracked separately.
+  if (!proofRunActive) {
+    proofRunActive = true;
+    proofStartTime = performance.now();
+    proofLastRateTime = proofStartTime;
+    proofLastRateStates = proofTotalExpanded;
+  }
+  startTime = proofStartTime || performance.now();
+  lastRateTime = proofLastRateTime || startTime;
+  lastRateStates = proofLastRateStates || 0;
+  currentBatchPrefixes = records.map(r => r.prefix);
+  updateStats(0,false);
+}
+
+async function runProofBatchToStop(records) {
+  const t0 = performance.now();
+  const lowerBefore = lowerFinds;
+  const novelBefore = novel.size;
+  let status = "complete";
+  let lastOutLocal = 0;
+  proofBatches++;
+  proofBatchStates += records.length;
+
+  try {
+    seedBatchFromRecords(records);
+  } catch (e) {
+    autoPrefixResults.push({
+      prefix:`BATCH(${records.length})`,
+      depth: records[0]?.prefix?.length || 0,
+      status:"seed_error:" + (e.message || e.toString()),
+      lastOut:0, novelDelta:0, lowerDelta:0, elapsed:(performance.now()-t0)/1000,
+      batchSize:records.length
+    });
+    return autoPrefixResults[autoPrefixResults.length-1];
+  }
+
+  while (autoRunning && frontierCount > 0 && depth < 64) {
+    const beforeDepth = depth;
+    const beforeFrontier = frontierCount;
+    await step();
+    lastOutLocal = Number($("lastOut").textContent.replace(/,/g,"")) || 0;
+    if (!running && frontierCount > Number($("maxIn").value)) {
+      status = "frontier_exceeds_maxIn";
+      break;
+    }
+    const overflow = $("overflow").textContent === "YES";
+    if (overflow) {
+      status = "overflow";
+      break;
+    }
+    await new Promise(r => setTimeout(r, 8));
+    if (beforeDepth === depth && beforeFrontier === frontierCount) {
+      status = "stalled";
+      break;
+    }
+  }
+
+  if (depth >= 64) status = "closed";
+  if (frontierCount === 0 && depth < 64 && status === "complete") status = "dead";
+
+  const rec = {
+    prefix:`BATCH(${records.length}) depth ${records[0]?.prefix?.length}`,
+    prefixes:records.map(r=>r.prefix),
+    depth:records[0]?.prefix?.length || 0,
+    status,
+    lastOut:lastOutLocal,
+    novelDelta:novel.size-novelBefore,
+    lowerDelta:lowerFinds-lowerBefore,
+    elapsed:(performance.now()-t0)/1000,
+    batchSize:records.length
+  };
+  autoPrefixResults.push(rec);
+  updateAutoReport();
+  return rec;
+}
+
+function popSameDepthBatch() {
+  if (!proofQueue.length) return [];
+  const maxBatch = Math.max(1, Number($("proofBatchSize")?.value || 1));
+  const first = proofQueue.shift();
+  const d = first.depth;
+  const batch = [first];
+  for (let i=0; i<proofQueue.length && batch.length<maxBatch; ) {
+    if (proofQueue[i].depth === d) batch.push(proofQueue.splice(i,1)[0]);
+    else i++;
+  }
+  return batch;
+}
+
+
+function rebuildProofQueueFromPrefixRoot(rootPrefix) {
+  proofGeneration++;
+  proofQueue = [];
+  proofSeen = new Set();
+  proofResolved = 0;
+  proofSplit = 0;
+  proofDead = 0;
+  proofCompleted = 0;
+  prefixSearchRoot = rootPrefix.trim();
+
+  if (!prefixSearchRoot) throw new Error("Seed Prefix is empty.");
+  if (!prefixCurrentVertexAndMasks(prefixSearchRoot)) {
+    throw new Error("Seed Prefix is not Hamiltonian/biplane legal under current projection rules.");
+  }
+
+  proofQueuePush({
+    prefix: prefixSearchRoot,
+    depth: prefixSearchRoot.length,
+    remaining:64-prefixSearchRoot.length,
+    diverge:-1,
+    from:-1,
+    to:-1,
+    generation:proofGeneration,
+    mode:"prefix_upward"
+  });
+  log(`Prefix-upward queue seeded with ${prefixSearchRoot}; depth ${prefixSearchRoot.length}`, "ok");
+  updateAutoReport();
+}
+
+
+function diagnosePrefixText(prefix) {
+  const lines = [];
+  prefix = (prefix || "").trim();
+  lines.push("prefix: " + prefix);
+  lines.push("length: " + prefix.length);
+  if (!prefix) {
+    lines.push("empty prefix");
+    return lines.join("\n");
+  }
+
+  let longestLegal = "";
+  let fail = null;
+  for (let L=1; L<=prefix.length; L++) {
+    try {
+      stateFromPrefix(prefix.slice(0,L));
+      longestLegal = prefix.slice(0,L);
+    } catch(e) {
+      fail = { L, msg:e.message || e.toString(), bad:prefix.slice(0,L), ancestor:prefix.slice(0,L-1) };
+      break;
+    }
+  }
+
+  if (!fail) {
+    lines.push("status: LEGAL under Hamiltonian + projected biplane rules");
+    lines.push("deepest legal prefix: " + longestLegal);
+  } else {
+    lines.push("status: ILLEGAL under projected biplane rules");
+    lines.push("first failing length: " + fail.L);
+    lines.push("first failing prefix: " + fail.bad);
+    lines.push("legal ancestor: " + fail.ancestor);
+    lines.push("reason: " + fail.msg);
+  }
+
+  const ancestor = fail ? fail.ancestor : prefix;
+  lines.push("");
+  lines.push("legal next axes from deepest legal ancestor:");
+  const children = [];
+  for (let a=0; a<6; a++) {
+    const child = ancestor + String(a);
+    try {
+      stateFromPrefix(child);
+      children.push(child);
+      lines.push("  " + a + " -> " + child);
+    } catch(e) {
+      lines.push("  " + a + " -> blocked: " + (e.message || e.toString()));
+    }
+  }
+
+  lines.push("");
+  if (fail && prefix === "01020130403234041203234") {
+    lines.push("specific note:");
+    lines.push("  The desired lower child axis 4 is blocked by a projected biplane conflict.");
+    lines.push("  At that ancestor, the only legal next axis is 5, which returns to the old boundary branch.");
+    lines.push("  So this exact prefix cannot be pursued upward.");
+    lines.push("");
+    lines.push("try these lower biplane-legal prefixes that still permit a clean starting w-32 run:");
+    lines.push("  0102013040323404120320");
+    lines.push("  010201304032340412030");
+    lines.push("  01020130403234041202");
+    lines.push("  0102013040323401");
+  } else if (children.length) {
+    lines.push("recommended next action:");
+    lines.push("  choose one legal child above, or run Prefix Upward Search on this legal prefix.");
+  } else {
+    lines.push("recommended next action:");
+    lines.push("  backtrack earlier; this ancestor has no legal children.");
+  }
+  return lines.join("\n");
+}
+
+function diagnosePrefix() {
+  const txt = diagnosePrefixText($("prefix").value);
+  if ($("prefixDiagnosis")) $("prefixDiagnosis").textContent = txt;
+  log("Prefix diagnosis complete. See Prefix diagnosis panel.", "warn");
+}
+
+async function prefixUpwardSearch() {
+  if (!initialized) {
+    log("Initialize WebGPU first.", "bad");
+    return;
+  }
+
+  const root = $("prefix").value.trim();
+  if (!root) {
+    log("Seed Prefix is empty.", "bad");
+    return;
+  }
+
+  try {
+    // Validate seed under exact Hamiltonian + projected biplane rules.
+    stateFromPrefix(root);
+  } catch (e) {
+    const d = diagnosePrefixText(root);
+    if ($("prefixDiagnosis")) $("prefixDiagnosis").textContent = d;
+    log("Seed Prefix is not legal; see Prefix diagnosis panel. " + (e.message || e.toString()), "bad");
+    return;
+  }
+
+  proofMode = true;
+  proofRunActive = true;
+  proofStartTime = performance.now();
+  proofLastRateTime = proofStartTime;
+  proofLastRateStates = proofTotalExpanded;
+  autoRunning = true;
+  prefixSearchRoot = root;
+
+  $("autoBtn").disabled = true;
+  $("exhaustiveLowerBtn").disabled = true;
+  if ($("runToExhaustionBtn")) $("runToExhaustionBtn").disabled = true;
+  if ($("intervalAtlasBtn")) $("intervalAtlasBtn").disabled = true;
+  $("prefixUpwardBtn").disabled = true;
+  if ($("prefixDirectBtn")) $("prefixDirectBtn").disabled = true;
+  $("pauseAutoBtn").disabled = false;
+
+  // Reset queue only for this prefix mode.
+  proofGeneration++;
+  proofQueue = [{
+    prefix: root,
+    depth: root.length,
+    remaining: 64 - root.length,
+    diverge: -1,
+    from: -1,
+    to: -1,
+    generation: proofGeneration,
+    mode: "prefix_upward"
+  }];
+  proofSeen = new Set([root]);
+  proofResolved = 0;
+  proofSplit = 0;
+  proofDead = 0;
+  proofCompleted = 0;
+
+  log(`Prefix-upward started from ${root}; depth ${root.length}`, "ok");
+  updateProofStatus("prefix-upward");
+
+  while (autoRunning && proofMode) {
+    if (proofQueue.length === 0) {
+      updateProofStatus("DONE");
+      log("Prefix-upward search complete: all queued completions under this prefix were resolved.", "ok");
+      break;
+    }
+
+    // Prefer deepest first. Pop a same-depth batch for GPU occupancy.
+    proofQueue.sort((a,b) => (b.depth - a.depth) || a.prefix.localeCompare(b.prefix));
+    const batch = popSameDepthBatch();
+    if (!batch.length) continue;
+
+    currentAutoPrefix = batch[0].prefix;
+    for (const rec of batch) triedPrefixes.add(rec.prefix);
+    log(`Prefix-upward batch: depth ${batch[0].depth}, ${batch.length} prefix(es)`);
+
+    const result = await runProofBatchToStop(batch);
+
+    if ((result.lowerDelta || 0) > 0 && $("stopAfterNovel").value === "yes") {
+      log("Paused after candidate because Stop after novel is enabled.", "warn");
+      autoRunning = false;
+      break;
+    }
+
+    if (result.status === "overflow" || result.status === "frontier_exceeds_maxIn") {
+      const policy = $("batchOverflowPolicy") ? $("batchOverflowPolicy").value : "split_all";
+      if (policy === "retry_single" && batch.length > 1) {
+        for (const rec of batch.reverse()) proofQueue.unshift(rec);
+        $("proofBatchSize").value = "1";
+        log("Batch overflow: falling back to single-prefix mode.", "warn");
+      } else {
+        let added = 0;
+        for (const rec of batch) added += splitOverflowingPrefix(rec);
+        if (added === 0) {
+          proofDead += batch.length;
+          proofResolved += batch.length;
+          log("Overflowed batch had no legal child prefixes to split.", "bad");
+        } else {
+          log(`Overflow subdivision added ${added} child prefix(es).`, "warn");
+        }
+      }
+    } else if (result.status === "dead") {
+      proofDead += batch.length;
+      proofResolved += batch.length;
+    } else {
+      proofCompleted += batch.length;
+      proofResolved += batch.length;
+    }
+
+    updateProofStatus("prefix-upward");
+    updateAutoReport();
+    await new Promise(r => setTimeout(r, 8));
+  }
+
+  proofMode = false;
+  proofRunActive = false;
+  exhaustionLoops = 0;
+  queueRebuilds = 0;
+  runToExhaustionMode = false;
+  clearLowerBoundHistory();
+  intervalAtlasMode = false;
+  intervalAtlasRuns = 0;
+  updateIntervalAtlas();
+  autoRunning = false;
+  $("autoBtn").disabled = false;
+  $("exhaustiveLowerBtn").disabled = false;
+  if ($("runToExhaustionBtn")) $("runToExhaustionBtn").disabled = false;
+  if ($("intervalAtlasBtn")) $("intervalAtlasBtn").disabled = false;
+  $("prefixUpwardBtn").disabled = false;
+  if ($("prefixDirectBtn")) $("prefixDirectBtn").disabled = false;
+  if ($("prefixDirectBtn")) $("prefixDirectBtn").disabled = false;
+  $("pauseAutoBtn").disabled = true;
+  if ($("proofStatus").textContent !== "DONE") updateProofStatus("stopped");
+  log("Prefix-upward search stopped.");
+}
+
+async function directPrefixRun() {
+  if (!initialized) {
+    log("Initialize WebGPU first.", "bad");
+    return;
+  }
+  const root = $("prefix").value.trim();
+  if (!root) {
+    log("Seed Prefix is empty.", "bad");
+    return;
+  }
+  try {
+    // Validate early so an invalid prefix produces a visible diagnosis instead of appearing inert.
+    stateFromPrefix(root);
+    const rec = { prefix:root, depth:root.length, remaining:64-root.length, diverge:-1, from:-1, to:-1, generation:proofGeneration, mode:"direct_prefix" };
+    autoRunning = true;
+    proofMode = true;
+    proofRunActive = true;
+    proofStartTime = performance.now();
+    $("prefixDirectBtn").disabled = true;
+    $("prefixUpwardBtn").disabled = true;
+    $("pauseAutoBtn").disabled = false;
+    log("Direct prefix run: " + root, "ok");
+    const result = await runProofBatchToStop([rec]);
+    log("Direct prefix result: " + JSON.stringify(result), result.status === "closed" ? "ok" : "warn");
+  } catch(e) {
+    if ($("prefixDiagnosis")) $("prefixDiagnosis").textContent = diagnosePrefixText(root);
+    log("Direct prefix failed; see Prefix diagnosis panel. " + (e.message || e.toString()) + (e.stack ? "\\n" + e.stack : ""), "bad");
+  } finally {
+    autoRunning = false;
+    proofMode = false;
+    proofRunActive = false;
+  exhaustionLoops = 0;
+  queueRebuilds = 0;
+  runToExhaustionMode = false;
+  clearLowerBoundHistory();
+  intervalAtlasMode = false;
+  intervalAtlasRuns = 0;
+  updateIntervalAtlas();
+    $("prefixDirectBtn").disabled = false;
+    $("prefixUpwardBtn").disabled = false;
+  if ($("prefixDirectBtn")) $("prefixDirectBtn").disabled = false;
+    $("pauseAutoBtn").disabled = true;
+  }
+}
+
+async function exhaustiveLowerProof() {
+  if (!initialized) {
+    log("Initialize WebGPU first.", "bad");
+    return;
+  }
+  proofMode = true;
+  proofRunActive = true;
+  proofStartTime = performance.now();
+  proofLastRateTime = proofStartTime;
+  proofLastRateStates = proofTotalExpanded;
+  autoRunning = true;
+  $("autoBtn").disabled = true;
+  $("exhaustiveLowerBtn").disabled = true;
+  if ($("runToExhaustionBtn")) $("runToExhaustionBtn").disabled = true;
+  if ($("intervalAtlasBtn")) $("intervalAtlasBtn").disabled = true;
+  $("prefixUpwardBtn").disabled = true;
+  if ($("prefixDirectBtn")) $("prefixDirectBtn").disabled = true;
+  $("pauseAutoBtn").disabled = false;
+
+  rebuildProofQueueFromBoundary("start");
+  updateProofStatus("running");
+
+  while (autoRunning && proofMode) {
+    if (proofQueue.length === 0) {
+      updateProofStatus("PROVED");
+      log("Exhaustive lower proof complete: proof queue is empty. No lower projected non-crossing cycle found under current exact rules.", "ok");
+      break;
+    }
+
+    const batch = popSameDepthBatch();
+    if (!batch.length) continue;
+
+    for (const rec of batch) {
+      currentAutoPrefix = rec.prefix;
+      triedPrefixes.add(rec.prefix);
+    }
+    log(`Proof batch depth ${batch[0].depth}: ${batch.length} prefix cylinder(s)`);
+
+    const result = await runProofBatchToStop(batch);
+    const lowerDelta = result.lowerDelta || 0;
+
+    // If a lower boundary was found, previous proof queue is obsolete.
+    if (lowerDelta > 0) {
+      rebuildProofQueueFromBoundary("lower find");
+      if ($("stopAfterNovel").value === "yes" && !($("ignoreStopAfterNovel") && $("ignoreStopAfterNovel").checked)) {
+        log("Paused after lower find because Stop after novel is enabled.", "warn");
+        autoRunning = false;
+        break;
+      }
+      continue;
+    }
+
+    if (result.status === "overflow" || result.status === "frontier_exceeds_maxIn") {
+      const fallback = $("batchOverflowPolicy") ? $("batchOverflowPolicy").value : "split_all";
+      if (fallback === "retry_single" && batch.length > 1) {
+        // Put them back as individual items at the front, preserving proof coverage.
+        for (const rec of batch.reverse()) proofQueue.unshift(rec);
+        $("proofBatchSize").value = "1";
+        log("Batch overflow: switching to single-prefix fallback", "warn");
+      } else {
+        let addedTotal = 0;
+        for (const rec of batch) addedTotal += splitOverflowingPrefix(rec);
+        log(`Split unresolved batch into ${addedTotal} legal projected child prefixes`, addedTotal ? "warn" : "bad");
+        if (addedTotal === 0) proofDead += batch.length;
+      }
+    } else if (result.status === "dead") {
+      proofDead += batch.length;
+      proofResolved += batch.length;
+    } else {
+      proofCompleted += batch.length;
+      proofResolved += batch.length;
+    }
+
+    updateProofStatus("running");
+    updateAutoReport();
+    await new Promise(r => setTimeout(r, 8));
+  }
+
+  proofMode = false;
+  proofRunActive = false;
+  exhaustionLoops = 0;
+  queueRebuilds = 0;
+  runToExhaustionMode = false;
+  clearLowerBoundHistory();
+  intervalAtlasMode = false;
+  intervalAtlasRuns = 0;
+  updateIntervalAtlas();
+  autoRunning = false;
+  $("autoBtn").disabled = false;
+  $("exhaustiveLowerBtn").disabled = false;
+  if ($("runToExhaustionBtn")) $("runToExhaustionBtn").disabled = false;
+  if ($("intervalAtlasBtn")) $("intervalAtlasBtn").disabled = false;
+  $("prefixUpwardBtn").disabled = false;
+  if ($("prefixDirectBtn")) $("prefixDirectBtn").disabled = false;
+  $("exhaustiveLowerBtn").disabled = false;
+  if ($("runToExhaustionBtn")) $("runToExhaustionBtn").disabled = false;
+  if ($("intervalAtlasBtn")) $("intervalAtlasBtn").disabled = false;
+  $("prefixUpwardBtn").disabled = false;
+  if ($("prefixDirectBtn")) $("prefixDirectBtn").disabled = false;
+  $("pauseAutoBtn").disabled = true;
+  if ($("proofStatus").textContent !== "PROVED") updateProofStatus("stopped");
+  log("Exhaustive lower proof stopped.");
+}
+
+
+
+
+function atlasIntervalWidthLog10(depth) {
+  // Edge-word cylinder width under a simple 6-way prefix enumeration.
+  return -depth * Math.log10(6);
+}
+
+function atlasStatusOfResult(r) {
+  const s = String(r.status || "").toLowerCase();
+  if ((r.lowerDelta || 0) > 0) return "lower";
+  if (s.includes("dead")) return "dead";
+  if (s.includes("overflow") || s.includes("exceeds") || s.includes("split")) return "overflow";
+  if (s.includes("complete") || s.includes("found")) return "completed";
+  return s || "unknown";
+}
+
+function collectAtlasIntervals() {
+  const rows = [];
+  const gen = proofGeneration;
+
+  // Existing resolved/split/dead batch rows.
+  if (Array.isArray(autoPrefixResults)) {
+    for (let idx=0; idx<autoPrefixResults.length; idx++) {
+      const r = autoPrefixResults[idx];
+      const prefixes = Array.isArray(r.prefixes) && r.prefixes.length ? r.prefixes : [r.prefix || ""];
+      for (const p of prefixes) {
+        rows.push({
+          kind: "resolved",
+          prefix: p,
+          depth: Number(r.depth || (p ? p.length : 0) || 0),
+          status: atlasStatusOfResult(r),
+          batchSize: Number(r.batchSize || prefixes.length || 1),
+          lastOut: Number(r.lastOut || 0),
+          novelDelta: Number(r.novelDelta || 0),
+          lowerDelta: Number(r.lowerDelta || 0),
+          elapsed: Number(r.elapsed || 0),
+          generation: r.proofGeneration ?? gen,
+          sourceIndex: idx
+        });
+      }
+    }
+  }
+
+  // Live queue rows are unresolved interval cylinders.
+  if (Array.isArray(proofQueue)) {
+    for (let idx=0; idx<proofQueue.length; idx++) {
+      const q = proofQueue[idx];
+      const p = q.prefix || "";
+      rows.push({
+        kind: "queue",
+        prefix: p,
+        depth: Number(q.depth || p.length || 0),
+        status: "queued",
+        batchSize: 1,
+        lastOut: 0,
+        novelDelta: 0,
+        lowerDelta: 0,
+        elapsed: 0,
+        generation: gen,
+        sourceIndex: idx
+      });
+    }
+  }
+
+  for (const r of rows) {
+    r.widthLog10 = atlasIntervalWidthLog10(r.depth);
+    r.displayKey = r.prefix || "";
+  }
+
+  const order = $("atlasOrder") ? $("atlasOrder").value : "lex";
+  rows.sort((a,b) => {
+    if (order === "depth") return (a.depth - b.depth) || a.prefix.localeCompare(b.prefix);
+    if (order === "status") return a.status.localeCompare(b.status) || a.prefix.localeCompare(b.prefix);
+    if (order === "width") return (a.depth - b.depth) || a.status.localeCompare(b.status) || a.prefix.localeCompare(b.prefix);
+    return a.prefix.localeCompare(b.prefix);
+  });
+
+  return rows;
+}
+
+function atlasColor(status) {
+  if (status === "queued") return "#444444";
+  if (status === "dead") return "#aa3333";
+  if (status === "overflow") return "#cc9a24";
+  if (status === "completed") return "#35a853";
+  if (status === "lower") return "#4285f4";
+  return "#777777";
+}
+
+function updateIntervalAtlas() {
+  if (!($("intervalAtlasCanvas") && $("intervalAtlasSummary"))) return;
+  const rows = collectAtlasIntervals();
+  const c = $("intervalAtlasCanvas");
+  const ctx = c.getContext("2d");
+  const W = c.width, H = c.height;
+  ctx.clearRect(0,0,W,H);
+  ctx.fillStyle = "#050505";
+  ctx.fillRect(0,0,W,H);
+
+  const scale = $("atlasScale") ? $("atlasScale").value : "equal";
+  const maxDepth = Math.max(1, ...rows.map(r => r.depth || 0));
+  const minDepth = Math.min(...rows.map(r => r.depth || 0), 0);
+  const counts = {};
+  let unresolved = 0;
+  let lowerHits = 0;
+  let maxLastOut = 0;
+  let depthSum = 0;
+
+  for (const r of rows) {
+    counts[r.status] = (counts[r.status] || 0) + 1;
+    if (r.status === "queued" || r.status === "overflow") unresolved++;
+    if (r.status === "lower") lowerHits++;
+    maxLastOut = Math.max(maxLastOut, r.lastOut || 0);
+    depthSum += r.depth || 0;
+  }
+
+  if ($("atlasIntervalCount")) $("atlasIntervalCount").textContent = rows.length.toLocaleString();
+  if ($("atlasUnresolvedCount")) $("atlasUnresolvedCount").textContent = unresolved.toLocaleString();
+
+  if (rows.length === 0) {
+    ctx.fillStyle = "#888";
+    ctx.font = "18px ui-monospace, monospace";
+    ctx.fillText("No interval/proof rows yet. Start Run Interval Atlas or Run To Exhaustion.", 24, 42);
+  } else if (scale === "depth") {
+    // Prefix intervals as marks by order (x) and depth (y).
+    const n = rows.length;
+    const px = Math.max(1, W / Math.max(1,n));
+    for (let i=0; i<n; i++) {
+      const r = rows[i];
+      const x = i * px;
+      const y = H - 1 - (r.depth / maxDepth) * (H - 20);
+      ctx.fillStyle = atlasColor(r.status);
+      ctx.fillRect(Math.floor(x), Math.floor(y), Math.max(1, Math.ceil(px)), Math.max(2, Math.ceil((H-y)/28)));
+    }
+    // depth bands
+    ctx.strokeStyle = "#222";
+    ctx.lineWidth = 1;
+    for (let d=0; d<=maxDepth; d+=8) {
+      const y = H - 1 - (d / maxDepth) * (H - 20);
+      ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(W,y); ctx.stroke();
+    }
+  } else {
+    const n = rows.length;
+    let x = 0;
+    if (scale === "logwidth") {
+      // Use depth as an exponential width proxy but clamp for visibility.
+      const weights = rows.map(r => Math.max(1, Math.pow(1.35, maxDepth - r.depth)));
+      const total = weights.reduce((a,b)=>a+b,0) || 1;
+      for (let i=0; i<n; i++) {
+        const r = rows[i], w = Math.max(1, W * weights[i] / total);
+        ctx.fillStyle = atlasColor(r.status);
+        ctx.fillRect(Math.floor(x), 0, Math.ceil(w), H);
+        x += w;
+      }
+    } else {
+      const w = Math.max(1, W / n);
+      for (let i=0; i<n; i++) {
+        const r = rows[i];
+        const h = Math.max(5, H * (r.depth / maxDepth));
+        const y = H - h;
+        ctx.fillStyle = atlasColor(r.status);
+        ctx.fillRect(Math.floor(i*w), Math.floor(y), Math.ceil(w), Math.ceil(h));
+      }
+    }
+  }
+
+  const avgDepth = rows.length ? depthSum / rows.length : 0;
+  const firstQueued = rows.find(r => r.status === "queued");
+  const deepest = rows.slice().sort((a,b)=>b.depth-a.depth || a.prefix.localeCompare(b.prefix))[0];
+
+  let s = "";
+  s += "Interval atlas over edge-word prefix cylinders\\n";
+  s += "order: " + (($("atlasOrder") && $("atlasOrder").value) || "lex") + "\\n";
+  s += "scale: " + (($("atlasScale") && $("atlasScale").value) || "equal") + "\\n";
+  s += "interval rows: " + rows.length.toLocaleString() + "\\n";
+  s += "proof generation: " + proofGeneration + "\\n";
+  s += "queue: " + (proofQueue ? proofQueue.length.toLocaleString() : "0") + "\\n";
+  s += "dead: " + (counts.dead || 0).toLocaleString() + "\\n";
+  s += "overflow/split: " + (counts.overflow || 0).toLocaleString() + "\\n";
+  s += "completed/found: " + (counts.completed || 0).toLocaleString() + "\\n";
+  s += "lower-bound hits: " + lowerHits.toLocaleString() + "\\n";
+  s += "avg depth: " + avgDepth.toFixed(2) + " / max depth: " + maxDepth + "\\n";
+  s += "max lastOut: " + maxLastOut.toLocaleString() + "\\n";
+  if (deepest) s += "\\ndeepest interval:\\n  " + deepest.prefix + "\\n  depth " + deepest.depth + " status " + deepest.status + "\\n";
+  if (firstQueued) s += "\\nfirst queued interval:\\n  " + firstQueued.prefix + "\\n  depth " + firstQueued.depth + "\\n";
+  if (lowerBoundHistory && lowerBoundHistory.length) {
+    const lb = lowerBoundHistory[lowerBoundHistory.length-1];
+    s += "\\nlatest lower bound:\\n  " + lb.newBoundary + "\\n";
+  }
+  $("intervalAtlasSummary").textContent = s;
+}
+
+function atlasTick() {
+  if ($("atlasAutoUpdate") && $("atlasAutoUpdate").checked) updateIntervalAtlas();
+}
+
+function playLowerBoundBeep() {
+  if (!($("beepLowerBound") && $("beepLowerBound").checked)) return;
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(880, ctx.currentTime);
+    osc.frequency.setValueAtTime(1320, ctx.currentTime + 0.10);
+    gain.gain.setValueAtTime(0.001, ctx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.08, ctx.currentTime + 0.015);
+    gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.28);
+    osc.connect(gain).connect(ctx.destination);
+    osc.start();
+    osc.stop(ctx.currentTime + 0.30);
+  } catch(e) {
+    log("Beep failed: " + (e.message || e.toString()), "warn");
+  }
+}
+
+async function browserNotifyLowerBound(entry) {
+  if (!($("notifyLowerBound") && $("notifyLowerBound").checked)) return;
+  try {
+    if (!("Notification" in window)) return;
+    let perm = Notification.permission;
+    if (perm === "default") perm = await Notification.requestPermission();
+    if (perm === "granted") {
+      new Notification("Q6: new lower bound", {
+        body: `${entry.newBoundary.slice(0, 24)}…\n#${entry.index} at ${entry.timeLocal}`,
+      });
+    }
+  } catch(e) {
+    log("Browser notification failed: " + (e.message || e.toString()), "warn");
+  }
+}
+
+function flashLowerBound() {
+  try {
+    document.body.classList.remove("flashBound");
+    void document.body.offsetWidth;
+    document.body.classList.add("flashBound");
+    setTimeout(() => document.body.classList.remove("flashBound"), 4200);
+  } catch(e) {}
+}
+
+function recordLowerBound(oldBoundary, newBoundary, context="") {
+  if (!newBoundary || newBoundary === oldBoundary) return;
+  const entry = {
+    index: lowerBoundHistory.length + 1,
+    timeISO: new Date().toISOString(),
+    timeLocal: new Date().toLocaleString(),
+    oldBoundary,
+    newBoundary,
+    context,
+    objective: $("boundaryObjective") ? $("boundaryObjective").value : "",
+    corpusKeyMode: $("corpusKeyMode") ? $("corpusKeyMode").value : "",
+    crossingPolicy: $("crossingPolicy") ? $("crossingPolicy").value : "",
+    proofGeneration,
+    proofResolved,
+    proofSplit,
+    proofDead,
+    proofCompleted,
+    proofQueueLength: proofQueue ? proofQueue.length : 0,
+    proofTotalExpanded
+  };
+  lowerBoundHistory.push(entry);
+  flashLowerBound();
+  playLowerBoundBeep();
+  browserNotifyLowerBound(entry);
+  if ($("autoCheckpointLowerBound") && $("autoCheckpointLowerBound").checked) {
+    try { saveSession(true); } catch(e) {}
+  }
+  updateLowerBoundPanels();
+  updateIntervalAtlas();
+  log(`NEW LOWER BOUND #${entry.index}: ${newBoundary}`, "ok");
+}
+
+function updateLowerBoundPanels() {
+  if ($("lowerBoundCount")) $("lowerBoundCount").textContent = lowerBoundHistory.length.toLocaleString();
+  atlasTick();
+  if ($("latestLowerBound")) {
+    if (!lowerBoundHistory.length) {
+      $("latestLowerBound").textContent = "No lower bound improvements recorded in this session.";
+    } else {
+      const e = lowerBoundHistory[lowerBoundHistory.length - 1];
+      $("latestLowerBound").innerHTML =
+        `<b>Latest lower bound #${e.index}</b><br>` +
+        `<span>${e.timeLocal}</span><br>` +
+        `<b>Context:</b> ${escapeHtml(e.context || "—")}<br>` +
+        `<b>Objective:</b> ${escapeHtml(e.objective || "—")}<br>` +
+        `<b>Old:</b><br><code>${escapeHtml(e.oldBoundary || "—")}</code><br>` +
+        `<b>New:</b><br><code>${escapeHtml(e.newBoundary || "—")}</code>`;
+    }
+  }
+  if ($("lowerBoundHistory")) {
+    $("lowerBoundHistory").textContent = lowerBoundHistory.map(e =>
+      `#${e.index} ${e.timeLocal} [${e.context || "—"}]\nold ${e.oldBoundary}\nnew ${e.newBoundary}\n`
+    ).join("\n");
+  }
+}
+
+function escapeHtml(s) {
+  return String(s).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+}
+
+function clearLowerBoundHistory() {
+  lowerBoundHistory = [];
+  updateLowerBoundPanels();
+}
+
+async function runToExhaustion() {
+  if (!initialized) {
+    log("Initialize WebGPU first.", "bad");
+    return;
+  }
+
+  runToExhaustionMode = true;
+  proofMode = true;
+  proofRunActive = true;
+  proofStartTime = performance.now();
+  proofLastRateTime = proofStartTime;
+  proofLastRateStates = proofTotalExpanded;
+  autoRunning = true;
+
+  $("autoBtn").disabled = true;
+  $("exhaustiveLowerBtn").disabled = true;
+  if ($("runToExhaustionBtn")) $("runToExhaustionBtn").disabled = true;
+  if ($("intervalAtlasBtn")) $("intervalAtlasBtn").disabled = true;
+  $("prefixUpwardBtn").disabled = true;
+  if ($("prefixDirectBtn")) $("prefixDirectBtn").disabled = true;
+  $("pauseAutoBtn").disabled = false;
+
+  queueRebuilds = 0;
+  exhaustionLoops = 0;
+  lastBoundaryBeforeRun = currentBoundaryKey();
+  updateLowerBoundPanels();
+
+  try {
+    // Always build the full lower cover from the current boundary.
+    rebuildProofQueueFromBoundary("run-to-exhaustion start");
+    log("Run-to-exhaustion started. It will continue until proofQueue == 0, unless manually paused or device/browser fails.", "ok");
+
+    while (autoRunning && proofMode) {
+      exhaustionLoops++;
+
+      if (proofQueue.length === 0) {
+        updateProofStatus("PROVED");
+        log("RUN TO EXHAUSTION COMPLETE: proof queue is empty. No lower candidate exists under the implemented projection/biplane rules for the current objective.", "ok");
+        break;
+      }
+
+      // Keep prioritizing deepest prefixes to reduce remaining branching.
+      proofQueue.sort((a,b) => (b.depth - a.depth) || a.prefix.localeCompare(b.prefix));
+      const batch = popSameDepthBatch();
+      if (!batch.length) {
+        await new Promise(r => setTimeout(r, 8));
+        continue;
+      }
+
+      for (const rec of batch) {
+        currentAutoPrefix = rec.prefix;
+        triedPrefixes.add(rec.prefix);
+      }
+
+      log(`Exhaustion batch ${exhaustionLoops}: depth ${batch[0].depth}, ${batch.length} prefix(es), queue remaining ${proofQueue.length}`);
+
+      const result = await runProofBatchToStop(batch);
+      const lowerDelta = result.lowerDelta || 0;
+
+      // Critical: never stop after a lower/better candidate. Rebuild and continue.
+      if (lowerDelta > 0) {
+        const oldB = lastBoundaryBeforeRun || "(unknown previous boundary)";
+        const newB = currentBoundaryKey();
+        recordLowerBound(oldB, newB, "run-to-exhaustion");
+        lastBoundaryBeforeRun = newB;
+        log("Boundary improved during run-to-exhaustion; rebuilding lower cover and continuing.", "ok");
+        rebuildProofQueueFromBoundary("boundary improved during run-to-exhaustion");
+        updateProofStatus("rebuilding");
+        updateAutoReport();
+        await new Promise(r => setTimeout(r, 8));
+        continue;
+      }
+
+      if (result.status === "overflow" || result.status === "frontier_exceeds_maxIn") {
+        const fallback = $("batchOverflowPolicy") ? $("batchOverflowPolicy").value : "split_all";
+        if (fallback === "retry_single" && batch.length > 1) {
+          for (const rec of batch.reverse()) proofQueue.unshift(rec);
+          $("proofBatchSize").value = "1";
+          log("Batch overflow: switched to single-prefix fallback and continuing.", "warn");
+        } else {
+          let addedTotal = 0;
+          for (const rec of batch) addedTotal += splitOverflowingPrefix(rec);
+          proofSplit += batch.length;
+          if (addedTotal === 0) {
+            proofDead += batch.length;
+            proofResolved += batch.length;
+            log("Overflowed batch had no legal child prefixes; counted dead and continuing.", "bad");
+          } else {
+            log(`Overflow subdivision added ${addedTotal} child prefix(es); continuing.`, "warn");
+          }
+        }
+      } else if (result.status === "dead") {
+        proofDead += batch.length;
+        proofResolved += batch.length;
+      } else {
+        proofCompleted += batch.length;
+        proofResolved += batch.length;
+      }
+
+      updateProofStatus("running");
+      updateAutoReport();
+
+      // Manual checkpoints only; do not autosave hot loop unless explicitly enabled and idle.
+      await new Promise(r => setTimeout(r, 8));
+    }
+  } catch (e) {
+    crashNote("Run-to-exhaustion error: " + (e && (e.message || e.toString()) || "unknown") + (e && e.stack ? "\\n" + e.stack : ""));
+  } finally {
+    proofMode = false;
+    proofRunActive = false;
+    runToExhaustionMode = false;
+  clearLowerBoundHistory();
+  intervalAtlasMode = false;
+  intervalAtlasRuns = 0;
+  updateIntervalAtlas();
+    autoRunning = false;
+    $("autoBtn").disabled = false;
+    $("exhaustiveLowerBtn").disabled = false;
+    if ($("runToExhaustionBtn")) $("runToExhaustionBtn").disabled = false;
+    if ($("intervalAtlasBtn")) $("intervalAtlasBtn").disabled = false;
+    $("prefixUpwardBtn").disabled = false;
+    if ($("prefixDirectBtn")) $("prefixDirectBtn").disabled = false;
+    $("pauseAutoBtn").disabled = true;
+    if ($("proofStatus").textContent !== "PROVED") updateProofStatus("stopped");
+    log("Run-to-exhaustion stopped.");
+  }
+}
+
+
+async function autoPursueLower() {
+  if (!initialized) {
+    log("Initialize WebGPU first.", "bad");
+    return;
+  }
+  autoRunning = true;
+  $("autoBtn").disabled = true;
+  $("pauseAutoBtn").disabled = false;
+  rebuildAutoQueueFromBoundary();
+
+  const maxAuto = Number($("maxAutoPrefixes").value);
+  while (autoRunning && triedPrefixes.size < maxAuto) {
+    if (autoQueue.length === 0) rebuildAutoQueueFromBoundary();
+    if (autoQueue.length === 0) {
+      log("Auto queue empty: no legal lower probes at current settings.", "warn");
+      break;
+    }
+    const rec = autoQueue.shift();
+    if (triedPrefixes.has(rec.prefix)) continue;
+    log(`Auto probing ${rec.prefix} depth ${rec.depth}, remaining ${rec.remaining}`);
+    await runCurrentPrefixToStop(rec);
+    updateAutoReport();
+    await new Promise(r => setTimeout(r, 10));
+  }
+
+  autoRunning = false;
+  $("autoBtn").disabled = false;
+  $("exhaustiveLowerBtn").disabled = false;
+  if ($("runToExhaustionBtn")) $("runToExhaustionBtn").disabled = false;
+  if ($("intervalAtlasBtn")) $("intervalAtlasBtn").disabled = false;
+  $("prefixUpwardBtn").disabled = false;
+  if ($("prefixDirectBtn")) $("prefixDirectBtn").disabled = false;
+  $("pauseAutoBtn").disabled = true;
+  log("Auto lower pursuit stopped.");
+}
+
+
+
+function bitString6(v){ return v.toString(2).padStart(6,"0"); }
+function hex2(v){ return v.toString(16).padStart(2,"0"); }
+const V27_AXIS_NAMES = ["x","y","z","u","v","w"];
+
+function v27Normalize(text){
+  return normalizeAxisWordForAudit(text);
+}
+
+function v27Render(wordText){
+  const norm = v27Normalize(wordText);
+  const audit = fullCandidateAudit(norm.word);
+  const word = norm.word;
+  if($("v27Input")) $("v27Input").value = word;
+  const E = word.split("").map(Number);
+  const vertices = audit.vertices;
+  const crossing = audit.crossingEdges || new Set();
+  const tbl = $("v27Table");
+  const status = $("v27Status");
+  const lines = [];
+  lines.push(`Hamiltonian: ${audit.ok ? "YES" : "NO"} | non-crossing projection: ${audit.nonCrossing ? "YES" : "NO"} | unique ${audit.uniqueCount}/64 | crossings ${audit.crossingCount}`);
+  lines.push(`projection-safe canonical: ${projectionCanonical(word)}`);
+  lines.push(`structural canonical: ${structuralCanonical(word).word}`);
+  lines.push(`structural score: ${structuralScoreLabel(structuralCanonical(word).word)}`);
+  lines.push(`abstract group canonical: ${canonical(word)}`);
+  if(norm.notes.length) lines.push(`notes: ${norm.notes.join("; ")}`);
+  if(audit.problems && audit.problems.length) lines.push(`problems: ${audit.problems.slice(0,3).join("; ")}`);
+  status.textContent = lines.join("\n");
+
+  if(!tbl){ return; }
+  let out = "<thead><tr><th class='rowHead'>row \\ edge</th>";
+  for(let t=0;t<64;t++) out += `<th>${t}</th>`;
+  out += "</tr></thead><tbody>";
+
+  for(let axis=0; axis<6; axis++){
+    out += `<tr><th class="rowHead">${V27_AXIS_NAMES[axis]}</th>`;
+    for(let t=0;t<64;t++){
+      const b = (vertices[t] >> axis) & 1;
+      const x = E[t] === axis ? " xor" : "";
+      out += `<td class="${b ? "one" : "zero"}${x}" title="v${t}=${bitString6(vertices[t])}; E${t}=${E[t]}">${b}</td>`;
+    }
+    out += "</tr>";
+  }
+  out += `<tr><th class="rowHead">verification</th>`;
+  for(let t=0;t<64;t++){
+    const v = vertices[t], a = E[t];
+    const eid = edgeIdCPU(v,a);
+    const cls = edgeClassQ6(v,a);
+    let c = cls === "exterior" ? "ext" : "int";
+    let title = `E${t}: ${hex2(v)}→${hex2(v^(1<<a))}; axis ${a}; edgeId ${eid}; ${cls}`;
+    if(!audit.ok && audit.repeatEdges && audit.repeatEdges.includes(t)){ c = "bad"; title += "; repeat/error"; }
+    if(t === 63 && vertices[64] !== 0){ c = "bad"; title += "; does not close"; }
+    if(crossing.has(t)){ c = "cross"; title += "; projected crossing"; }
+    out += `<td class="${c}" title="${title}"></td>`;
+  }
+  out += "</tr></tbody>";
+  tbl.innerHTML = out;
+}
+
+
+function exportCorpus() {
+  const records = Array.from(novel.entries()).map(([corpusKey, displayedProjectionWord], i) => {
+    const meta = novelMeta.get(corpusKey) || {};
+    return {
+      order:i,
+      corpusKey,
+      displayedProjectionWord,
+      rawGeneratedWord: meta.rawGeneratedWord || displayedProjectionWord,
+      projectionCanonical: meta.projectionCanonical || projectionCanonical(displayedProjectionWord),
+      structuralCanonical: meta.structuralCanonical || structuralCanonical(displayedProjectionWord).word,
+      structuralStats: meta.structuralStats || structuralStats(displayedProjectionWord),
+      abstractCanonical: meta.abstractCanonical || canonical(displayedProjectionWord),
+      ...(meta || {})
+    };
+  });
+  const payload = {
+    exportedAt: new Date().toISOString(),
+    prefix: $("prefix").value,
+    mode: $("mode").value,
+    branchOrder: $("branchOrder").value,
+    novelCount: records.length,
+    boundary: $("boundary") ? $("boundary").value.trim() : "",
+    invalidCompletedCount,
+    crossingRejectedCount,
+    crossingKeptCount,
+    acceptedNonCrossingCount,
+    crossingPolicy: $("crossingPolicy") ? $("crossingPolicy").value : "reject",
+    corpusKeyMode: $("corpusKeyMode") ? $("corpusKeyMode").value : "projection",
+    corpusKeyModeLabel: keyModeLabel(),
+    boundaryObjective: boundaryObjective(),
+    biplaneTables: BIPLANE_TABLES ? { crossingPairs:BIPLANE_TABLES.crossingPairs, exteriorCount:BIPLANE_TABLES.exteriorCount } : null,
+    proofMetrics: { proofQueue: proofQueue.length, proofResolved, proofSplit, proofDead, proofCompleted, proofGeneration, proofBatches, proofBatchStates },
+    autoPrefixResults,
+    records
+  };
+  const blob = new Blob([JSON.stringify(payload,null,2)], {type:"application/json"});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `q6_gpu_frontier_${$("prefix").value}_${records.length}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+$("initBtn").onclick = () => {
+  log("Initialize button clicked");
+  init().catch(e => log("Init error: " + (e && (e.message || e.toString()) || "unknown") + (e && e.stack ? "\n" + e.stack : ""), "bad"));
+};
+$("seedBtn").onclick = () => { try { seed(); } catch(e) { log("Seed error: " + e.message, "bad"); } };
+$("stepBtn").onclick = () => step().catch(e => log("Step error: " + e.message, "bad"));
+$("runBtn").onclick = () => runLoop().catch(e => log("Run error: " + e.message, "bad"));
+$("stopBtn").onclick = () => { running = false; };
+$("exportBtn").onclick = exportCorpus;
+$("autoBtn").onclick = () => autoPursueLower().catch(e => log("Auto error: " + (e && (e.message || e.toString()) || "unknown") + (e && e.stack ? "\n" + e.stack : ""), "bad"));
+
+async function runIntervalAtlas() {
+  intervalAtlasMode = true;
+  intervalAtlasRuns++;
+  log("Interval Atlas run started: prefix cylinders will be mapped while GPU proof runs.", "ok");
+  updateIntervalAtlas();
+  await runToExhaustion();
+  updateIntervalAtlas();
+  intervalAtlasMode = false;
+  log("Interval Atlas run finished/stopped.", "ok");
+}
+
+$("exhaustiveLowerBtn").onclick = () => exhaustiveLowerProof().catch(e => log("Proof error: " + (e && (e.message || e.toString()) || "unknown") + (e && e.stack ? "\n" + e.stack : ""), "bad"));
+$("runToExhaustionBtn").onclick = () => runToExhaustion().catch(e => log("Run-to-exhaustion error: " + (e && (e.message || e.toString()) || "unknown") + (e && e.stack ? "\n" + e.stack : ""), "bad"));
+$("intervalAtlasBtn").onclick = () => runIntervalAtlas().catch(e => log("Interval atlas error: " + (e && (e.message || e.toString()) || "unknown") + (e && e.stack ? "\n" + e.stack : ""), "bad"));
+$("prefixUpwardBtn").onclick = () => prefixUpwardSearch().catch(e => log("Prefix-upward error: " + (e && (e.message || e.toString()) || "unknown") + (e && e.stack ? "\n" + e.stack : ""), "bad"));
+$("prefixDirectBtn").onclick = () => directPrefixRun().catch(e => log("Direct-prefix error: " + (e && (e.message || e.toString()) || "unknown") + (e && e.stack ? "\n" + e.stack : ""), "bad"));
+$("prefixDiagnoseBtn").onclick = diagnosePrefix;
+$("pauseAutoBtn").onclick = () => { autoRunning = false; proofMode = false; log("Pause requested"); };
+$("auditBtn").onclick = () => auditWord($("auditWord").value, true);
+$("auditBoundaryBtn").onclick = () => auditWord($("boundary").value, true);
+$("deleteCorpusBtn").onclick = clearCorpus;
+$("saveSessionBtn").onclick = () => saveSession(true);
+$("restoreSessionBtn").onclick = restoreSession;
+$("v27RenderBtn").onclick = () => v27Render($("v27Input").value);
+$("v27LatestBtn").onclick = () => {
+  const latest = latestWords.length ? latestWords[0].split(/\s+/)[0] : ($("boundary").value || "");
+  v27Render(latest);
+};
+$("v27BoundaryBtn").onclick = () => v27Render($("boundary").value);
+window.addEventListener("beforeunload", () => { try { saveSession(false); } catch(e){} });
+</script>
+</body>
+</html>
