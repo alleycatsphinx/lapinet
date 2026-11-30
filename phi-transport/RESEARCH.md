@@ -87,6 +87,69 @@ From this directory with a recent Node.js:
 node phi-transport-test.mjs
 node phi-transport-convergence.mjs
 node --expose-gc phi-transport-extent.mjs
+node phi-transport-hidden-tests.mjs
 ```
 
 The numerical experiments in these scripts are deterministic and use no downloaded datasets or precomputed lookup tables. All calculations are in toy-model units calibrated by explicit constants in `phi-transport-engine.js`.
+
+## 2026-11-29 · Hidden-state multiplicity tests A and B
+
+We tested whether an apparent projected force arises from additional lifted states alone, and whether a signed Gauss-constrained link field distinguishes opposite and like charges. The exact reproducible test is `phi-transport-hidden-tests.mjs`.
+
+### Lift definition and audit
+
+**This is a two-sheet phason-window *toy lift*, NOT an E8 root-lattice implementation.** Start with the existing 6D integer cut-and-project graph. Keep every accepted vertex as sheet 0. A vertex additionally has sheet 1 if its six-coordinate perpendicular projection lies inside a second radius-1.5 acceptance ball whose center is displaced by 0.5 along the internal projection of the first coordinate axis. Both sheets render at the **same physical XYZ** when present. Existing permitted axis edges are copied within each sheet; duplicates may be joined by vertical intersheet links. All edge groups remain disjoint matchings and are evolved through symmetric reversible local gates.
+
+For projected cutoff 4 (physical radius 3.2 Bohr), 3,981 distinct projected sites became **6,916 lifted states** (2,935 duplicates), with **25,875 links** and 2,935 vertical transitions. Each site multiplicity is one or two. The initial *marginal projected* Gaussian packet density is identical between lifted and collapsed controls: each lifted amplitude is weighted by the inverse square root of its site's multiplicity before normalization.
+
+### Test A: topology-only independent reversible transport
+
+No electric field, Coulomb potential, or matter–matter coupling. Each species makes an independent unitary quantum walk on the exact same graph. The initial packets are symmetric at ±1 Bohr, σ=.6, mass ratio 25:1; results are for model duration τ=.3:
+
+| Transport graph | Change of projected centroid separation, Bohr |
+| --- | ---: |
+| One sheet | +0.00379990 |
+| Two sheets, vertical links absent | +0.00135901 |
+| Two sheets, vertical links active | +0.00141282 |
+
+The active lift differs from the one-sheet result by `−0.00238708` Bohr: it reduces the apparent **outward spreading**, but the two free clouds still move apart slightly. This is a **one-body projection effect**, not genuine proton–electron attraction. A second control evolved both species together and separately on the same lifted graph; their wavefunction components agreed **bit-for-bit** (maximum difference exactly zero). Independent linear dynamics on an unsigned graph cannot create a pairwise interaction. A shared joint-state constraint, charge representation, or field would be required. This does not exclude effective interactions from *noncrossing histories or exclusion rules*, which we have not tested.
+
+### Test B: electric U(1) link field and charge sign
+
+On the same lifted graph, enable a classical U(1) link phase and electric field. The field satisfies local Gauss law `div E = qₚ|ψₚ|² + qₑ|ψₑ|² − (qₚ+qₑ)/N`. The final uniform term is a **static neutralizing background**: without it, a closed finite graph cannot carry nonzero net charge for like-charge pairs. Matter hopping transports exactly the corresponding signed flux; no explicit Coulomb pair potential is inserted. The magnetic plaquette term is switched off in this test.
+
+At τ=.3, the coupled-minus-free **centroid separation** shifts are:
+
+| Physical radius | Lifted states | Initial separation | Opposite (+,−) | Like (+,+) |
+| ---: | ---: | ---: | ---: | ---: |
+| 3.2 Bohr | 6,916 | 1.2 Bohr | −0.00865406 | +0.00526978 |
+| 3.2 Bohr | 6,916 | 2.0 Bohr | −0.00789434 | +0.00283419 |
+| 3.2 Bohr | 6,916 | 2.8 Bohr | −0.00744455 | **−0.00059935** |
+| 4.8 Bohr | 22,206 | 2.0 Bohr | −0.00581312 | +0.00411828 |
+| 4.8 Bohr | 22,206 | 2.8 Bohr | −0.00426387 | +0.00180935 |
+| 6.4 Bohr | 53,793 | 1.2 Bohr | −0.00713038 | +0.00602742 |
+| 6.4 Bohr | 53,793 | 2.0 Bohr | −0.00530149 | +0.00440425 |
+| 6.4 Bohr | 53,793 | 2.8 Bohr | −0.00352885 | +0.00227684 |
+
+All three physical radii use the *same physical projected edge scale* `a=.8`. The tiny inward like-charge shift at small physical radius and `d=2.8` is a finite-volume/background artifact: it changes to outward motion as the boundary recedes. The 6.4-Bohr model has the expected sign at every tested separation. The charge-conjugate controls (−,+) and (−,−) reproduce (+,−) and (+,+) respectively at 3.2 Bohr. The maximum Gauss residual is `<6×10⁻¹⁴` at 6.4 Bohr, and recovery after forward and inverse gates is within approximately `3×10⁻¹⁵`. At 3.2 Bohr the relative energy drift in the coupled runs stays below `1.7×10⁻⁴`.
+
+Separating the sign-even baseline from the sign-dependent response, define `S = (Δ_like + Δ_opposite)/2` and `C = (Δ_like − Δ_opposite)/2`. For `d=2.8`, `S` improves from about `−0.004022` to `−0.001227` to `−0.000626` Bohr as the physical radius increases, while `C` remains positive (`0.003423`, `0.003037`, `0.002903` Bohr). This is an empirical decomposition, **not** an exact separation of background and mutual forces in the nonlinear dynamics.
+
+### Critical single-sheet counterexample
+
+The signed force response is **not unique to hidden multiplicity**. At the same 6.4-Bohr physical radius, the unlifted 30,741-site network gives:
+
+| Initial separation | Opposite (+,−) | Like (+,+) |
+| ---: | ---: | ---: |
+| 2.0 Bohr | −0.00926894 | +0.00768754 |
+| 2.8 Bohr | −0.00635211 | +0.00391536 |
+
+The two-sheet lift *reduces* the signed response magnitude, in this implementation, to about 57–60% of the unlifted control. The extra sheet also increases the number of transport and field links, changing effective conductivity and kinetic dispersion; these have **not** yet been normalized to a shared continuum coupling. Therefore we cannot credit the changed force strength to special hidden physics rather than ordinary channel-count rescaling.
+
+### Interpretation and next discriminating experiment
+
+- **A fails as a genuine mutual-interaction test:** uncorrelated independent hidden-state walks change projected kinetics but produce exactly zero interaction between independently evolving species.
+- **B succeeds at the sign test in the larger domains:** signed, Gauss-preserving gauge feedback yields opposite-charge attraction and like-charge repulsion without explicitly inserting a `1/r` pair potential.
+- **B does not establish that multiplicity is required:** the single-sheet graph already supports the signed field response. The present lift is a minimal phason control, not the proposed full E8→H3 multiplicity structure.
+
+The next topology-only candidate must include a **shared admissibility rule on lifted joint histories** (for example, noncrossing paths, exclusion, or group-action constraints) and be tested with U(1) feedback disabled. Its phase and multiplicity structure must then be compared to the field-coupled baseline at matched effective diffusion and gauge normalization. Only if a signed, distance-dependent interaction survives those controls could an emergent-force explanation be supported.
