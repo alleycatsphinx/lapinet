@@ -80,7 +80,7 @@ function packetState(g,d){
 }
 
 class PairTransport {
-  constructor(g,d,qP=0,qE=0){
+  constructor(g,d,qP=0,qE=0,backgroundMode='per-lift'){
     this.g=g;this.qP=qP;this.qE=qE;
     this.tp=1/(2*D_PHI*g.scale*g.scale*25);
     this.te=1/(2*D_PHI*g.scale*g.scale);
@@ -89,10 +89,16 @@ class PairTransport {
     this.initial=packetState(g,d);
     this.free=clone(this.initial);
     this.coupled=clone(this.initial);
-    this.background=(qP+qE)/g.vertices.length;
+    this.background=new Float64Array(g.vertices.length);
+    for(let i=0;i<this.background.length;i++){
+      const v=g.vertices[i];
+      this.background[i]=backgroundMode==='per-projection'
+        ? (qP+qE)/(g.baseSites*g.copies[v.baseIndex])
+        : (qP+qE)/g.vertices.length;
+    }
     if(qP||qE){
       const charge=new Float64Array(g.vertices.length);
-      for(let i=0;i<charge.length;i++)charge[i]=qP*this.coupled.pr[i]**2+qE*this.coupled.er[i]**2-this.background;
+      for(let i=0;i<charge.length;i++)charge[i]=qP*this.coupled.pr[i]**2+qE*this.coupled.er[i]**2-this.background[i];
       this.coupled.E.set(solveMinimumFlux(g,charge).E);
     }
     this.H0=this.energy(this.coupled,qP,qE);
@@ -162,7 +168,7 @@ class PairTransport {
     let error=0;
     for(let i=0;i<div.length;i++){
       const s=this.coupled;
-      const rho=this.qP*(s.pr[i]**2+s.pi[i]**2)+this.qE*(s.er[i]**2+s.ei[i]**2)-this.background;
+      const rho=this.qP*(s.pr[i]**2+s.pi[i]**2)+this.qE*(s.er[i]**2+s.ei[i]**2)-this.background[i];
       error=Math.max(error,Math.abs(div[i]-rho));
     }
     return error;
@@ -274,6 +280,16 @@ for(const separation of [1.2,2,2.8]){
     console.log(`B largest d=${separation.toFixed(1)} ${label.padEnd(8)} Δcentroid=${shift.toFixed(8)} Gauss=${gauss.toExponential(2)} reverse=${audit.toExponential(2)}`);
   }
   assert.ok(response.opposite<0&&response.like>0,'Signed response must persist in largest domain');
+}
+
+// Like-charge neutrality is not unique in a finite domain. Instead of a
+// uniform background per *lifted* vertex, assign equal total background per
+// visible XYZ site and divide it among that site's hidden multiplicities.
+for(const separation of [2,2.8]){
+  const lab=new PairTransport(largest,separation,1,1,'per-projection');
+  const steps=lab.advance(),shift=lab.shift(),gauss=lab.gauss(),audit=lab.roundTrip(steps);
+  assert.ok(gauss<1e-9&&audit<1e-10&&shift>0,'Like-charge response should survive background redistribution');
+  console.log(`B projected-background d=${separation.toFixed(1)} like Δcentroid=${shift.toFixed(8)} Gauss=${gauss.toExponential(2)} reverse=${audit.toExponential(2)}`);
 }
 
 // No multiplicity control at the *same* physical extent and link spacing.

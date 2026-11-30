@@ -146,6 +146,8 @@ The signed force response is **not unique to hidden multiplicity**. At the same 
 
 The two-sheet lift *reduces* the signed response magnitude, in this implementation, to about 57–60% of the unlifted control. The extra sheet also increases the number of transport and field links, changing effective conductivity and kinetic dispersion; these have **not** yet been normalized to a shared continuum coupling. Therefore we cannot credit the changed force strength to special hidden physics rather than ordinary channel-count rescaling.
 
+**Neutralizing-background sensitivity.** At the 6.4-Bohr radius, the uniform compensating background for like charges was reassigned from equal charge per *lifted state* to equal total charge per *projected XYZ site* (then split among that site's multiplicities). The outward response changed only `+0.00440425 → +0.00440049` Bohr at `d=2`, and `+0.00227684 → +0.00227252` at `d=2.8`; the signs and Gauss/reversal audits held. This is a limited robustness check against two plausible finite-domain background distributions, **not** an open-boundary or infinite-volume construction.
+
 ### Interpretation and next discriminating experiment
 
 - **A fails as a genuine mutual-interaction test:** uncorrelated independent hidden-state walks change projected kinetics but produce exactly zero interaction between independently evolving species.
