@@ -155,3 +155,55 @@ The two-sheet lift *reduces* the signed response magnitude, in this implementati
 - **B does not establish that multiplicity is required:** the single-sheet graph already supports the signed field response. The present lift is a minimal phason control, not the proposed full E8→H3 multiplicity structure.
 
 The next topology-only candidate must include a **shared admissibility rule on lifted joint histories** (for example, noncrossing paths, exclusion, or group-action constraints) and be tested with U(1) feedback disabled. Its phase and multiplicity structure must then be compared to the field-coupled baseline at matched effective diffusion and gauge normalization. Only if a signed, distance-dependent interaction survives those controls could an emergent-force explanation be supported.
+
+## 2026-11-29 · Joint-state exclusion: a negative attraction test
+
+Reproducibility: `node phi-transport-joint-constraints.mjs`. This is an **exact two-body Hilbert-space** check of the preceding section's shared-rule proposal, not independent one-particle evolution. The two distinguishable excitations occupy ordered configurations `|u,v⟩` of the **same** two-sheet graph, with a joint probability amplitude and separate transport rates (`tₚ=tₑ/25`). A reversible, palindromic matching-gate schedule propagates a tensor-sum kinetic Hamiltonian on that graph, with all U(1) phases, Gauss flux, charge signs, and explicit pair potentials disabled. Two exclusion rules delete hopping transitions leading to forbidden configurations:
+
+1. **Lift-state exclusion:** `u≠v`. Two particles may occupy different hidden sheets of the same projected site.
+2. **Projected-site exclusion:** `baseIndex(u)≠baseIndex(v)`. Two particles may not project to the same physical site, even from different hidden sheets.
+
+For every run, the unrestricted reference **begins in precisely the same normalized, exclusion-conditioned joint state**. Thus both evolutions have identical initial correlations and initial centroids; differences reflect their subsequent allowed transport transitions, not differences in initial overlap. The exclusion itself is an *assumed physical rule*, not a consequence deduced from the φ geometry.
+
+With `σ=.6` Bohr, physical cutoff 3.2 Bohr, duration `τ=.42` (model units), and phason shift 0.5, the constrained-minus-unrestricted projected **signed centroid separation** is:
+
+| Cut/project radius | Lifted states | Initial d (Bohr) | Lift-state exclusion | Projected-site exclusion |
+| ---: | ---: | ---: | ---: | ---: |
+| 1.6 | 454 | 1.2 | **+0.00112386** | **+0.00187815** |
+| 1.6 | 454 | 2.0 | **+0.00032127** | **+0.00055847** |
+| 2.0 | 774 | 1.2 | **+0.00094611** | **+0.00159534** |
+| 2.0 | 774 | 2.0 | **+0.00028981** | **+0.00049793** |
+
+All shifts are in Bohr and **positive = greater separation**, not attraction. As a one-sheet negative control at radius 1.6, both rules coincide and yield `+0.00194363` Bohr for `d=1.2`. The mean **radial** pair distance is also greater under constraint in every tested case: at radius 2.0, `d=1.2`, its changes are `+0.00264666` and `+0.00444640` Bohr respectively. Rules primarily change short-range collision probability, and the effect weakens between the two tested initial separations; it is not a demonstrated `1/r²` force.
+
+Reversibility maximum error `<2.7×10⁻¹⁵`; forbidden amplitudes remain identically zero; norm error `<6×10⁻¹³`. The cut/project radius changes *spatial resolution* at fixed physical cutoff; neither study shows a sign change under that refinement. **Conclusion:** These occupancy constraints create a weak effective **contact repulsion** but fail the proton–electron attraction test. Moreover, the neutral kinetic model is indifferent to an electric charge label: it cannot yield attraction for unlike charges and repulsion for like charges without additional charge-sensitive structure. We stop tuning these exclusions to imitate electromagnetism.
+
+## 2026-11-29 · Pivot: hidden-channel spectrum and refinement scale
+
+Reproducibility: `python phi-transport-hidden-spectrum.py` (NumPy, SciPy, Node). The script obtains *exactly the same graph* from the joint-test module and diagonalizes its sparse **one-body graph Laplacian** `L=D−A`. Its first twelve modes are resolved against a local, normalized sheet-symmetric basis and a sheet-antisymmetric basis on doubly occupied sites. In the symmetric subspace each projected vertex's two copies combine with `1/√2`; the odd channel uses their difference. Physical kinetic energies below multiply Laplacian eigenvalues by `tₑ=1/(2Dϕ a²)` where `a=3.2/R`. These are *toy transport-mode energies*, **not** hydrogen atomic eigenvalues.
+
+With the original weight-one vertical links:
+
+| R | States (lifted) | First nonzero lifted energy | Lowest **pure-odd restricted** energy | Max odd weight among 12 lowest modes |
+| ---: | ---: | ---: | ---: | ---: |
+| 1.6 | 454 | 0.14451 | 0.46025 | 2.49% |
+| 2.0 | 774 | 0.17495 | 0.71093 | 1.95% |
+| 2.4 | 1,558 | 0.16044 | 1.03162 | 2.83% |
+| 3.2 | 3,347 | 0.19350 | 1.87666 | 2.14% |
+
+The ground state is sheet-symmetric to numerical precision; all of the first twelve modes carry less than 3% of their norm in the odd basis in this rule. The **restricted odd minimum** is the variational bottom of `B₋ᵀLB₋`, not an exact gap of the full, symmetry-mixed Hamiltonian. It grows approximately as `a⁻²` because the vertical link's coupling was held fixed *in dimensionless lattice units* as spatial hopping increased. This is a **choice of continuum scaling**, not a necessary property of a hidden dimension.
+
+Therefore we also tested a second vertical-link weighting, `κ=(a/2)²`, so its physical energy scale `tₑ κ` remains constant while the projected lattice refines:
+
+| R | Vertical weight κ | Pure-odd restricted energy | Max odd weight among 12 lowest modes |
+| ---: | ---: | ---: | ---: |
+| 1.6 | 1.0000 | 0.46025 | 2.49% |
+| 2.0 | 0.6400 | 0.48557 | 15.30% |
+| 2.4 | 0.4444 | 0.53081 | 51.20% |
+| 3.2 | 0.2500 | 0.67473 | 78.90% |
+
+The *same cut/project geometry* can consequently look nearly single-channel or develop **substantial low-energy hidden-sector participation**, depending on how the internal transport scale is defined. The pure-odd restricted floor is still not constant because overlap-region boundaries and horizontal motion mix channels. Neither scaling constitutes a converged continuum theory, and **neither produces an interaction on its own**: spectral structure here is still one-body.
+
+### Direction change
+
+The occupancy-only test is unpromising for Coulomb attraction. The more discriminating next question is whether the relevant **higher-dimensional representation and its holonomy** compel a particular internal-channel scale and charge-sensitive connection. The current two-sheet phason lift supplies no E8 root multiplicities, no derived internal connection, and no nontrivial geometric phase. A worthwhile next step is to construct a mathematically specified E8/H4-to-H3 projection or other justified fiber structure, calculate its degeneracies and loop transport, and *then* ask whether any shared covariant transport follows **without inserting its interaction sign by hand**. Our present evidence supports none of those stronger claims yet.
