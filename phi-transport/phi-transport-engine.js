@@ -119,7 +119,7 @@ function copyState(s) {
   return Object.fromEntries(Object.entries(s).map(([k, a]) => [k, a.slice()]));
 }
 
-function solveMinimumFlux(graph, charge) {
+export function solveMinimumFlux(graph, charge) {
   const N = graph.vertices.length, origin = graph.origin;
   const b = charge.slice(); b[origin] = 0;
   const x = new Float64Array(N);
@@ -159,12 +159,18 @@ function solveMinimumFlux(graph, charge) {
 }
 
 export class PhiTransportLab {
-  constructor(radius = 2.4, {sigma = 0.6, massRatio = 25, lightSpeed = 1} = {}) {
+  constructor(radius = 2.4, {
+    sigma = 0.6, massRatio = 25, lightSpeed = 1,
+    physicalRadius = PHYSICAL_RADIUS,
+    protonCenter = [0, 0, 0],
+    electronCenter = [0, -0.63 * physicalRadius, 0]
+  } = {}) {
     this.graph = buildLattice(radius);
     this.sigma = sigma;
     this.massRatio = massRatio;
     this.lightSpeed = lightSpeed;
-    this.scale = PHYSICAL_RADIUS / radius;
+    this.physicalRadius = physicalRadius;
+    this.scale = physicalRadius / radius;
     this.alpha = 1 / (GREEN_AMPLITUDE * this.scale);
     this.beta = lightSpeed ** 2 * GREEN_AMPLITUDE / this.scale;
     this.te = 1 / (2 * D_PHI * this.scale * this.scale);
@@ -174,13 +180,12 @@ export class PhiTransportLab {
     const N = this.graph.vertices.length, M = this.graph.edges.length;
     this.coupled = zeroState(N, M);
     this.free = zeroState(N, M);
-    const targetY = -0.63 * PHYSICAL_RADIUS;
     let pn = 0, en = 0;
     for (let i = 0; i < N; i++) {
       const v = this.graph.vertices[i], x = v.x * this.scale,
             y = v.y * this.scale, z = v.z * this.scale;
-      const p = Math.exp(-(x*x + y*y + z*z) / (4 * sigma * sigma));
-      const e = Math.exp(-(x*x + (y-targetY)**2 + z*z) / (4 * sigma * sigma));
+      const p = Math.exp(-((x-protonCenter[0])**2 + (y-protonCenter[1])**2 + (z-protonCenter[2])**2) / (4 * sigma * sigma));
+      const e = Math.exp(-((x-electronCenter[0])**2 + (y-electronCenter[1])**2 + (z-electronCenter[2])**2) / (4 * sigma * sigma));
       this.coupled.pr[i] = this.free.pr[i] = p;
       this.coupled.er[i] = this.free.er[i] = e;
       pn += p*p; en += e*e;
