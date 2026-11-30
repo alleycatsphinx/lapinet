@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="description" content="An interactive reversible phi-icosahedral matter and gauge-flux transport experiment, with a matched free-control simulation.">
+  <title>Lapinet · Reversible φ Transport Laboratory</title>
+  <style>
+    :root{font:15px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:#19323c;background:#f3f7f7;--ink:#19323c;--muted:#617984;--border:#d6e3e6;--blue:#176f89;--cyan:#4bc9e8;--gold:#edbc72}
+    *{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -10%,#fff 0%,#eef5f7 65%)}
+    button,input,select{font:inherit}button{cursor:pointer}button:disabled{opacity:.45;cursor:wait}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+    header{padding:17px clamp(16px,3vw,52px);background:#ffffffee;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+    .brand{font-size:13px;font-weight:800;letter-spacing:.13em}.brand em{font-style:normal;color:var(--blue)}.header-note{font-size:12px;color:var(--muted)}
+    main{max-width:1750px;margin:auto;padding:clamp(18px,2.4vw,36px)}
+    .title-row{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-bottom:23px}
+    .eyebrow{color:var(--blue);font-size:12px;font-weight:750;letter-spacing:.1em;text-transform:uppercase}
+    h1{font:450 clamp(31px,4vw,54px)/1.08 ui-sans-serif,system-ui,sans-serif;letter-spacing:-.055em;margin:9px 0 8px}
+    .subtitle{font-size:14px;max-width:870px;margin:0;color:var(--muted);line-height:1.7}
+    .title-tag{display:inline-flex;align-items:center;gap:8px;border:1px solid #bbd6dd;background:#e8f3f5;color:#206b80;border-radius:999px;padding:8px 13px;white-space:nowrap;font-size:12px}
+    .title-tag:before{content:"";width:7px;height:7px;border-radius:50%;background:#3193a9}
+    .layout{display:grid;grid-template-columns:minmax(0,1fr) 345px;gap:18px;align-items:start}
+    .stage{min-width:0}.stage-head{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:10px}
+    .stage-head small,.stage-head output{font-size:12px;color:var(--muted)}
+    .views{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+    .view{position:relative;overflow:hidden;border:1px solid #304959;border-radius:12px;background:#07131e;min-width:0;box-shadow:0 20px 55px #1d455c20}
+    .view canvas{display:block;width:100%;height:clamp(325px,37vw,580px);touch-action:none;cursor:grab}.view canvas:active{cursor:grabbing}
+    .view .vlabel{position:absolute;left:16px;top:14px;pointer-events:none;display:flex;align-items:center;gap:9px;color:#e6f7ff;font-size:13px;font-weight:750;letter-spacing:.04em}
+    .vlabel .dot{width:8px;height:8px;border-radius:50%;background:#57cfe4;box-shadow:0 0 14px #6dd8ed}
+    .view.free .vlabel .dot{background:#abb7bf;box-shadow:none}
+    .view .sub{position:absolute;left:16px;top:37px;pointer-events:none;font-size:11px;color:#91a9b8}
+    .view .corner{position:absolute;right:14px;bottom:13px;pointer-events:none;font-size:11px;color:#7290a1}
+    .legend{display:flex;gap:21px;flex-wrap:wrap;align-items:center;margin:13px 2px 16px;font-size:12px;color:#526d79}
+    .legend span{display:inline-flex;align-items:center;gap:7px}.swatch{width:9px;height:9px;border-radius:50%;display:inline-block}.swatch.p{background:#efba73;box-shadow:0 0 9px #efa544a3}.swatch.e{background:#66ddf2;box-shadow:0 0 9px #2fe2ff80}.swatch.f{background:linear-gradient(90deg,#e2a663,#4ac9ec);border-radius:2px}
+    .transport{display:grid;grid-template-columns:1fr auto auto auto;gap:10px;align-items:center;border:1px solid var(--border);border-radius:10px;background:#fff;padding:12px}
+    .transport .primary{background:#1a617b;color:white;border:1px solid #1a617b;font-weight:700}.transport button{min-height:38px;border:1px solid #c7d9df;border-radius:7px;padding:7px 11px;background:#f7fbfc;color:#234251}
+    .transport button:hover{filter:brightness(.96)}.transport .primary:hover{background:#174e67}
+    .timebar{margin:15px 0 0}.timebar input{width:100%;accent-color:#267c94}.time-meta{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);margin-top:3px}
+    .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin-top:16px}.stat{background:white;border:1px solid var(--border);border-radius:9px;padding:13px 12px;min-width:0}
+    .stat .label{font-size:11px;color:var(--muted);line-height:1.5}.stat .value{font-size:clamp(14px,1.45vw,19px);font-weight:750;margin-top:6px;letter-spacing:-.05em;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.stat .value.good{color:#216f81}
+    aside{border:1px solid var(--border);border-radius:12px;background:white;padding:23px 20px;box-shadow:0 14px 45px #1b4a5910}
+    aside h2{font-size:13px;letter-spacing:.08em;text-transform:uppercase;margin:0 0 18px;color:#315460}
+    .field{margin:0 0 18px}.field>label{font-weight:650;display:flex;justify-content:space-between;gap:8px;font-size:13px;margin-bottom:7px}.field small{font-size:11px;color:var(--muted);display:block;margin-top:6px;line-height:1.5}
+    select{width:100%;background:#f8fbfc;border:1px solid #c8d9df;color:#183a48;border-radius:7px;padding:11px 10px;font-size:13px}
+    input[type=range]{width:100%;accent-color:#227b97}.controls{display:flex;gap:8px;flex-wrap:wrap}.controls button{background:#f3f8f9;border:1px solid #c6d8dd;color:#24556a;border-radius:7px;padding:9px 12px;font-size:12px}
+    .check{display:flex;align-items:center;gap:10px;font-size:13px;margin:12px 0;cursor:pointer}.check input{accent-color:#227d98;width:15px;height:15px}
+    .rule{border:0;border-top:1px solid var(--border);margin:24px 0}
+    .audit{display:grid;grid-template-columns:1fr auto;align-items:center;gap:8px;margin:11px 0}.audit b{font-size:13px}.audit output{font-size:12px;color:#2a6f85;font-variant-numeric:tabular-nums;text-align:right}
+    .audit-btn{width:100%;min-height:39px;background:#e8f5f7;border:1px solid #bad8df;color:#24687f;border-radius:7px;margin-top:12px;font-weight:700}
+    .status{font-size:12px;color:#657a84;line-height:1.7;margin-top:16px;background:#f2f7f8;padding:12px;border-radius:7px;overflow-wrap:anywhere}
+    .research-note{margin-top:16px;border:1px solid var(--border);border-radius:10px;padding:21px 23px;background:#fff;display:grid;grid-template-columns:minmax(0,1.2fr) minmax(250px,.8fr);gap:25px}
+    .research-note h2{font:550 21px/1.3 ui-sans-serif,system-ui,sans-serif;letter-spacing:-.035em;margin:0 0 7px}.research-note p{font-size:13px;color:#5a7580;margin:0;line-height:1.8}.research-note code{font-size:12px;word-break:break-word}
+    .formula{border-left:2px solid #9abfc9;padding-left:15px;color:#2e687a;font-size:13px;line-height:2}
+    footer{padding:25px 0 10px;color:#738993;font-size:11px}
+    @media(max-width:1250px){.layout{grid-template-columns:1fr}aside{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:24px}aside h2,aside .rule,aside .status{grid-column:1/-1}.views canvas{height:430px}}
+    @media(max-width:750px){main{padding:18px 12px}.views{grid-template-columns:1fr}.view canvas{height:330px}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}aside{display:block}.transport{grid-template-columns:repeat(4,1fr);gap:5px}.transport button{padding:7px 5px;min-width:0;font-size:12px}.research-note{grid-template-columns:1fr}.title-tag{display:none}}
+  </style>
+</head>
+<body>
+  <header><div class="brand">LAPINET <em>/</em> φ TRANSPORT LAB</div><div class="header-note">TESSERA · REVERSIBLE MATTER + GAUGE RESEARCH · EXPERIMENTAL</div></header>
+  <main>
+    <div class="title-row"><div><div class="eyebrow">A reversible field experiment</div><h1>The push between two charges.</h1><p class="subtitle">Two Gaussian matter amplitudes on the same icosahedral cut-and-project lattice. In one world, their motion shifts electric flux along each link; in the control, they spread freely. Run forward, reverse the exact schedule, and refine the spatial lattice without changing its physical size.</p></div><span class="title-tag">Gauss-constrained / second-order reversible</span></div>
+    <div class="layout">
+      <section class="stage" aria-label="Interactive simulation">
+        <div class="stage-head"><small id="geometry">Generating φ-lattice…</small><output id="time">τ = 0.0000</output></div>
+        <div class="views"><div class="view"><div class="vlabel"><i class="dot"></i> COUPLED TRANSPORT</div><div class="sub">Charge ↔ directed electric flux</div><canvas id="coupledView" aria-label="Coupled proton and electron amplitudes on the three-dimensional phi lattice"></canvas><div class="corner">DRAG · ORBIT / WHEEL · ZOOM</div></div><div class="view free"><div class="vlabel"><i class="dot"></i> FREE CONTROL</div><div class="sub">Same initial amplitudes, no gauge coupling</div><canvas id="freeView" aria-label="Uncoupled proton and electron amplitudes on the same three-dimensional phi lattice"></canvas><div class="corner">MATCHED CAMERA</div></div></div>
+        <div class="legend"><span><i class="swatch p"></i> Proton probability</span><span><i class="swatch e"></i> Electron probability</span><span><i class="swatch f"></i> Oriented electric flux</span></div>
+        <div class="transport"><button class="primary" id="play">Play</button><button id="reverse">Reverse</button><button id="back">− Step</button><button id="forward">+ Step</button></div>
+        <div class="timebar"><input type="range" id="timeline" min="-160" max="160" step="1" value="0" aria-label="Reversible event timeline"><div class="time-meta"><span>−160 events</span><span id="tick">event 0</span><span>+160 events</span></div></div>
+        <div class="stats"><div class="stat"><div class="label">Coupled RMS separation</div><div class="value" id="separationCoupled">—</div></div><div class="stat"><div class="label">Free RMS separation</div><div class="value" id="separationFree">—</div></div><div class="stat"><div class="label">Coupled − free</div><div class="value good" id="delta">—</div></div><div class="stat"><div class="label">Electric field energy</div><div class="value" id="electricEnergy">—</div></div></div>
+      </section>
+      <aside aria-label="Simulation controls and diagnostics">
+        <h2>01 / Lattice and transport</h2>
+        <div class="field"><label for="resolution">φ-lattice refinement</label><select id="resolution"><option value="1.6">265 sites · coarse</option><option value="2">435 sites</option><option value="2.4" selected>887 sites · standard</option><option value="3.2">1,919 sites</option><option value="4">3,981 sites · fine</option></select><small>Physical radius stays 3.2 Bohr; projected addresses and edge density change.</small></div>
+        <div class="field"><label for="sigma">Wavepacket width</label><select id="sigma"><option value="0.45">0.45 Bohr</option><option value="0.6" selected>0.60 Bohr</option><option value="0.8">0.80 Bohr</option></select></div>
+        <div class="field"><label for="mass">Proton/electron mass ratio</label><select id="mass"><option value="25" selected>25 : 1 · visible motion</option><option value="1836">1836 : 1 · physical ratio</option></select><small>The model is a gauge-coupled mean-field approximation, not a solved hydrogen atom.</small></div>
+        <div class="field"><label for="speed">Playback <output id="speedOut">3×</output></label><input type="range" id="speed" min="1" max="8" value="3" step="1"></div>
+        <div class="controls"><button id="reset">Reset identical state</button><button id="fit">Reset view</button></div>
+        <hr class="rule">
+        <h2>02 / Field display</h2>
+        <label class="check"><input type="checkbox" id="showLattice" checked> Show lattice links</label>
+        <label class="check"><input type="checkbox" id="showFlux" checked> Show directed electric flux</label>
+        <label class="check"><input type="checkbox" id="showPoints" checked> Show accepted vertices</label>
+        <label class="check"><input type="checkbox" id="autoOrbit"> Auto orbit</label>
+        <div class="field"><label for="density">Cloud brightness <output id="densityOut">1.0</output></label><input type="range" id="density" min="0.2" max="2" value="1" step="0.1"></div>
+        <hr class="rule">
+        <h2>03 / Reversibility audit</h2>
+        <div class="audit"><b>Max Gauss residual</b><output id="gauss">—</output></div>
+        <div class="audit"><b>Amplitude norm error</b><output id="norm">—</output></div>
+        <div class="audit"><b>Relative energy drift</b><output id="energyDrift">—</output></div>
+        <div class="audit"><b>8-step round-trip</b><output id="roundtrip">Not run</output></div>
+        <button class="audit-btn" id="audit">Verify forward + reverse</button>
+        <div class="status" id="status" role="status">Initializing the cut-and-project graph and solving the initial Gauss constraint…</div>
+      </aside>
+    </div>
+    <section class="research-note"><div><h2>What the colors mean</h2><p>The orange cloud is the proton amplitude; cyan is the electron amplitude. Each directed flux changes by exactly the charge probability moved through its link. Twelve disjoint edge matchings make the transport schedule reversible and independently parallelizable. The attraction is measured relative to the freely spreading control, not asserted from a static potential.</p></div><div class="formula"><b>Local constraint</b><div>div E(v) = |ψₚ(v)|² − |ψₑ(v)|²</div><b>Evolution</b><div>forward matching schedule ↔ inverse schedule</div><b>Interpretation</b><div>Classical U(1) links + mean-field matter · research prototype</div></div></section>
+    <footer>Fixed physical boundary · φ = (1 + √5)/2 · double-precision reference dynamics. Flux amplitudes are continuous; fully quantized photons and proton–electron entanglement remain open research questions.</footer>
+  </main>
+  <script type="module" src="./phi-transport-view.js"></script>
+</body>
+</html>
