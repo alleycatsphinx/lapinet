@@ -207,3 +207,58 @@ The *same cut/project geometry* can consequently look nearly single-channel or d
 ### Direction change
 
 The occupancy-only test is unpromising for Coulomb attraction. The more discriminating next question is whether the relevant **higher-dimensional representation and its holonomy** compel a particular internal-channel scale and charge-sensitive connection. The current two-sheet phason lift supplies no E8 root multiplicities, no derived internal connection, and no nontrivial geometric phase. A worthwhile next step is to construct a mathematically specified E8/H4-to-H3 projection or other justified fiber structure, calculate its degeneracies and loop transport, and *then* ask whether any shared covariant transport follows **without inserting its interaction sign by hand**. Our present evidence supports none of those stronger claims yet.
+
+## 2026-11-30 · Gravity-control: true acceptance-window graph versus free 6D propagation
+
+Reproducer: `node phi-transport-gravity-window.mjs` (same `buildLattice` engine, no additional numerical dependencies).
+
+**Question:** does a finite hidden-space window destroy the projected `1/r` response, or does a genuinely *windowed cut-and-project graph* itself have three-dimensional large-scale transport?
+
+The two operations must not be conflated:
+
+1. Integrating the *unrestricted 6D* Green function over a **finite ball of hidden detector coordinates** gives an apparent `1/r` response only for `r` small compared with the ball's radius, and crosses back toward `r⁻⁴` at larger `r`.
+2. **Restricting the 6D integer graph** to a fixed perpendicular-space acceptance window before constructing its nearest-neighbor edges produces a genuinely **three-dimensional volume-growth graph**, even though each vertex retains six address coordinates.
+
+The second model is the actual `Z6 → R3` φ-quasicrystal graph of the laboratory. We enumerated all sites within a physical radius `R`, internal radius `W`, and retained all signed integer-axis edges whose endpoints were accepted. All tested networks are connected. Their site counts at `R=8` were:
+
+| Window W | Sites | Edges | Growth exponent from R=4 to 8 | `N/R³` | Six-dimensional cut-volume estimate `(16π²/9)W³` |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 1.25 | 17,719 | 58,464 | 2.98437 | 34.6074 | 34.2695 |
+| 1.50 | 30,741 | 112,176 | 2.94896 | 60.0410 | 59.2176 |
+| 1.75 | 48,175 | 189,420 | 2.99973 | 94.0918 | 94.0354 |
+
+The growth exponents are finite-radius estimates, not exact asymptotic dimensions. The approximate product of orthogonal 3-ball volumes explains why the state count scales as `R³` at fixed internal window.
+
+### Static Green function and finite-boundary audit
+
+Solve the positive graph Laplacian `L G = δ_origin` on the retained **interior** vertices, with Dirichlet zero boundary values at projected radii `r≥R−1`. The point source is explicitly inserted. For `R=8`, radial-shell averages at intermediate distances are fitted to both `A/r+B` and `C/r⁴+D` using the same population-weighted least squares and a fitted additive boundary offset:
+
+| Window W | Fitted A for 1/r | RMS residual of 1/r fit | RMS residual of 1/r⁴ fit | Residual ratio (1/r⁴)/ (1/r) |
+| ---: | ---: | ---: | ---: | ---: |
+| 1.25 | 0.01739935 | 0.00003612 | 0.00069051 | 19.1× |
+| 1.50 | 0.00894594 | 0.00001420 | 0.00035005 | 24.6× |
+| 1.75 | 0.00515586 | 0.00000666 | 0.00019901 | 29.9× |
+
+The conjugate-gradient Dirichlet solve reached maximum residual `<3×10⁻¹¹` in 44–46 iterations at `R=8`. Shell-to-shell deviations and the finite boundary remain visible; the results **favor the 3D-like Green kernel** on this accepted graph, not an exact continuum law.
+
+An independent Python/SciPy implementation in `cut_project_green_probe.py` reproduced the `R=4,W=1.5` graph's **3,981 vertices, one connected component and origin Green value 0.09631453940068121**; the JavaScript solver gave 0.09631453940068124. The two agree to floating-point roundoff despite independently implemented graph enumeration and sparse solvers.
+
+The fit amplitude is **not universal**: changing W changes the density and link conductivity. A simple isotropic edge-density estimate follows from projected edge length `|Δx|²=1/2`:
+
+`κ_eff≈E/(6V),\quad A_pred≈1/(4πκ_eff)=2R³/E`.
+
+The observed `A/A_pred` at `R=8` is `0.9934,0.9800,0.9537` respectively (agreement within 4.7%). This estimate assumes isotropic homogenization and ignores microscopic correctors; it is not a derivation of Newton's constant.
+
+### Passive-defect null experiment: reversibility is insufficient
+
+On the same graph at `R=6,W=1.5`, 504 local edges near the origin were weakened from transport weight `1` to `0.25`. A deliberately **unitary and exactly reversible** edge update used
+
+`U_e(θ)=exp[-iθ (|u⟩−|v⟩)(⟨u|−⟨v|)]`.
+
+For a uniform probe amplitude every edge gate acts as the identity, regardless of how the local rates vary. After 20 complete ordered sweeps, uniform-state deviation was **exactly zero** in this run; 20 inverse sweeps recovered the initial state with **zero reported round-trip error**. This is a mathematically expected null, not surprising numerical evidence for or against gravity.
+
+**Inference:** a passive localized change of symmetric transport conductances does not automatically cause a stationary probe to accelerate toward a persistent excitation. A true long-range response needs a dynamically specified source–transport coupling (or an explicitly derived state-dependent entropy measure); none has been obtained merely from reversible local gates. The Poisson test instead inserts a source `δ_origin`, so its positive Green-kernel result is a **necessary kinematic compatibility check**, not a derived gravitational interaction.
+
+### Next discriminating test
+
+Construct a conservative, time-reversible *joint* excitation–field model whose field coupling, sign, and relation to inertial energy are **derived or separately constrained**. Test a source/probe swap, source-magnitude linearity, probe-mass independence, reversibility, causal propagation, and finite-size/refinement behavior. A scalar mediator with an assumed energy-density coupling can serve as a benchmark, but would reproduce an ordinary attractive scalar field rather than explain why gravity emerges. Keeping that control separate prevents an inserted potential from being mistaken for a geometric discovery.
