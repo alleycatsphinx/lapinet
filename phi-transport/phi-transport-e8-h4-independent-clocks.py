@@ -257,6 +257,33 @@ def exact_hamming_audit():
             'homogeneousWordThreeCycle8BitAnd16BitLengths':lengths}
 
 
+def arbitrary_axis_stress_test(graph, edge_data):
+    """Independent non-root directions, both channels and same E8 edge set."""
+    dx, du, counts = edge_data
+    rng = np.random.default_rng(1207)
+    axes = rng.standard_normal((16, 4))
+    axes /= np.linalg.norm(axes, axis=1)[:, None]
+    outputs = {}
+    for active, passive, label in [(du, dx, 'hidden_to_visible'),
+                                   (dx, du, 'visible_to_hidden')]:
+        cross = []
+        aligned = []
+        for axis in axes:
+            weights = counts * np.sin(.48 * (active @ axis))
+            primary = weights @ active
+            secondary = weights @ passive
+            norm = np.linalg.norm(primary)
+            cross.append(float(np.linalg.norm(secondary) / norm))
+            aligned.append(float((primary @ axis) / norm))
+        assert max(cross) < 1e-6
+        assert min(aligned) > .999
+        outputs[label] = {
+            'maxCrossToPrimaryOrientationRatio':max(cross),
+            'minPrimaryAlignmentWithPreparedAxis':min(aligned)}
+    return {'seed':1207,'independentUnitAxes':16,
+            'phaseGradientMagnitude':.48,'channels':outputs}
+
+
 def run():
     hamming = exact_hamming_audit()
     windows = []
@@ -269,6 +296,7 @@ def run():
         windows.append({'visibleRadius':radius,'hiddenWindow':hidden_window,
                         'sites':graph['n'],'undirectedEdges':graph['edges'],
                         'profiles':tests,
+                        'nonRootAxisStressTest':arbitrary_axis_stress_test(graph, edges),
                         'sourceBitLocalIntervention':source_test(graph)})
     return {'model':'independent reversible E8-site quantum and hierarchical Hamming clocks',
             'clockQubitAnglePerStep':.31,
