@@ -456,3 +456,93 @@ The **sign reverses with observation time**: this is consistent with coherent sc
 **Negative physics:** Nothing identifies these Z₄ Fourier labels with actual gravitational, electromagnetic, weak or strong interactions; Z₄ cannot supply non-Abelian gauge representations; the source remains a hand-imposed static defect; the apparent inward response is not monotonic in time or universal across sectors. The process does not recover Newtonian gravity, Coulomb's sign rules, gravitational/inertial equivalence, or a physical speed `c`.
 
 **Next strict direction:** replace the imposed origin permutation with a **conserved dynamical source coordinate** and a local χ connection whose link holonomy/curvature is determined by the source's state. Verify that a pure-gauge rephasing cannot produce a fake observable interaction; calculate actual plaquette holonomies on the φ graph. Then check whether a non-Abelian fiber representation (potentially tied to a specified E8 subgroup action) can give independently compelled sector transformations. Keep the source/probe mutual backreaction, exact inverses, and fixed transport norm explicit from the start.
+
+## 2026-12-01 · Two-level 16-bit multilattice: Hamming multi-locality and a conserved gauge norm
+
+Reproducers:
+
+- `node phi-transport-multilattice-gauge.mjs` — complete 16-bit binary graph, dynamical **finite Z₄ link connection**, exactly conserved discrete Gauss charges, gauge covariance, invertible updates, and **coin-directed mobile charge endpoints**.
+- `node phi-transport-multilattice-maxwell.mjs` — complete 16-bit binary graph, **continuous real gauge connection** with reversible local kick/drift and an **exact positive gauge-invariant modified field norm**, verified numerically.
+
+**Identity warning:** `Q₈×Q₈`, the Cartesian product of two eight-dimensional binary hypercubes, has `2¹⁶=65,536` *bit addresses*. It is **not** a direct construction of the E8 root lattice, its 240 roots, or a doubled E8 cut/project quasicrystal. This experiment isolates Chris's hierarchical Hamming-traversal proposal before assigning physically justified E8/φ geometry. The distinction matters for every attempted group-theoretic interpretation.
+
+### Multi-locality is a *vector*, not just a Hamming scalar
+
+For `x=(a,b)` and `y=(a′,b′)` with `a,b∈{0,1}⁸`, define
+
+`d_multi(x,y)=(popcount(a XOR a′),popcount(b XOR b′))=(d_A,d_B)`.
+
+The ordinary 16-bit Hamming distance is `d₁=d_A+d_B`. If a single physical update flips **only one bit anywhere**, its shortest path time is `d₁`. If instead an explicit *synchronous two-level clock* permits flipping at most one A bit and at most one B bit **during the same macro-tick**, while allowing idles, the shortest time is the `L∞`-type word metric `d_sync=max(d_A,d_B)`. The two metrics describe **different adjacency/update laws**; neither follows solely from the address representation.
+
+| End-to-end 8+8-bit difference | Full Hamming distance | Sequential minimum steps | Synchronous minimum macro-ticks | Shortest synchronous route schedules |
+| --- | ---: | ---: | ---: | ---: |
+| `(8,0)` | 8 | 8 | 8 | `8! = 40,320` |
+| `(4,4)` | 8 | 8 | **4** | `4!·4! = 576` |
+
+The count of shortest *sequential* labeled routes is `8!=40,320` for both endpoints. For a synchronous clock with `T=max(d_A,d_B)` the number of choices of nonredundant bit-flip sequences, including placement of idle ticks, is `(T choose d_A)d_A! (T choose d_B)d_B!`. This is a combinatorial history count, **not** an increase in microscopic state count under reversible evolution; the selected local coin/route must itself be recorded.
+
+### Full cross-level face structure
+
+The 16-bit hypercube has `16·2¹⁵=524,288` undirected edges and `(16 choose 2)·2¹⁴=1,966,080` square faces. Classify each face by which bit directions it joins:
+
+| Face family | Pairs of bit directions | Actual square faces | Share |
+| --- | ---: | ---: | ---: |
+| A–A | `28` | `458,752` | 23.3% |
+| B–B | `28` | `458,752` | 23.3% |
+| **A–B** | **`64`** | **`1,048,576`** | **53.3%** |
+
+The **mixed squares** create a nontrivial place for transport or gauge curvature to couple the two level-specific localities. If all squares share exactly the same symmetric rule, however, the entire 16-bit hypercube still has bit-permutation symmetry: a relabeling of bit axes can map the `(8,0)` case to `(4,4)`. The decomposition only becomes physical when a justified rule breaks or constrains that symmetry (for example a specific level clock or cross-level connection).
+
+### First connection test: finite Z₄ gauge dynamics and conserved Gauss charges
+
+Store a four-valued link connection `A_e∈Z₄` and oriented electric flux `E_e∈Z₄` on each of the 524,288 edges. The plaquette curvature on every square is the oriented sum `F_f=A_{e0}+A_{e1}−A_{e2}−A_{e3} (mod 4)`. A gauge transformation adds the discrete gradient of a vertex phase; it changes **no plaquette flux**. Apply a local, reversible plaquette kick of electric flux using the odd integer function `f(F)=sin(πF/2)∈{−1,0,1}`, followed by a link drift `A←A+E (mod 4)`. The inverse subtracts the drift and reverses the kicks in reverse order. The curl kicks change electric flux only along closed oriented face boundaries, therefore **Gauss divergence remains exactly unchanged**, by `boundary∘boundary=0`.
+
+Initial electric strings of unit flux between two specified endpoints create *conserved* source and sink charges: `div E = +1 at source, −1 at sink (mod 4)`. We tested both a string with `(d_A,d_B)=(8,0)` and one with `(4,4)`. Both have *identical 16-bit Hamming distance*. With **cross-level plaquette feedback disabled** (mixed flux can still be measured, but does not drive updates), the two cases give different numbers of active electric links after 3 updates: **282 vs 1,008**. With **all mixed faces enabled**, both give **1,370 active electric links**. This equality is the expected full-hypercube bit-permutation control, not unification. All four cases pass **exact modular inverse** and **Gauss conservation**. An independently applied nontrivial Z₄ gauge transformation also remains exactly gauge-related throughout three subsequent field updates.
+
+We also **move both charged endpoints** using explicitly recorded, local bit-flip coins: from initial `(d_A,d_B)=(4,4)`, moving the sink once in each level gives `(5,5)`, and moving the source once in each level gives `(6,6)`. Each endpoint hop updates the electric flux on precisely the traversed link so Gauss law follows the moving charge. Interleaved field evolution, all moves, and the full inverse reconstruct **every link, both charge addresses and the original state exactly**. This is genuinely reversible charge transport; the coin directions are *chosen inputs*, not yet forces derived from field energy or acceleration. The model does **not** account for the kinetic energy of moving charges.
+
+**Important failure:** this modular kick/drift is invertible and gauge-covariant, but an obvious positive action proxy (sum of squared modular electric fields plus plaquette action `1−cos(πF/2)`) is **not conserved**. For example the fully coupled cases start at proxy value `8` and reach `22,844` after 3 steps. Reversibility **cannot** be substituted for a conserved physical norm.
+
+### Stronger real-valued test: a genuinely conserved quadratic field norm
+
+On the *same full 16-bit multilattice*, let `A∈R^E` denote an oriented edge connection, `E∈R^E` its conjugate electric field, and let `C` be the oriented **face–edge incidence / discrete curl matrix**, so physical curvature is `F=C A`. Select either the full face set (A–A, B–B, A–B) or the intra-level face subset only. Put `K=CᵀC` for that chosen face set and take one shared `h=1/8` (no per-level or per-sector couplings). The reversible local update is
+
+`E′ = E − h K A`, then `A′ = A + h E′`.
+
+The inverse is `A = A′−h E′`, then `E = E′+h K A`. Each term in `K A` is computed from **oriented square-face curvatures touching that link**; no pairwise gravitational/Coulomb potential is inserted. Because `div∘Cᵀ=0`, the discrete Gauss law `div E=ρ` is conserved for any prepared static source charge ρ. Because `C grad θ=0`, all dynamics are gauge covariant under `A→A+grad θ`, and the curvature is automatically a curl of a globally defined connection (so it satisfies the corresponding Bianchi identities).
+
+The key calculation is an *exact* invariant of this kick-then-drift symplectic map:
+
+`I(A,E) = ||E||² + ||C A||² − h ⟨C E,C A⟩`.
+
+It is gauge invariant and remains equal to its initial value under **every** full update, not only in expectation. More strongly, writing `K=CᵀC`, one can complete the square:
+
+`I = ||E−(h/2) K A||² + ⟨A,K(I−h²K/4)A⟩`.
+
+The conservative operator-norm bound `||K||≤4(16−1)=60` and `h=1/8` give `h²||K||≤.9375<4`, guaranteeing this quadratic form is **positive on gauge-equivalence classes** (pure gauge A with zero E has zero norm, as it should). This is a discrete, positive **shadow energy**: it depends on the chosen update step and should not be mistaken for an experimentally identified total force magnitude.
+
+We ran **12 forward steps and 12 exact inverse steps** for each of the two source/sink placements and each of the two mixed-face settings. Initial norm was `I=8` for every case, reflecting the eight unit-flux initial string links. Across all runs:
+
+| Quantity | Maximum numerical error |
+| --- | ---: |
+| Positive invariant `I` across all 12 steps | `2.54×10⁻¹¹` |
+| Conserved Gauss charge residual | `4.44×10⁻¹⁶` |
+| Full reversal of all real edge `A,E` states | `2.22×10⁻¹⁶` |
+| Gauge covariance for an independent vertex rephasing | `0` at reported machine precision |
+
+At step 12, count edges with `|E_e|>10⁻⁹`:
+
+| Source–sink Hamming pair | Without mixed-face feedback | With all mixed-face feedback |
+| --- | ---: | ---: |
+| `(8,0)` | **1,024** | **397,888** |
+| `(4,4)` | **8,192** | **397,888** |
+
+In the fully coupled case the *total* response for equal 16-bit Hamming distance is identical under permutations of the bit axes, even though the level-wise distributions differ. For `(8,0)` the full response divides into **237,120 A-level** and **160,768 B-level** active electric edges; for `(4,4)` it divides **198,944 + 198,944**. When mixed faces are *omitted from the kick*, the two source configurations remain distinguished by their vector Hamming locality. Thus the actual cross-level curvature terms—and not merely the existence of two word boundaries—determine whether hierarchical locality affects dynamics.
+
+### Verdict and next decisive test
+
+**Positive, fully audited result:** We have a 65,536-vertex two-level binary network with a **local, exactly invertible, gauge-covariant connection update** that conserves (i) source charge / Gauss divergence and (ii) a **positive quadratic gauge-invariant field norm**. The 64 A–B face types provide a concrete, testable mechanism for coupling two 8-bit localities. The model is not an E8 root lattice, and its invariant is a discrete shadow Hamiltonian for **one Abelian gauge field**, not the norm of four actual fundamental forces.
+
+**Unresolved physical hurdles:** The real-valued norm test uses *pinned* charges; the separate mobile-charge test lacks field-driven motion and kinetic-energy exchange. The chosen equal face curvature coefficient and update clock are not derived from E8/φ/triality; there is no measured light speed, no derived Coulomb sign, no gravitational universality, no non-Abelian sector structure, and no source–probe self-consistent acceleration. To distinguish a physical two-level structure from arbitrary word labels, the **level split and the mixed-face connection must follow from an independently specified lattice embedding or symmetry**, not a decision to delete 64 face families after the fact.
+
+**Next:** construct the actual lattice embedding of each eight-bit word into a justified E8-derived or φ-cut-and-project address, transport its face incidence/gauge connection through projection, then add **two mutually mobile charged excitations with exactly conserved total field-plus-matter energy**. Test whether the multi-locality metric `max(d_A,d_B)` or an anisotropic weight is generated by the *reversible schedule itself*, rather than imposed, and whether any sector-dependent force law survives physical refinement, source/probe swapping, and charge conjugation. The present result is a rigorous algebraic building block, **not a gravity derivation**.
