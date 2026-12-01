@@ -366,4 +366,5 @@ result = {
     'limitation': 'Finite centered 0/1 simple-root cube is not Weyl-invariant nor a complete infinite E8 cut-and-project acceptance-window graph.',
 }
 
-print('E8_H4_PROJECTION ' + json.dumps(result))
+if __name__ == '__main__':
+    print('E8_H4_PROJECTION ' + json.dumps(result))

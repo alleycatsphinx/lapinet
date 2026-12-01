@@ -677,3 +677,54 @@ In this sample the **S family alone forms a connected backbone in every tested f
 At the **50% window**, surviving triangular cycles have the following projected edge families: `SSS=476`, `SSL=580`, `SLL=268`, `LLL=126` (sum **1,450**). All four geometrically permitted compositions occur, including **848 mixed-family triangles**, meaning one-face curl coupling need not be invented by selecting arbitrary non-root edges. The two-factor product's **660,969 mixed commuting squares** divide as `SS=286,225`, `SL=297,460` (both factor orderings combined), and `LL=77,284`. The `SL` squares comprise approximately **45.0%** of the cross-factor squares. Other window counts are emitted by the reproducer.
 
 **Multilattice interpretation:** two distinct eight-bit/E8 locality factors `(A,B)`, each with complementary visible/hidden projections and two φ-related projected step families, give a concrete **multi-local adjacency and face-incidence structure**. A mixed face allows reversible gauge-curvature transfer between families **if the dynamics assign it a justified coefficient**. Merely counting those faces does not make a Coulomb law, create a physical sector, or establish gravity. The next dynamical null test is to compare a single common face coefficient against independently motivated geometry-derived weights and to reject any apparent force that disappears under window refinement or source/probe interchange.
+
+## 2026-12-01 · Reversible mobile-charge transport through the golden-family E8 multilattice
+
+**New executable:** `python phi-transport-e8-multilattice-dynamics.py`. Its controls include `--window 25` (default) or `--window 50`, `--h 0.045` (default), `--steps 12`, and `--post-hop-steps 6`. A step-halving audit uses `--h 0.0225 --steps 24 --post-hop-steps 12`. The implementation imports the E8/H4 Coxeter projection, filters vertices by its perpendicular-space window, and builds the **actual retained root-edge** Cartesian product. It constructs an oriented face–edge incidence matrix `C` containing E8 root triangles within each factor and commuting mixed-factor squares. It explicitly verifies `C Dᵀ=0` for the oriented vertex–edge divergence `D`.
+
+### Exact graph, curvature and reversible charged-hop update
+
+| Finite hidden window | E8 sites per factor | Product sites | Product root edges | Inherited triangles | Mixed-factor squares | Total chosen faces |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 25th percentile | 70 | 4,900 | 49,700 | 84,560 | 126,025 | **210,585** |
+| 50th percentile | 128 | 16,384 | 208,128 | 371,200 | 660,969 | **1,032,169** |
+
+The positive gauge-invariant shadow norm is again `I=||E||²+||CA||²−h⟨CE,CA⟩` under `E′=E−h CᵀCA`, `A′=A+hE′`; the inverse runs exactly backwards. For the all-face 25% product, the conservative operator bound `||CᵀC||≤146` with `h=.045` yields `h²||CᵀC||≤.29565<4`, guaranteeing positive semidefiniteness on gauge-equivalence classes. The analogous full 50% bound is 197, giving `h²||K||≤.398925<4`.
+
+Add a point charge `q` at vertex `u`, and move it to **an adjacent authentic E8 root neighbor** `v`, with directed edge orientation `σ∈{±1}`. To maintain Gauss exactly, change *only that link's flux* by `δE_e=−qσ`. The **exact instantaneous field-norm work** is
+
+`ΔI=2δE_e E_e+(δE_e)²−h δE_e (Cᵀ C A)_e`.
+
+The simulation compensates the work with an **explicit scalar energy ledger** `T←T−ΔI`, so `I+T` is preserved at every hop; `T` begins at 100 and stays positive in the tested moves. The rule is invertible provided the chosen route/edge is recorded. **This ledger is not yet a physical particle kinetic energy**, and the algorithm does **not** choose the hop from a self-consistent momentum equation. Therefore its `I+T` invariance proves the accounting of a reversible intervention, **not** an independently derived energy-conserving field-plus-matter Hamiltonian or spontaneous motion.
+
+Choose a neutral `(+1,−1)` pair separated by three genuine root-graph steps in factor A (original masks `0→1→11→75`, both B coordinates fixed). Initialize an oriented electric flux string along that path, so Gauss has only the intended two endpoints. For each curvature mode, evolve twelve field steps, *move the positive charge one root step*, evolve six additional field steps with the charge at its new location, then run the complete inverse. Compare an independent sign-conjugated experiment (`E,A,q↦−E,−A,−q`).
+
+Across all modes and both windows, the worst observed field-norm drift is below `1.7×10⁻¹⁴`, Gauss residual below `2.7×10⁻¹⁵`, and complete field/ledger/position rewind error below `9×10⁻¹⁶`. Charge-conjugation error is exactly zero at the reported machine precision. The factor-level group `A` moves a particle without any direct imposed pair potential; the B-level field can still become excited through the square curl faces.
+
+### Does the physical coupling change when mixed golden families are removed?
+
+Hold all root edges, source positions, initial flux string and time step **identical**, changing only which face curvatures kick the field. Use three conditions: all root triangles and mixed squares; **no cross-level squares**; and **no mixed S/L golden-family faces** (keeping single-family triangles and SS/LL cross-factor squares). Measure squared electric field on B-level edges after twelve steps:
+
+| Face coupling | 25% window: B electric norm² | 50% window: B electric norm² |
+| --- | ---: | ---: |
+| **All faces** | 0.123956 | 0.071871 |
+| **No cross-level squares** | **0** | **0** |
+| **No mixed golden-family faces** | 0.353183 | 0.358614 |
+
+Thus cross-level squares genuinely transmit excitation; eliminating the mixed golden-family faces changes the response and **increases** this particular B-field measure, rather than monotonically suppressing it. This is a dynamical geometry-dependent redistribution, **not evidence that the mixed faces generate attraction or gravity**. On the 25% graph, halving `h` while doubling both update counts at fixed physical update duration gives full-face B norm² `0.122460` (versus `0.123956`), no-cross-level `0`, and no-mixed-family `0.366121` (versus `0.353183`). On the 50% graph the half-step values are **`0.068443`, `0`, `0.364870`**, respectively, against `0.071871`, `0`, `0.358614`. The qualitative result survives both temporal and finite-window-size refinement controls, although the exact transient amplitudes change.
+
+### Signed virtual work: ordinary electrostatics versus transient field response
+
+For a source charged `+1`, enumerate *every incident root-edge hop* and classify each as decreasing (`toward`), increasing (`away`) or preserving the source–sink **root-graph distance**. Compute exact `ΔI` from the current field, but **do not call an externally chosen hop a generated acceleration**. For the 25% window:
+
+| Face control | Mean work toward at time 0 | Mean work away at time 0 | Mean work toward at 12 steps | Mean work away at 12 steps |
+| --- | ---: | ---: | ---: | ---: |
+| All faces | 0.600 | 1.000 | **1.293** | **0.931** |
+| No cross-level squares | 0.600 | 1.000 | **0.840** | **0.998** |
+| No mixed golden-family faces | 0.600 | 1.000 | **1.134** | **0.937** |
+
+In the prepared flux-string state, moves toward the opposite charge initially have lower average field cost. After propagation, all-face dynamics show the **opposite mean work preference**, and removing cross-level squares restores a toward preference in this particular test. The 50% window also shows higher mean *toward* cost (`1.153`) than *away* (`0.961`) with all faces, while the no-square control is nearly balanced (`0.963` vs `0.998`). These are **transients from one prescribed initial string and externally chosen directions**; the result is not a universal attractive or repulsive law.
+
+As a vital independent null, compute the *minimum-electric-field electrostatic response* by solving the root-edge graph Laplacian `L=D Dᵀ` with a point charge and a uniform compensating background. Use the Green function to isolate the **pair-interaction cross term** (subtract self terms) for like versus unlike charges. For a candidate hop toward a fixed source on the 25% product, the *mean* like-charge cross-energy change is `+0.0005012`, and the opposite-charge mean is `−0.0005012`; away hops have the reverse mean signs (`−0.00006533` versus `+0.00006533`). At the 50% window, the analogous toward values are `±0.00014405`. These are the expected **like-charge repulsion / unlike-charge attraction tendencies of a conventional Abelian graph-field Green function**. `L` uses the E8 root **edges**, but **does not use the face selections** at all, so this static signed result cannot be credited to hidden golden-family curvature.
+
+**Conservative conclusion:** we have successfully transported a reversible, charge-carrying gauge field through the φ-projected two-level E8 root graph and directly measured face-induced cross-level mixing. Exact inverse, Gauss, positivity and shadow-field conservation survive a genuine mobile-charge intervention. There is **no stable derived force law yet**: static Coulomb-like tendencies belong to generic Abelian electrostatics, and the tested dynamic work preferences are history-dependent and can reverse. The next meaningful falsification requires **self-selected reversible matter momentum** with a real total Hamiltonian/invariant, multiple initial configurations and source exchanges, systematic infinite-window refinement, and a null geometry without φ root classes. We should not claim gravity or a four-force unification from this experiment.
