@@ -190,6 +190,79 @@ function energyVelocityAudit(result,graph){
   };
 }
 
+// Conditional causal-clock candidate, *not* a derived Einstein equation:
+// suppose a positive persistent source occupies fraction eta*h(r) of a shared
+// visible/hidden squared-speed budget, with h(r)=G(r)/G(origin).
+// c_visible²=c0²(1-eta*h), c_hidden²=c0² eta*h.  If this same budget
+// actually sets the weak-field g00 clock, Phi=-c0² eta*h/2 and test-body
+// a_r=-(dPhi/dr)=+c0² eta*h'(r)/2, inward since G decreases with r.
+// The crucial unproved step is source energy -> nonlocal metric h, NOT the
+// positive sum-of-squares norm, which is imposed as a hypothesis here.
+function conditionalClockGravity(result,velocityAudit,eta=.2){
+  assert.ok(eta>=0&&eta<1&&result.originG>0);
+  const c02=velocityAudit.inferredWaveSpeedSquared,G0=result.originG;
+  const radial=[];
+  for(let i=0;i+1<result.bins.length;i++){
+    const a=result.bins[i],b=result.bins[i+1],r=(a.r+b.r)/2;
+    if(r<2.5||r>5.3)continue;
+    const hA=a.mean/G0,hB=b.mean/G0;
+    const hMid=(hA+hB)/2,dHdr=(hB-hA)/(b.r-a.r);
+    const cVisible2=c02*(1-eta*hMid),cHidden2=c02*eta*hMid;
+    const aRadial=c02*eta*dHdr/2;
+    assert.ok(cVisible2>0&&cHidden2>=0&&aRadial<0);
+    assert.ok(Math.abs(cVisible2+cHidden2-c02)<1e-12);
+    radial.push({r,visibleSpeed:Math.sqrt(cVisible2),
+      hiddenSpeedSquared:cHidden2,radialAcceleration:aRadial,
+      newtonLikeGamma:-r*r*aRadial});
+  }
+  const gamma=radial.reduce((sum,v)=>sum+v.newtonLikeGamma,0)/radial.length;
+  const scatter=Math.sqrt(radial.reduce((sum,v)=>sum+(v.newtonLikeGamma-gamma)**2,0)/radial.length)/gamma;
+  return {window:result.window,etaChosen:eta,sourceMassChosen:1,
+    sourceGreenAtOrigin:G0,clockSpeedSquaredWithoutSource:c02,
+    radial,meanInwardGamma:gamma,perUnitEtaGamma:gamma/eta,
+    relativeScatter:scatter,
+    noHiddenEnergyEtaZeroGamma:0,
+    localizedOnlyEnergyGammaBeyondItsSupport:0,
+    weakMetricRule:'g00=-c0²(1-eta*G/G0) and a_r=+c0² eta (d/dr)(G/G0)/2; CONDITIONAL metric ansatz',
+    limitation:'The source->nonlocal hidden-speed fraction, its eta/mass normalization, and the joint reversible source dynamics are not derived. A compact local deposit gives zero long-range response; a Poisson G profile is an inserted mediator constraint. This does not derive G or an equivalence principle.'};
+}
+
+// A separate, reversible-as-a-boundary-value-problem optical-ray control:
+// Fermat metric n(r)=1/sqrt(1-eta*h(r)), h≈A/(G0 r) in the fitted radial
+// region. Parametrize the path by increasing x, solve its ray Euler-Lagrange
+// equation for y(x), and integrate the same equation back from the endpoint.
+// This only tests optical bending under the ASSUMED clock profile. It is not
+// autonomous rest-mass acceleration or an invertible source+probe field model.
+function opticalRayControl(result,eta=.2,impact=3,xBound=5,steps=1000){
+  const coeff=result.fit1.amplitude/result.originG;
+  const acceleration=(x,y,slope)=>{
+    const r=Math.hypot(x,y),h=coeff/r,dhdr=-coeff/(r*r);
+    const dLogIndex=eta*dhdr/(2*(1-eta*h));
+    return (1+slope*slope)*dLogIndex*(y-slope*x)/r;
+  };
+  const deriv=(x,state)=>[state[1],acceleration(x,state[0],state[1])];
+  function rk4(x,state,h){
+    const k1=deriv(x,state);
+    const k2=deriv(x+h/2,state.map((v,i)=>v+h*k1[i]/2));
+    const k3=deriv(x+h/2,state.map((v,i)=>v+h*k2[i]/2));
+    const k4=deriv(x+h,state.map((v,i)=>v+h*k3[i]));
+    return state.map((v,i)=>v+h*(k1[i]+2*k2[i]+2*k3[i]+k4[i])/6);
+  }
+  const dx=2*xBound/steps;
+  let state=[impact,0];
+  for(let k=0;k<steps;k++)state=rk4(-xBound+k*dx,state,dx);
+  const endpoint=state.slice();
+  for(let k=steps-1;k>=0;k--)state=rk4(-xBound+(k+1)*dx,state,-dx);
+  const rewind=Math.max(Math.abs(state[0]-impact),Math.abs(state[1]));
+  assert.ok(rewind<1e-9);
+  return {window:result.window,etaChosen:eta,impactParameter:impact,
+    xStart:-xBound,xEnd:xBound,endpointY:endpoint[0],
+    outgoingSlope:endpoint[1],outgoingAngleDegrees:Math.atan(endpoint[1])*180/Math.PI,
+    backwardsIntegrationError:rewind,
+    zeroEtaAndCompactLocalSourceAtThisImpactAngleDegrees:0,
+    assumption:'Ray Fermat profile h=A/(G0 r) is an imposed weak-field fit from a stationary Poisson source; the time-reversed ray alone is not a reversible joint source/probe evolution.'};
+}
+
 // A local transport perturbation, with no source/sink/field, cannot bias the
 // uniform distribution: each edge gate preserves the symmetric pair state.
 // The gate is an exact unitary e^{-i theta [[1,-1],[-1,1]]}, hence reversible.
@@ -262,7 +335,10 @@ for(const window of [1.25,1.5,1.75]){
       density:graph.vertices.length/radius**3,components:topo.connected}));
     if(radius===8&&window===1.5)console.log('RADIAL_BINS '+JSON.stringify(result.bins));
     if(radius===8){
-      console.log('ENERGY_VELOCITY '+JSON.stringify(energyVelocityAudit(result,graph)));
+      const velocityAudit=energyVelocityAudit(result,graph);
+      console.log('ENERGY_VELOCITY '+JSON.stringify(velocityAudit));
+      console.log('CONDITIONAL_CLOCK '+JSON.stringify(conditionalClockGravity(result,velocityAudit)));
+      console.log('CLOCK_RAY '+JSON.stringify(opticalRayControl(result)));
       const arrival=firstEncounterControl(result,2);
       console.log('FIRST_ENCOUNTER '+JSON.stringify({
         window,ratioPrediction:arrival.sourceHitCoefficient,
@@ -288,5 +364,8 @@ for(const R of [8,12]){
   const cubic=cubicNullGraph(R),cubicTopology=topology(cubic);
   assert.equal(cubicTopology.connected,1);
   const cubicResult=dirichletSource(cubic,cubicTopology);
-  console.log('ENERGY_VELOCITY_CUBIC_NULL '+JSON.stringify(energyVelocityAudit(cubicResult,cubic)));
+  const velocityAudit=energyVelocityAudit(cubicResult,cubic);
+  console.log('ENERGY_VELOCITY_CUBIC_NULL '+JSON.stringify(velocityAudit));
+  console.log('CONDITIONAL_CLOCK_CUBIC_NULL '+JSON.stringify(conditionalClockGravity(cubicResult,velocityAudit)));
+  console.log('CLOCK_RAY_CUBIC_NULL '+JSON.stringify(opticalRayControl(cubicResult)));
 }

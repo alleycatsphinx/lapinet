@@ -818,3 +818,39 @@ This is a **required dimensional conversion**, not an equation that itself deter
 **Pass:** an isotropic projected three-dimensional graph can support a consistent *static Green amplitude versus inferred wave stiffness/inertia speed* relation, and the radial Green force coefficient is approximately `r⁻²` over a finite intermediate region. **Fail:** the universal attractive sign, a fixed dimensionless raw force coefficient under window changes, an independently measured/common causal light speed, and an independently determined SI conversion scale. The same normalization appears on a cubic graph, making it a **generic linear-operator identity rather than the gravitational constant**.
 
 The next candidate must couple a *positive conserved energy source* to a genuine, reversible **causal-metric or transport-clock response** that can yield an inward, source/probe-symmetric acceleration **without choosing the sign**, then measure `−r²a/m_source` across charges, masses, radii, lattice windows, and refinement. A signed scalar source can benchmark the analysis but would assume an attractive interaction. Until such a matter/geometry coupling survives these controls, **the gravitational constant has not been derived**.
+
+### Conditional repair attempt: positive source energy occupies hidden causal speed
+
+The same `phi-transport-gravity-window.mjs` now emits `CONDITIONAL_CLOCK`, `CLOCK_RAY`, and cubic-geometry null reports. This is an **explicit hypothesis audit**, not a claim that the E8/H4 graph has generated a gravitational metric. It implements the user's conjecture that a common, conserved transport norm can redistribute velocity between observable and hidden dimensions. Take a source with **positive** hidden-transport occupancy fraction `η h(r)`, where `0≤η<1`, and impose the simple positive sum-of-squares budget
+
+`c_visible²(r)+c_hidden²(r)=c₀²`, with `c_hidden²=c₀² η h(r)`.
+
+Then `c_visible²=c₀²(1−ηh)` is necessarily smaller where the source's hidden occupancy is greater. **This inward-sign conclusion is conditional on the unidentified physical rule mapping source energy to hidden occupancy.** To test a long-range candidate, choose the existing stationary graph Green profile `h(r)=G_graph(r)/G_graph(source)` from the independently solved Dirichlet source equation. `h` is positive and decreases outward in the sampled region. If, *additionally*, the squared visible transport speed is the actual time-time coefficient of a weak-field causal metric, the metric ansatz is `g₀₀=−c₀²(1−ηh)`, giving
+
+`Φ(r)=−c₀²ηh(r)/2`, `a_r=−dΦ/dr=+(c₀²η/2) dh/dr < 0`.
+
+Here `c₀²` is the **inferred** wave-speed squared from the previous graph operator, not the measured physical `c²`. The sign is inward **without assigning negative gravitational charge**; the user-suggested *visible/hidden norm conservation* forces the sign **once** the metric and source-to-hidden-occupancy maps are assumed. Neither map has been obtained as a joint reversible lattice evolution. This is therefore a useful way to formulate the missing physical law, **not an already derived one**.
+
+Choose `η=0.2` and source mass `m_s=1` only to make numerical comparisons; at each sampled radius define the dimensionless Newton-like coefficient `γ(r)=−r²a_r/m_s`. Evaluate the radial derivative directly from consecutive measured shell means for `2.5≤r≤5.3`:
+
+| φ perpendicular window | Mean inward `γ` | Relative scatter over sampled radii | `γ/η` |
+| ---: | ---: | ---: | ---: |
+| 1.25 | **+0.00894023** | 8.04% | 0.0447011 |
+| 1.50 | **+0.00571527** | 5.04% | 0.0285763 |
+| 1.75 | **+0.00350005** | 5.90% | 0.0175002 |
+
+The `r⁻²` *shape* is approximately present over these finite distances because the assumed **Poisson-sourced** hidden profile is approximately `1/r`. However the candidate varies by **a factor of 2.55** across hidden windows for the same selected `η`. There is no universal constant. With `η=0`, all long-range clock accelerations vanish. If source energy is restricted to a **compact local occupation** rather than a nonlocal Green profile, the metric returns to its source-free value outside the occupied region and its *long-range* acceleration vanishes as well. Thus the Poisson-sourced hidden clock is the pivotal additional mechanism, not a consequence of local positive energy alone.
+
+**Optical-ray control:** In the fitted intermediate regime take `h(r)≈A/[G_graph(source) r]` and refractive index `n_opt(r)=c₀/c_visible(r)=[1−ηh(r)]⁻¹ᐟ²`. Integrate the **Fermat-ray equation** for a ray initially parallel to the x-axis at impact parameter `b=3` from `x=−5` to `x=+5`, then integrate the same equation backward as a numerical reversibility check. With `η=.2` and 1,000 fourth-order numerical steps, outgoing slopes are negative (toward the source), giving:
+
+| Geometry | Deflection angle (toward source is negative) | Backward integration error |
+| --- | ---: | ---: |
+| φ window 1.25 | **−0.53921°** | `1.3×10⁻¹⁸` |
+| φ window 1.50 | **−0.30181°** | `7.5×10⁻²⁰` |
+| φ window 1.75 | **−0.17723°** | `7.5×10⁻¹⁹` |
+| Ordinary cubic ball radius 8 | **−1.12689°** | `1.4×10⁻¹⁸` |
+| Ordinary cubic ball radius 12 | **−1.10192°** | `2.2×10⁻¹⁸` |
+
+The negative angles show that the **postulated refractive metric** can yield the desired focusing sign; they are **not** measurements of actual gravitational lensing. The ray can be back-integrated, but the Poisson source and its metric field remain stationary and external: **a reversible ray is not a closed, reversible source-plus-probe theory**. Cubic geometry demonstrates that the same effect is generic when the same metric rule is postulated. Also, no-source (`η=0`) and compact-local-source-at-`b=3` nulls are identically straight in this model.
+
+**Outcome:** A conservation-of-visible-plus-hidden-speed **can conditionally repair the attraction sign** by putting positive source energy into hidden causal transport, rather than treating it as positive electric charge. The experiment isolates exactly what must be generated next: an energy- and time-symmetric **microscopic source→hidden-clock coupling** that creates the nonlocal profile while conserving the complete source+field+probe state, supplies a physically calibrated universal `η/m_source`, and survives changing windows and comparing with cubic/Hamming null graphs. Until those conditions hold, the resulting inward `γ` and ray deflection are consequences of explicit metric and Green-function assumptions, **not a derivation of Newtonian gravity**.
