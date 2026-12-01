@@ -201,6 +201,9 @@ assert len(edges) == source['inducedE8RootNeighborEdges'] == 1883
 edge_len2, edge_shells = shells(
     np.array([xyz[a] - xyz[b] for a, b, *_ in edges]), p
 )
+edge_length_split_error = max(abs(length_p2 + length_h2 - 2.)
+                              for _, _, length_p2, length_h2, _ in edges)
+assert edge_length_split_error < 1e-11
 
 root_adjacency = [set() for _ in range(256)]
 for a, b, *_ in edges:
@@ -213,13 +216,26 @@ triangles = [
     for c in root_adjacency[b] if c > b and c in root_adjacency[a]
 ]
 assert len(triangles) == 3134
+edge_type = {
+    (a, b): ('S' if abs(length_p2 - phys_shells[0][0]) < 1e-8 else 'L')
+    for a, b, length_p2, *_ in edges
+}
+assert len(edge_type) == len(edges)
+triangle_types = [
+    ''.join(sorted((edge_type[(a, b)], edge_type[(a, c)], edge_type[(b, c)]),
+                   reverse=True))
+    for a, b, c in triangles
+]
+assert all(t in {'SSS', 'SSL', 'SLL', 'LLL'} for t in triangle_types)
 
 
-def components(keep):
+def components(keep, only_projected_edge_type=None):
     retained = set(np.flatnonzero(keep).tolist())
     adj = {u: [] for u in retained}
     kept_edges = []
     for a, b, len_p2, len_h2, h in edges:
+        if only_projected_edge_type is not None and edge_type[(a, b)] != only_projected_edge_type:
+            continue
         if a in retained and b in retained:
             adj[a].append(b)
             adj[b].append(a)
@@ -261,10 +277,23 @@ for percentile in [25, 50, 75, 100]:
     w2 = float(np.percentile(v_hidden2, percentile))
     keep = v_hidden2 <= w2 + 1e-11
     kept_edges, groups = components(keep)
+    _, short_edge_components = components(keep, 'S')
+    _, long_edge_components = components(keep, 'L')
     short = sum(1 for e in kept_edges if e[-1] > 1)
     face_triangles = sum(1 for a, b, c in triangles if keep[a] and keep[b] and keep[c])
     physical_short = sum(1 for e in kept_edges if abs(e[2] - phys_shells[0][0]) < 1e-8)
     physical_long = len(kept_edges) - physical_short
+    accepted_triangle_types = Counter(
+        triangle_types[i] for i, (a, b, c) in enumerate(triangles)
+        if keep[a] and keep[b] and keep[c]
+    )
+    assert sum(accepted_triangle_types.values()) == face_triangles
+    mixed_square_types = {
+        'SS': physical_short**2,
+        'SL': 2 * physical_short * physical_long,
+        'LL': physical_long**2,
+    }
+    assert sum(mixed_square_types.values()) == len(kept_edges)**2
     factor_n = int(keep.sum())
     acceptance.append({
         'percentile': percentile,
@@ -275,8 +304,13 @@ for percentile in [25, 50, 75, 100]:
         'shortProjectedRootEdges': physical_short,
         'longProjectedRootEdges': physical_long,
         'survivingIntraE8Triangles': face_triangles,
+        'triangleProjectedEdgePatterns': dict(sorted(accepted_triangle_types.items())),
         'connectedComponents': len(groups),
         'largestComponent': groups[0] if groups else 0,
+        'shortEdgeOnlyComponents': len(short_edge_components),
+        'shortEdgeOnlyLargestComponent': short_edge_components[0] if short_edge_components else 0,
+        'longEdgeOnlyComponents': len(long_edge_components),
+        'longEdgeOnlyLargestComponent': long_edge_components[0] if long_edge_components else 0,
         'sampleMasksAccepted': {
             'zero': bool(keep[0]),
             'allEight': bool(keep[255]),
@@ -291,6 +325,7 @@ for percentile in [25, 50, 75, 100]:
             'factorRootEdges': len(kept_edges),
             'rootNeighborEdges': 2 * len(kept_edges) * factor_n,
             'mixedFactorSquares': len(kept_edges)**2,
+            'mixedSquareProjectedEdgeFamilies': mixed_square_types,
             'withinFactorTriangles': 2 * face_triangles * factor_n,
         },
     })
@@ -325,6 +360,7 @@ result = {
     'innerOuterH4Directions': direction_alignment,
     'inducedRootEdges': len(edges),
     'projectedRootEdgeSquaredLengthShells': edge_shells,
+    'edgePhysicalPlusHiddenSquaredNormError': edge_length_split_error,
     'rootEdgesWithMoreThanOneBitChange': sum(1 for e in edges if e[-1] > 1),
     'acceptanceWindowAudit': acceptance,
     'limitation': 'Finite centered 0/1 simple-root cube is not Weyl-invariant nor a complete infinite E8 cut-and-project acceptance-window graph.',

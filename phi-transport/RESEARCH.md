@@ -658,3 +658,22 @@ For the **two-level Cartesian product** of independently windowed E8 factors, a 
 **What remains unproved:** the 256-point coefficient cube and its artificial center break E8 translation/Weyl symmetry; the projected finite graph is not yet a proper **infinite E8→H4 quasicrystal**, nor the later **H4→three-dimensional** gravity/lens geometry. No attractive gravity, inverse-square behavior, Coulomb sign, equivalence principle, physical causal metric, four-force norm, or energy-conserving matter-field exchange follows from these counts. There are still no moving charges accelerated by a generated field. Geometric shell multiplicity is only a plausible place to *look* for physical transport multiplicities, not their identification.
 
 **Next decisive tests:** (i) generate expanding E8 lattice balls and a mathematically specified H4 perpendicular-space window, measure edge/face density and connectivity under refinement and check window translation; (ii) project onward to a three-dimensional observation space and measure **anisotropic lens/focusing** against randomized orientation and boundary controls; (iii) run reversible face-connection dynamics on the accepted graph with two freely moving source/probe excitations and an **exact total field-plus-matter invariant**, then compare signed response, distance scaling, sector changes, and an explicit null model. If no persistent induced response appears, the gravity hypothesis fails this realization even though the E8/H4 geometry is genuine.
+
+### Multilattice audit: two golden traversal families, mixed curvature cycles
+
+Refine the classification by assigning each genuine E8 root edge to its projected squared-length family, `S=1−1/√5≈0.5527864` or `L=1+1/√5≈1.4472136`. Both retain original eight-dimensional squared length **2**; the other four hidden dimensions carry the complementary squared length, so `S_physical` means `L_hidden`, and vice versa. The projected step *length* ratio is φ. This is **not** two distinct kinds of original E8 roots, nor is physical Euclidean step length alone a causal clock.
+
+Build independent `S`-only and `L`-only induced subgraphs from every retained finite hidden-window graph, counting isolated accepted sites as components. Also classify each retained genuine three-root triangle by the classes of its three edges, and classify every cross-level square in the two-factor product by its one edge class from each factor:
+
+| Window percentile | Retained sites | S-only components (largest) | L-only components (largest) | Both combined |
+| ---: | ---: | ---: | ---: | ---: |
+| 25 | 70 | 1 (70) | 5 (66) | 1 (70) |
+| 50 | 128 | 1 (128) | 3 (126) | 1 (128) |
+| 75 | 194 | 1 (194) | 13 (172) | 1 (194) |
+| 100 | 256 | 1 (256) | 15 (200) | 1 (256) |
+
+In this sample the **S family alone forms a connected backbone in every tested finite window**, while L edges alone are insufficient to connect all retained sites. This is an observed property of the **chosen coefficient cell and percentile windows**, not yet an infinite-H4 theorem.
+
+At the **50% window**, surviving triangular cycles have the following projected edge families: `SSS=476`, `SSL=580`, `SLL=268`, `LLL=126` (sum **1,450**). All four geometrically permitted compositions occur, including **848 mixed-family triangles**, meaning one-face curl coupling need not be invented by selecting arbitrary non-root edges. The two-factor product's **660,969 mixed commuting squares** divide as `SS=286,225`, `SL=297,460` (both factor orderings combined), and `LL=77,284`. The `SL` squares comprise approximately **45.0%** of the cross-factor squares. Other window counts are emitted by the reproducer.
+
+**Multilattice interpretation:** two distinct eight-bit/E8 locality factors `(A,B)`, each with complementary visible/hidden projections and two φ-related projected step families, give a concrete **multi-local adjacency and face-incidence structure**. A mixed face allows reversible gauge-curvature transfer between families **if the dynamics assign it a justified coefficient**. Merely counting those faces does not make a Coulomb law, create a physical sector, or establish gravity. The next dynamical null test is to compare a single common face coefficient against independently motivated geometry-derived weights and to reject any apparent force that disappears under window refinement or source/probe interchange.
