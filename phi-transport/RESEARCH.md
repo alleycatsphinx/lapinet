@@ -1038,3 +1038,56 @@ These are respectively (i) **visible-site occupancy Fisher information**, (ii) *
 Maximum decomposition residual is `7.2×10⁻¹⁵`. The prescribed local source exchange leaves visible occupancy's *instantaneous derivative* unchanged in this example while altering conditional hidden/internal and phase contributions. Later visible transport may respond through interference. This split is an identity in **quantum state-space geometry** and is not numerically or physically identical to the Euclidean `‖P3r‖²+‖P5r‖²=2` root projection norm; deriving the mapping between these two norms is a distinct open step.
 
 **Decision:** Total informational *path* displacement is a coherent candidate for the norm from which relative local clocks and transport could be extracted. It is reversible, internally defined by state evolution, and it explains exactly why the previous shell's whole-state clock remained essentially unchanged while local-clock values redistributed. But the equality is state-preparation-specific, not Einsteinian time dilation, and the three-sector quantum split shows why reducing everything to `space²+clock²` without phase/fiber terms is premature. The next falsifiable criterion is a **universal relational conversion** from full information geometry to spatial/causal measures—consistent across distinct clock subsystems, source preparations, gate refinement, and genuine lattice refinement—without inserting `c`, a lapse, or an external force profile.
+
+## 2026-12-01 · Retain full H4: 4+4 norm, isotropy and joint information
+
+Reproducer: `python phi-transport-e8-h4-total-information.py`. Rather than choosing a candidate time axis within H4 and down-projecting to H3 *before* transport, retain the complete orthogonal `E8 → H4(visible 4D) ⊕ hidden 4D` Coxeter projection. No visible H4 coordinate is yet identified as physical time; its form remains **Euclidean positive definite**, not Minkowski `3+1`. Run complete E8 root-neighbor scheduled matchings on **H4/perpendicular4 spherical cut-and-project domains**, preserving all microscopic E8 positions and four internal state labels. The code imports the same Hermitian partial-edge gates and whole-state Fubini–Study information metric as the H3 controls.
+
+**Golden H4 root norm.** All 240 E8 roots have total squared norm `2` and project onto two H4 root-length shells, each with 120 roots (or **60 antipodal root families**):
+
+| H4 visible squared root step | Hidden-4 squared root step | Root families |
+| ---: | ---: | ---: |
+| `0.5527864045` | `1.4472135955` | 60 |
+| `1.4472135955` | `0.5527864045` | 60 |
+
+The outer/inner **length** ratio is `1.61803398875≈φ`, and the `4+4` norm identity is verified to maximum residual `1.34×10⁻¹⁵`. This is the exact projection counterpart to the `3+5` H3 identity, without already discarding one H4 direction into a chosen temporal/hidden bundle.
+
+**Finite H4 accepted graphs and projection injectivity.** The full projected H4 position is unique for every E8 lattice site tested, even though the perpendicular 4D coordinates remain geometrically meaningful:
+
+| H4 radius `R`, perpendicular window `W` | E8 microscopic sites | Undirected E8 root edges | Distinct projected H4 sites | Maximum exact projected multiplicity |
+| --- | ---: | ---: | ---: | ---: |
+| `1.5,1.5` | 961 | 24,240 | 961 | 1 |
+| `2,1.5` | 1,681 | 62,880 | 1,681 | 1 |
+| `2,2` | 5,281 | 228,720 | 5,281 | 1 |
+
+Coordinates were grouped to `10⁻⁹` numeric projection precision; finite-window injectivity is **observed**, not yet proven for the infinite E8 lattice. On the **same 1,681-site H4-accepted graph**, down-projecting to the previously chosen H3 subspace yields only **691 visible XYZ positions**, with up to **seven** distinct microscopic E8 states on one H3 site. Retaining H4 therefore preserves visible distinctions that the H3 slice collapses. It does not remove or trivialize the perpendicular 4D internal geometry; it changes the observation algebra and what is hidden.
+
+**Angular equidistribution using the exact same E8 edges.** Normalize projected root directions and weight by all accepted root edges. Against ideal uniform spherical even moments, maximum error over 128 fixed-seed probe directions is:
+
+| Even angular moment | Full H4 error | H3 projection of the **same** accepted root edges |
+| ---: | ---: | ---: |
+| 2 | `1.7×10⁻¹⁶` | `2.8×10⁻¹⁶` |
+| 4 | `1.1×10⁻¹⁶` | `2.2×10⁻¹⁶` |
+| 6 | **`9.7×10⁻¹⁷`** | `0.004105` |
+| 8 | **`7.6×10⁻¹⁷`** | `0.007662` |
+| 10 | **`7.6×10⁻¹⁷`** | `0.010599` |
+| 12 | `0.00022069` | `0.013321` |
+
+Both second-moment covariance eigenvalue ratios are `1` to floating-point precision. H4 preserves angular isotropy through **degree 10**, with the first detected deviation at degree 12; H3 develops anisotropy at degree 6. This is a substantial **discrete geometric advantage** of retaining full H4, consistent with its higher-order symmetry. It is a test of the root-direction measure, **not** the Lorentzian light cone or state-dependent gravitational lensing.
+
+**The same total information norm under two projections.** Take one identical fixed-seed full-support joint quantum state on the 1,681-site graph and one identical infinitesimal tangent `−iG|Ψ⟩` from the same scheduled E8 generator. Decompose its exact whole-state Fubini–Study norm as `visible occupancy Fisher + conditional hidden/internal quantum change + relative projected-fiber phase variance`, first grouped by H3 coordinates, then by full H4 coordinates:
+
+| Observable partition (source off) | Visible occupancy Fisher | Conditional hidden/internal FS | Relative phase variance | Whole-state FS metric |
+| --- | ---: | ---: | ---: | ---: |
+| H3, 691 visible sites | `0.007126205` | `1.048403094` | `0.834725294` | **`1.890254594`** |
+| H4, 1,681 visible sites | `0.018877207` | `0.107675696` | `1.763701692` | **`1.890254594`** |
+
+With the local source gate enabled, both projections again give identical total squared FS norm `1.893127030`, despite different component allocations. The decomposition residual is at most `3.2×10⁻¹⁵`. **Projection changes where the information appears, not the full joint state or its information norm.** Importantly, what becomes visible as an additional H4 coordinate is not simply a replacement for clock time: conditional hidden quantum change and relative phases must still be accounted for.
+
+**Scheduled dynamics, not only static geometry.** The H4 spherical `R=2,W=1.5` graph has 6,724 joint basis states (1,681 sites × four internal labels). All rewind exactly after eight source-enabled full-swap sweeps (`0` inverse failures). A coherent source-exchange test on a uniform four-dimensional shell of 120 starting sites yields the common source-free/source-coupled **continuous-limit** global information path length `14.663096535` over eight units of group action, because the initial shell excludes the interaction center and both fixed generators have the same initial variance. Finite palindromic schedules approach this result: at gate refinement `m=16`, measured lengths are `14.606609` free and `14.606557` coupled, with final probability-norm errors below `8×10⁻¹³`.
+
+The **static** H4 edge set is isotropic but a coarse **ordered schedule** need not be. The free four-dimensional spatial covariance eigenvalue ratio decreases from `1.243019` at `m=1` to `1.004710` at `m=4` and `1.000277` at `m=16` when link angle is divided by `m` and sweep count multiplied by `m` at fixed total action. Thus the same symmetric Trotter refinement restores effective isotropy.
+
+For a state-defined local clock (regional Bures path length) at `m=16`, the prescribed source interaction changes the single-site H4 origin/core clock by `+0.325901`, the launch shell's by `+0.066878`, the inner region's by `−0.046778`, and the **whole-state** path length by only `−0.0000521`. The mean projected **four-dimensional radius** shifts **outward** by `+0.010228` for this preparation. These are **prepared-state scattering effects**, not a universal gravitational force or time dilation. The H4 core here contains just the origin site, whereas the prior H3 core had 29 sites: component magnitudes between the two models cannot be equated without matching observation regions.
+
+**Decision:** Full H4 is a notably better symmetry carrier than the preselected H3 slice: it retains projected site identities and exact angular isotropy through degree 10, while supporting reversible, norm-conserving state transport and a projection-independent full quantum information metric. It does **not** by itself produce a causal arrow, Lorentzian signature, a universal `c`, source-generated lapse, inward gravity, or Newton's `G`. A concrete next test is an **observer-/state-defined `3+1` foliation of H4** derived from independently evolving clock registers, testing whether local clock/transport ratios transform consistently across different H4 axes and source preparations while the total informational norm remains coherent. Do not impose a Minkowski interval by relabeling the positive-definite H4 coordinate metric.
