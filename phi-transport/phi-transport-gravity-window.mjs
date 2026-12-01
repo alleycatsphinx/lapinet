@@ -102,6 +102,35 @@ function dirichletSource(graph,topo,boundaryWidth=1.0){
     bins,fit1:fitExponent(1),fit4:fitExponent(4)};
 }
 
+// First-arrival compatibility control, NOT a dynamical force:
+// h(u)=P_u(hit the source before the outer boundary)=G(u)/G(source).
+// Award m terminal hidden labels when hit, versus one if no hit.
+// The normalized history partition is Z_m=1+(m-1)h and U_m=-log Z_m.
+// For m>1, the conditional -dU/dr points inward.  This follows from
+// first-passage statistics of ANY suitable 3D random walk, not just phi.
+function firstEncounterControl(result,multiplicity=2){
+  assert.ok(Number.isInteger(multiplicity)&&multiplicity>=1);
+  const bins=result.bins.map(b=>{
+    const h=b.mean/result.originG;
+    assert.ok(h>=0&&h<=1+1e-10);
+    return {r:b.r,probability:h,
+      effectiveU:-Math.log1p((multiplicity-1)*h)};
+  });
+  const local=[];
+  for(let i=0;i<bins.length-1;i++){
+    const a=bins[i],b=bins[i+1];
+    const r=(a.r+b.r)/2;
+    const inwardGradient=(b.effectiveU-a.effectiveU)/(b.r-a.r);
+    local.push({r,inwardGradient,scaledR2:inwardGradient*r*r});
+  }
+  const sample=local.filter(x=>x.r>=2.5&&x.r<=5.3);
+  const meanScale=sample.reduce((s,x)=>s+x.scaledR2,0)/sample.length;
+  const spread=Math.sqrt(sample.reduce((s,x)=>s+(x.scaledR2-meanScale)**2,0)/sample.length);
+  return {multiplicity,sourceHitCoefficient:result.fit1.amplitude/result.originG,
+    meanScaledGradient:meanScale,relativeScatter:meanScale?spread/meanScale:0,
+    bins,local};
+}
+
 // A local transport perturbation, with no source/sink/field, cannot bias the
 // uniform distribution: each edge gate preserves the symmetric pair state.
 // The gate is an exact unitary e^{-i theta [[1,-1],[-1,1]]}, hence reversible.
@@ -150,6 +179,20 @@ for(const window of [1.25,1.5,1.75]){
     console.log(JSON.stringify({...result,bins:undefined,
       density:graph.vertices.length/radius**3,components:topo.connected}));
     if(radius===8&&window===1.5)console.log('RADIAL_BINS '+JSON.stringify(result.bins));
+    if(radius===8){
+      const arrival=firstEncounterControl(result,2);
+      console.log('FIRST_ENCOUNTER '+JSON.stringify({
+        window,ratioPrediction:arrival.sourceHitCoefficient,
+        meanScaledGradient:arrival.meanScaledGradient,
+        relativeScatter:arrival.relativeScatter,
+        samples:window===1.5?arrival.local:undefined}));
+      if(window===1.5)for(const m of [1,2,3,4]){
+        const p=firstEncounterControl(result,m);
+        console.log('MULTIPLICITY_SCALING '+JSON.stringify({
+          m,meanScaledGradient:p.meanScaledGradient,
+          relativeScatter:p.relativeScatter}));
+      }
+    }
     if(radius===6&&window===1.5)console.log('UNITARY_NULL '+JSON.stringify(unitaryNullTest(graph)));
   }
 }

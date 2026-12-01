@@ -262,3 +262,38 @@ For a uniform probe amplitude every edge gate acts as the identity, regardless o
 ### Next discriminating test
 
 Construct a conservative, time-reversible *joint* excitation–field model whose field coupling, sign, and relation to inertial energy are **derived or separately constrained**. Test a source/probe swap, source-magnitude linearity, probe-mass independence, reversibility, causal propagation, and finite-size/refinement behavior. A scalar mediator with an assumed energy-density coupling can serve as a benchmark, but would reproduce an ordinary attractive scalar field rather than explain why gravity emerges. Keeping that control separate prevents an inserted potential from being mistaken for a geometric discovery.
+
+### Exploratory first-encounter multiplicity: a conditional long-range preference
+
+There is a distinct **history-counting** candidate that uses no inserted pair potential. For a *reversible random-walk reference graph* (the graph Laplacian is symmetric), consider the entire path from a starting vertex until it reaches either the source vertex or the outer Dirichlet boundary. Let `h(u)` be the probability the path first reaches the source. It obeys `Lh=0` away from the source, with `h(source)=1` and `h(outer)=0`. For exactly the same finite graph,
+
+`h(u)=G(u,source)/G(source,source)`
+
+holds, where `G` is the positive Dirichlet Green function already solved above. This follows from the discrete harmonic boundary-value problem; it is **not** an independently fitted interaction.
+
+For an explicitly **assumed** persistent excitation with `m≥1` compatible terminal hidden outcomes *if* the probe path visits it, versus one outcome if it does not, the weighted path partition is
+
+`Z_m(u)=1+(m−1)h(u)`, and the conditional effective potential is `U_m(u)=−ln Z_m(u)`.
+
+Because `h(r)∼c/r` in the graph's intermediate-distance regime, `U_m(r)≈−(m−1)c/r` when `h` is small, with an **inward** effective radial gradient proportional to `1/r²`. This is a consequence of transient first-passage statistics on approximately three-dimensional graphs, **not** unique evidence for φ geometry or physical gravity.
+
+Numerically at physical cutoff `R=8` for `m=2`, the mean of `r² dU/dr` over midpoints `2.5≤r≤5.3` is:
+
+| Perpendicular window W | Coefficient from `A/G(origin)` | Measured `⟨r² dU/dr⟩` | Relative radial scatter |
+| ---: | ---: | ---: | ---: |
+| 1.25 | 0.16214 | 0.15948 | 8.57% |
+| 1.50 | 0.09136 | 0.09293 | 5.24% |
+| 1.75 | 0.05384 | 0.05299 | 5.88% |
+
+At `W=1.5`, varying the assumed local outcome count gives
+
+| Local outcomes m | Measured `⟨r² dU/dr⟩` |
+| ---: | ---: |
+| 1 | 0 |
+| 2 | 0.09293 |
+| 3 | 0.18384 |
+| 4 | 0.27279 |
+
+The near-linearity in `m−1` holds because the tested hitting probabilities are small at those distances. The overall coupling also depends strongly on window size; no universal Newton coefficient is found.
+
+**Most important caveat:** selecting `m` available outcomes upon first encounter is an extra *statistical rule*, and its attractive sign is not forced. A source that instead excludes paths would favor repulsion. The first-encounter/escape classification is not yet implemented as a closed **reversible joint source–probe evolution**. An invertible microscopic map cannot create `m` new microstates from one; any extra internal labels must exist in the source/probe state space and be exchanged with other degrees of freedom while preserving total information. Before interpreting this conditional entropy gradient as a force, the outcome multiplicity must be derived from a bijective joint-history rule, its source register accounted for, and actual probe trajectories measured. The stationary-uniform unitary null above still applies and has **not** been contradicted.
