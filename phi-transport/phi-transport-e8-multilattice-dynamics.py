@@ -2,11 +2,13 @@
 
 Run: python phi-transport-e8-multilattice-dynamics.py
 
-This is a deliberately controlled Abelian field+charge benchmark, not a derived
-gravitational force. Charge hops are external recorded route coins; their field
-work is exchanged with a nonnegative bookkeeping reservoir, *not* derived
-matter kinetics. All curvature is made from authentic E8 root-edge triangles
-and commuting E8xE8 squares under a finite H4 hidden-space window.
+This is a controlled Abelian field+charge benchmark, not a gravity derivation.
+It compares (1) externally recorded discrete charge hops with a work ledger,
+and (2) autonomous continuous matter motion on authentic E8 root edges under
+an exactly conserved quadratic minimal-coupling Hamiltonian. The latter needs
+no external hop coin or energy ledger, but vertex scattering is still missing.
+All curvature uses E8 root-edge triangles and commuting E8xE8 squares under
+a finite H4 hidden-space window.
 """
 import argparse
 import json
@@ -17,7 +19,7 @@ from pathlib import Path
 
 import numpy as np
 from scipy import sparse
-from scipy.sparse.linalg import cg
+from scipy.sparse.linalg import LinearOperator, cg
 
 
 cli = argparse.ArgumentParser()
@@ -25,8 +27,10 @@ cli.add_argument('--window', type=int, choices=(25, 50, 75, 100), default=25)
 cli.add_argument('--h', type=float, default=.045)
 cli.add_argument('--steps', type=int, default=12)
 cli.add_argument('--post-hop-steps', type=int, default=6)
+cli.add_argument('--matter-steps', type=int, default=24)
 args = cli.parse_args()
-assert 0 < args.h <= .1 and 0 < args.steps <= 100 and 0 < args.post_hop_steps <= 100
+assert (0 < args.h <= .1 and 0 < args.steps <= 100 and
+        0 < args.post_hop_steps <= 100 and 0 < args.matter_steps <= 100)
 
 geo = runpy.run_path(str(Path(__file__).resolve().with_name(
     'phi-transport-e8-h4-projection.py')))
@@ -368,6 +372,156 @@ for name in ['toward', 'away', 'lateral']:
                                                              for x in subset])) if subset else None,
     }
 
+
+# Truly autonomous *within the selected edges*: minimal-coupling Hamiltonian
+# H = (||E||² + ||C A||² + sum_i (P_i+q_i sigma_i A_ei)²)/2.
+# x_i is a charge's continuous barycentric coordinate on an authentic root
+# edge; rho(x)=rho_at_start-D sum_i(q_i sigma_i x_i e_i).
+# The canonical equations give xdot_i=P_i+q_i sigma_i A_ei and
+# Edot=-C.T C A-sum_i q_i sigma_i xdot_i e_i, preserving Gauss dynamically.
+# Since H is quadratic while each particle stays on its chosen edge, the
+# implicit midpoint map conserves H EXACTLY and is symmetric/reversible.
+# There is no prescribed hop coin or energy ledger in this Hamiltonian test.
+source_next = point(route[1], home)
+sink_prev = point(route[-2], home)
+sink_b_neighbor = point(target, min(neighbors[home], key=lambda a: factor_masks[a]))
+matter_tests = []
+matter_gauge_errors = []
+for face_mode, face_rows_on in controls.items():
+    C = C_all[face_rows_on, :]
+    def curl_laplacian(z):
+        return C.T @ (C @ z)
+
+    for edge_geometry, pair_edges in {
+        'AA_toward': [(source, source_next), (sink, sink_prev)],
+        'AB_crossLevel': [(source, source_next), (sink, sink_b_neighbor)],
+    }.items():
+        for sink_charge in (-1., 1.):
+            charges = np.array((1., sink_charge))
+            selected_edges = [directed(*pair_edges[i]) for i in range(2)]
+            selected_idx = np.array([e for e, _ in selected_edges])
+            signed_q = charges * np.array([s for _, s in selected_edges])
+            assert selected_idx[0] != selected_idx[1]
+
+            def apply_s(vec):
+                z = np.zeros(edge_n)
+                z[selected_idx] = signed_q * vec
+                return z
+
+            def apply_st(vec):
+                return signed_q * vec[selected_idx]
+
+            rho_at_start = np.full(vertices, -float(charges.sum()) / vertices)
+            rho_at_start[source] += charges[0]
+            rho_at_start[sink] += charges[1]
+            init_x = np.array((.5, .5))
+            init_P = np.zeros(2)
+            init_A = np.zeros(edge_n)
+            # Relax the electric field for the *fractional* charge density,
+            # rather than attaching a costly artificial localized string.
+            # The discrete minimal-energy solution has E=D.T phi.
+            fractional_rho = rho_at_start - incidence @ apply_s(init_x)
+            phi, converged = cg(laplacian, fractional_rho,
+                                rtol=2e-11, atol=0., maxiter=20000)
+            assert converged == 0
+            init_E = incidence.T @ phi
+
+            def hamiltonian(A, E, P):
+                f = C @ A
+                velocity = P + apply_st(A)
+                return float(.5 * (E @ E + f @ f + velocity @ velocity))
+
+            def canonical_step(A, E, x, P, h):
+                h24 = (h * h / 4.)
+                rhs = A + .5 * h * E - h24 * apply_s(P)
+                mat = LinearOperator((edge_n, edge_n), dtype=float,
+                                     matvec=lambda z: z + h24 * (
+                                         curl_laplacian(z) + apply_s(apply_st(z))))
+                midpoint_A, ok = cg(mat, rhs, x0=A + .5*h*E,
+                                    rtol=5e-13, atol=0., maxiter=150)
+                assert ok == 0
+                midpoint_v = P + apply_st(midpoint_A)
+                return (2*midpoint_A-A,
+                        E-h*(curl_laplacian(midpoint_A)+apply_s(midpoint_v)),
+                        x+h*midpoint_v, P.copy())
+
+            A, E, x, P = (init_A.copy(), init_E.copy(),
+                          init_x.copy(), init_P.copy())
+            initial_energy = hamiltonian(A, E, P)
+            initial_gauss = float(np.max(np.abs(
+                incidence @ E - (rho_at_start - incidence @ apply_s(x)))))
+            assert initial_gauss < 3e-9
+            initial_acceleration = apply_st(E)
+            max_energy_drift, max_gauss_residual = 0., initial_gauss
+            initial_b_norm = float(np.sum(E[[e[2] == 1 for e in edges]]**2))
+            bounds = [float(x.min()), float(x.max())]
+            for tick in range(args.matter_steps):
+                A, E, x, P = canonical_step(A, E, x, P, H)
+                bounds[0] = min(bounds[0], float(x.min()))
+                bounds[1] = max(bounds[1], float(x.max()))
+                max_energy_drift = max(max_energy_drift,
+                                        abs(hamiltonian(A, E, P)-initial_energy))
+                max_gauss_residual = max(max_gauss_residual, float(np.max(np.abs(
+                    incidence @ E - (rho_at_start - incidence @ apply_s(x))))))
+            final_x = x.copy()
+            final_velocity = P + apply_st(A)
+            final_b_norm = float(np.sum(E[[e[2] == 1 for e in edges]]**2))
+            for _ in range(args.matter_steps):
+                A, E, x, P = canonical_step(A, E, x, P, -H)
+            max_reversal = max(float(np.max(np.abs(A-init_A))),
+                               float(np.max(np.abs(E-init_E))),
+                               float(np.max(np.abs(x-init_x))),
+                               float(np.max(np.abs(P-init_P))))
+            assert bounds[0] >= 0 and bounds[1] <= 1, (
+                'A charge crossed an edge boundary: port scattering is not yet implemented',
+                face_mode, edge_geometry, sink_charge, bounds)
+            assert max_energy_drift < 1e-8 and max_gauss_residual < 1e-8
+            assert max_reversal < 1e-8
+
+            # Independent finite gauge shift. P transforms so P+qA remains
+            # invariant; with C D^T=0 this checks the full coupled equations.
+            if sink_charge == -1 and edge_geometry == 'AA_toward':
+                theta = np.sin(.017*np.arange(vertices))
+                gauge = incidence.T @ theta
+                shifted_A = init_A + gauge
+                shifted_P = init_P - apply_st(gauge)
+                standard = canonical_step(init_A, init_E, init_x, init_P, H)
+                transformed = canonical_step(shifted_A, init_E, init_x,
+                                             shifted_P, H)
+                err = max(float(np.max(np.abs(transformed[0]-standard[0]-gauge))),
+                          float(np.max(np.abs(transformed[1]-standard[1]))),
+                          float(np.max(np.abs(transformed[2]-standard[2]))),
+                          abs(hamiltonian(shifted_A,init_E,shifted_P)-initial_energy))
+                assert err < 1e-8
+                matter_gauge_errors.append({'mode':face_mode,'error':err})
+                # Conventional EM time reversal: A and canonical P are odd,
+                # E and positions even. The midpoint map should obey
+                # F_h R = R F_-h, independently of recorded route history.
+                reflected = canonical_step(-init_A, init_E, init_x, -init_P, H)
+                inverse_base = canonical_step(init_A, init_E, init_x, init_P, -H)
+                trev = max(float(np.max(np.abs(reflected[0]+inverse_base[0]))),
+                           float(np.max(np.abs(reflected[1]-inverse_base[1]))),
+                           float(np.max(np.abs(reflected[2]-inverse_base[2]))),
+                           float(np.max(np.abs(reflected[3]+inverse_base[3]))))
+                assert trev < 1e-10
+                matter_gauge_errors[-1]['timeReversalError'] = trev
+
+            matter_tests.append({
+                'faceMode': face_mode,
+                'edges': edge_geometry,
+                'charges': charges.tolist(),
+                'initialParticleAcceleration': initial_acceleration.tolist(),
+                'particlePositionAfterSteps': final_x.tolist(),
+                'particleVelocityAfterSteps': final_velocity.tolist(),
+                'particleBoundsThroughout': bounds,
+                'initialHamiltonian': initial_energy,
+                'maxHamiltonianDrift': max_energy_drift,
+                'maxGaussResidual': max_gauss_residual,
+                'rewindError': max_reversal,
+                'bFieldNorm2Change': final_b_norm-initial_b_norm,
+                'noExternalRouteChoice': True,
+            })
+
 print('E8_MULTILATTICE_DYNAMICS ' + json.dumps({
     'finiteWindowPercentile': args.window,
     'factorSites': n, 'factorRootEdges': len(factor_edges),
@@ -386,6 +540,15 @@ print('E8_MULTILATTICE_DYNAMICS ' + json.dumps({
         'laplacianResidual': laplacian_residual,
         'crossEnergyByMoveDirection': groups,
         'faceIndependence': 'L=D D^T uses E8 root edges but not triangle/square face selection',
+    },
+    'autonomousEdgeMatterHamiltonian': {
+        'steps': args.matter_steps,
+        'kineticMomentum': 'v_i=P_i+q_i sigma_i A_ei',
+        'hamiltonian': 'H=(||E||^2+||C A||^2+sum_i(P_i+q_i sigma_i A_ei)^2)/2',
+        'integration': 'implicit midpoint solves the quadratic coupled equations; exactly energy-preserving and time-reversible',
+        'results': matter_tests,
+        'gaugeCovariance': matter_gauge_errors,
+        'limitation': 'Charges move autonomously within their assigned E8 root edges; no rule yet continues them through graph vertices. Uniform neutralizing background is used for two like charges. Physical time and photon propagation speed remain unspecified.',
     },
     'interpretation': 'Recorded charge hops satisfy Gauss exactly, exchange the positive gauge shadow norm with an energy ledger, and reverse exactly. Route selection is external and ledger is not derived kinetic energy. Static pair signs are generic Abelian electrostatics and cannot establish emergent gravity.'
 }))
