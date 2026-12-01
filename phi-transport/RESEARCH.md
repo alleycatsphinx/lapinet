@@ -398,3 +398,61 @@ For comparison, the three approximate one-loop pairwise gauge-coupling crossing 
 There is an existing but **conjectural and contested** analogue of a universal magnitude bound: Gibbons's [maximum-tension proposal](https://arxiv.org/abs/hep-th/0210109) `F_max=c⁴/(4G)` in a class of classical general-relativistic contexts. It concerns **force/tension magnitude**, not propagation speed. Ordinary Lorentz and Yang–Mills forces are not a scalar four-vector with a unique invariant norm; their charges, fields, running couplings, and representations differ. One should not simply divide four different forces by `F_max` and call the resulting sum an invariant.
 
 **Discriminating next test:** Take the proposed new fourth *internal* channel as an actual dynamical field or retained local coordinate rather than a fitted rank-one matrix term. Construct a fixed, local, invertible update with a common characteristic cone, then test whether the *same action/transport rule* produces (i) all four source response channels, (ii) a conserved positive norm or appropriate indefinite invariant, and (iii) a noninserted mutual coupling. The current φ geometry predicts a rank deficit and exact primitive-edge norm split; it **does not yet determine the four fundamental forces**.
+
+## 2026-12-01 · Actual fourth internal coordinate: reversible Z4 channel transport
+
+Reproducer: `node phi-transport-chi4.mjs`. This directly tests the preceding proposal by constructing an **actual extra cyclic spatial coordinate** `χ∈Z₄` attached to every accepted vertex of the φ lattice, rather than merely appending a metric term. Each state is an ordered pair `(n∈Z₆ accepted, χ∈{0,1,2,3})`. Time is the **ordered reversible microstep schedule**, not a simulated continuum time coordinate. The proposed `3 physical+3 hidden+1 χ+1 clock=8` is dimensional bookkeeping, not a demonstration of the E8 root system or Lorentz invariance.
+
+### One law, four symmetry labels, one shared locality bound
+
+Fourier states on the added χ circle are `|q⟩=(1/2)Σ_{χ=0}³ exp(2πiqχ/4)|χ⟩` for `q=0,1,2,3`. All four use the *identical* φ-graph hopping gates `exp[−iθ(|u⟩−|v⟩)(⟨u|−⟨v|)]` on every edge, with `θ=.055`; there is **one** cyclic χ transport `χ→χ+1 (mod 4)` per sweep, no mode-specific hopping rate or hand-assigned continuum force constant. The underlying φ network uses the same 12 disjoint matching layers as previous tests. Spatial gates act identically on all χ states, and the uniform cyclic shift diagonalizes in the four Fourier characters. Therefore **with no source defect, their projected spatial dynamics are exactly identical** (up to a global phase), not merely approximately matched.
+
+The full state norm `Σ_{n,χ}|ψ(n,χ)|²=1` is conserved under every local gate. Each physical step is one six-coordinate unit edge with physical and perpendicular projected lengths `1/√2` each; each χ shift is one unit edge of the χ cycle. Thus there is a shared bound of **one full 7-dimensional graph edge per elementary local layer**. One sweep includes **12 spatial matching layers plus one global χ step**, plus potentially one source-local step, so it cannot be equated with one microscopic edge tick. This exact locality statement does **not** establish physical light speed, a Lorentz invariant dispersion, or a common *measured* propagation velocity.
+
+**Representation limitation:** Z₄ has four distinct complex Fourier characters but is an **abelian** group, with only one-dimensional complex irreducible representations. Its *real* internal Laplacian has only three distinct spectral eigenvalues `{0,2,2,4}` (the `q=1,3` modes are degenerate). This cannot directly implement the non-Abelian gauge structure of the weak SU(2) and strong SU(3) interactions, let alone gravity. Four geometric mode labels are not four derived physical forces.
+
+### Two imposed source geometries; one exact inverse
+
+We use a **pinned source at the original φ lattice's origin**. It is an imposed persistent geometric defect, not yet a dynamical mass/charge excitation. Compare three source conditions:
+
+1. **None:** no change to χ transport, exact shared spatial dynamics for all `q`.
+2. **Cyclic source holonomy:** one *additional* `χ→χ+1` shift at the source each sweep. Fourier sectors remain unmixed, but each gets a distinct local phase `exp(±iπq/2)` on encounter. This is mathematically an inserted *discrete local phase defect*, not a gravitational potential derived without interaction assumptions.
+3. **Source transposition:** swap `χ=0` and `χ=1` at the source each sweep. This discrete permutation **does not commute** with χ translation; therefore it can scatter a prepared Fourier mode into other modes, with no adjusted force-specific constants. The source swap is nevertheless an *assumed rule*, not entailed by φ geometry.
+
+Every χ shift, transposition, and complex two-site gate is independently invertible. Our reverse sweep applies the inverse defect, inverse global χ translation, and inverse φ edges in exactly the opposite order. Across all reported runs, the complex-amplitude norm error is at most approximately `1.4×10⁻¹⁴` and the maximum state-recovery error is `<9×10⁻¹⁵`. Fourier-sector populations sum to one to floating precision.
+
+### What happens to a probe?
+
+Prepare a normalized single-site wavepacket at projected radius `r≈1.02605` in one Fourier sector; evolve 40 identical sweeps. With the larger network `R=8,W=1.5` (30,741 physical sites and 122,964 total states), the reference `q=0` mean projected radius is `1.97162718`. Under a **source χ transposition**, `q=3` instead gives a mean radius smaller by `−0.00065885` model distance units. Moving the boundary inward to `R=6` gives `−0.00066357`; at `R=4`, `−0.00124421`. The response survives the `R=6→8` *finite-volume* control, although this is not a true lattice-spacing refinement.
+
+At `R=6,W=1.5`, with 40 sweeps and the same start site, the source transposition produces:
+
+| Fourier mode | Change in mean projected radius vs free | Change in probability at source | Final weight retained in original mode |
+| ---: | ---: | ---: | ---: |
+| `q=0` | exactly `0` | exactly `0` | ~100% |
+| `q=1` | `+0.00371185` | `−0.00028645` | `99.99850%` |
+| `q=2` | `+0.00384210` | `−0.00029963` | `99.99940%` |
+| `q=3` | **`−0.00066357`** | **`+0.00146336`** | `99.92844%` |
+
+**Sign convention:** `−` centroid change is a smaller radial extent relative to an identically prepared *free* packet, not proof of acceleration or an attractive conservative force. The `q=3` source occupancy is enhanced, while `q=1,2` are suppressed at this time. Crucially `q=0`, the uniform χ character, is **exactly blind** to any local permutation of χ: the source gate acts as the identity on its internal state. Consequently this minimal four-channel model *cannot* yield universal gravitational attraction affecting every sector.
+
+The observation is duration-sensitive. At `R=6`, for the same `q=3` transposition compared to free evolution:
+
+| Sweeps | Radial centroid difference |
+| ---: | ---: |
+| 10 | `+0.00089629` |
+| 20 | `+0.00085368` |
+| 30 | `+0.00107381` |
+| 40 | `−0.00066357` |
+| 60 | `−0.00362466` |
+| 80 | `−0.00730229` |
+
+The **sign reverses with observation time**: this is consistent with coherent scattering/interference, and a single inward-looking snapshot must not be identified with a static inverse-square force. At a larger cutoff `R=8` after 80 sweeps the same `q=3` difference is `−0.00741428` (so this later inward-looking difference is not solely a finite-domain boundary effect), while `q=1` gives **outward** `+0.00246270`. These opposite sector responses make the system a promising *charge-selective transport-scattering toy*, not an acceptable universal-gravity result.
+
+### Verdict and what a more complete model would require
+
+**Positive mathematics:** An extra single cyclic coordinate generates **four exact complex symmetry sectors** under one update law; all preserve a common microscopic norm and common finite graph-locality bound. A single *discrete* source permutation can generate distinct outward/inward-looking finite-time responses and weak inter-sector conversion, entirely reversibly, with no separately tuned continuous coupling for each sector.
+
+**Negative physics:** Nothing identifies these Z₄ Fourier labels with actual gravitational, electromagnetic, weak or strong interactions; Z₄ cannot supply non-Abelian gauge representations; the source remains a hand-imposed static defect; the apparent inward response is not monotonic in time or universal across sectors. The process does not recover Newtonian gravity, Coulomb's sign rules, gravitational/inertial equivalence, or a physical speed `c`.
+
+**Next strict direction:** replace the imposed origin permutation with a **conserved dynamical source coordinate** and a local χ connection whose link holonomy/curvature is determined by the source's state. Verify that a pure-gauge rephasing cannot produce a fake observable interaction; calculate actual plaquette holonomies on the φ graph. Then check whether a non-Abelian fiber representation (potentially tied to a specified E8 subgroup action) can give independently compelled sector transformations. Keep the source/probe mutual backreaction, exact inverses, and fixed transport norm explicit from the start.
