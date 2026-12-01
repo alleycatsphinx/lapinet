@@ -341,3 +341,60 @@ This **is** a constructive topological effect: the extra states genuinely increa
 The finite-time coherent response is **not a reliable inward pull**. From starting projected radius `1.02605`, the final mean radius after 30 sweeps is `1.719924` for `m=1` and `1.723099` for `m=8`: slightly *farther out*. Other initial states show different source-occupation responses; no universal inverse-square acceleration is seen. One finite duration cannot exclude resonances or longer-time localization.
 
 **Result and next direction.** Genuine reversible hidden multiplicity can cause *encounter memory*, *post-contact scattering*, and *local residence*, but no automatic change in pre-encounter first-passage probability or long-range attraction. The preceding statistical `−ln[1+(m−1)h]` formula remains a **conditioned ensemble** rather than a derived force. The next non-arbitrary candidate should propagate a source-created internal/geometry disturbance through the accepted φ graph *as a dynamical state variable*, with a conserved reversible coupling and sign fixed before observing any drift. Compare to an ordinary scalar-mediated control; then audit source/probe exchange, large-distance scaling, window/refinement robustness, and whether gravitational and inertial couplings genuinely coincide. Until those checks pass, a finite hidden lens is a focusing mechanism, not a gravity derivation.
+
+## 2026-12-01 · Four-force norm and the missing φ-fiber rank
+
+Reproducer: `python phi-transport-force-norm.py` (NumPy). A proposed **single norm for the four interactions** is separated into three distinct assertions: (1) shared causal speed bound, (2) a nondegenerate algebraic force-fiber metric, and (3) an experimentally invariant magnitude of four *running interaction strengths*. These statements do **not** imply one another.
+
+### 1. The φ lattice has an exact full-dimensional transport norm
+
+Use the laboratory's original six normalized physical projection vectors, the columns of `P∥`:
+
+`(0,1,φ), (0,1,−φ), (1,φ,0), (1,−φ,0), (φ,0,1), (φ,0,−1)` divided by `sqrt[2(1+φ²)]`.
+
+`P∥P∥ᵀ=I₃`, and the complementary hidden projector is `Q⊥=I₆−P∥ᵀP∥`. For any real six-coordinate displacement `z`, `|P∥z|²+zᵀQ⊥z=|z|²` exactly. Each primitive six-coordinate unit edge has **physical projected length `1/√2` and perpendicular length `1/√2`**; this was checked numerically for all six edges to floating-point accuracy.
+
+With a newly postulated *single microscopic causal clock* `τ`, the formal cone could be `c_*²dτ²−|dx∥|²−|dx⊥|²=0`, with `c_*Δτ=1` per primitive unit edge. This gives a universal **kinematic upper bound** on projected transport distance per microstep if *every* force sector shares the same strictly local nearest-edge update. It does **not** derive a physical conversion from lattice time to seconds, Lorentz invariance, equal dynamical wave speeds across force sectors, or an additional physical velocity constant. Standard relativistic field theory already imposes the ordinary causal bound `c` on signals from all sectors; massive mediators can have subluminal group velocity.
+
+### 2. A four-channel hidden norm is rank-deficient—and admits a one-channel completion
+
+Temporarily map four unlabeled interaction coordinates `f=(f₀,f₁,f₂,f₃)` to primitive six-coordinate axes `e₀,…,e₃`, via `U=[e₀ e₁ e₂ e₃]`. Define their hidden quadratic norm as `|f|²⊥=fᵀK⊥f`, where `K⊥=UᵀQ⊥U`. **This assignment is an illustrative hypothesis, NOT an identification of actual gravity/U1/SU2/SU3 generators with those directions.**
+
+The resulting Gram matrix has diagonal entries `1/2`, off-diagonal entries `±1/(2√5)`, and exact eigenvalues
+
+`{0, (1−1/√5)/2, (1+1/√5)/2, 1} ≈ {0,0.2763932023,0.7236067977,1}`.
+
+The unique null direction of this particular four-axis selection is proportional to
+
+`n=(1,1,φ,−φ)`, with `K⊥n=0` (numerical residual `1.76×10⁻¹⁶` for the unit vector).
+
+Thus four linearly independent interaction coordinates **cannot** be represented by a nondegenerate norm using *only three perpendicular dimensions*. The rank deficiency is pure linear algebra, not yet a physical relation among the forces. This particular null vector lies in the real physical projection subspace; because it involves irrational `φ`, it is **not** an integer-lattice closed cycle.
+
+There is a canonical **minimal rank-one metric completion** once that particular assignment is chosen:
+
+`K_λ = K⊥ + λ n̂ n̂ᵀ`, where `n̂=n/|n|` and `λ>0`.
+
+For `λ=1`, its eigenvalues are `{0.2763932023,0.7236067977,1,1}`: positive definite. The direction of the missing channel is determined algebraically, **but its scale `λ`, dynamics, conserved current, force identification, and interpretation are not**. One *possible* eight-dimensional bookkeeping space is three observable spatial dimensions + three original hidden dimensions + one additional internal channel + one causal clock (`3+3+1+1=8`). This is dimension counting compatible with an eight-coordinate proposal, **not** an E8 root-lattice embedding or a deduction of spacetime signature: E8's canonical root inner product is positive definite, whereas a causal metric must include a negative time direction.
+
+### 3. The observed running couplings fail the naive constant force-norm hypothesis
+
+A direct, deliberately limited physical control uses dimensionless strength amplitudes `f(μ)=(√α₁(μ),√α₂(μ),√α₃(μ), μ/M_P)`. Here `α₁=(5/3)α_Y` is GUT-normalized hypercharge, `α₂` is weak SU(2), `α₃` is strong SU(3), and `α_G(μ)=(μ/M_P)²` is a **chosen** dimensionless gravitational comparator for processes with characteristic energy `μ`. Gravity is not a fourth Yang–Mills factor, and this `α_G` is not a measured running gravitational gauge coupling.
+
+The one-loop Standard Model extrapolation uses `dαᵢ⁻¹/dlnμ=−bᵢ/(2π)` with `b=(41/10,−19/6,−7)`, baseline `α_EM(MZ)⁻¹=127.95`, `sin²θW(MZ)=.23122`, `α₃(MZ)=.118`, `MZ=91.1876 GeV`, and `MP=1.22089×10¹⁹ GeV`. These approximate inputs and one-loop evolution **omit precision matching, particle thresholds, and new physics**; the extreme-energy entries are extrapolations rather than measurements. See the Particle Data Group [grand-unification review](https://pdg.lbl.gov/2025/reviews/rpp2025-rev-guts.pdf) and [electroweak review](https://pdg.lbl.gov/2025/reviews/rpp2025-rev-standard-model.pdf).
+
+| Scale μ (GeV) | α₁ | α₂ | α₃ | α_G | Completed φ-norm squared `fᵀK₁f` |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 91.1876 | .01694 | .03380 | .11800 | 5.58×10⁻³⁵ | **.15140** |
+| 10⁶ | .01889 | .02918 | .05308 | 6.71×10⁻²⁷ | **.09341** |
+| 10¹² | .02276 | .02425 | .02921 | 6.71×10⁻¹⁵ | **.07218** |
+| 10¹⁸ | .02864 | .02075 | .02015 | .006709 | **.06909** |
+
+The completed φ-norm with fixed `λ=1` is **not constant**: its squared value falls by about 54% from the Z mass to `10¹⁸ GeV`, with an intervening minimum of `.06824` at `10¹⁵ GeV`. The raw Euclidean sum of dimensionless α strengths also varies: `.16874` at the Z mass, `.07625` at `10¹⁸ GeV`. All 24 arbitrary permutations of the four strength labels across the chosen lattice axes were tested: even the *most nearly constant* completed norm has a maximum-minus-minimum range equal to **84% of its mean** across the seven test scales. No exact force-strength invariant appears in this ansatz. This does **not** disprove all nonquadratic, scale-dependent, or dynamical constraints; it rejects one particularly simple fixed positive metric.
+
+For comparison, the three approximate one-loop pairwise gauge-coupling crossing scales are distinct: `α₁=α₂` at `1.03×10¹³ GeV`, `α₁=α₃` at `2.43×10¹⁴ GeV`, and `α₂=α₃` at `9.71×10¹⁶ GeV`, reproducing the known **incomplete Standard Model gauge unification** in this simple extrapolation.
+
+### 4. Distinguish speed from maximum force magnitude
+
+There is an existing but **conjectural and contested** analogue of a universal magnitude bound: Gibbons's [maximum-tension proposal](https://arxiv.org/abs/hep-th/0210109) `F_max=c⁴/(4G)` in a class of classical general-relativistic contexts. It concerns **force/tension magnitude**, not propagation speed. Ordinary Lorentz and Yang–Mills forces are not a scalar four-vector with a unique invariant norm; their charges, fields, running couplings, and representations differ. One should not simply divide four different forces by `F_max` and call the resulting sum an invariant.
+
+**Discriminating next test:** Take the proposed new fourth *internal* channel as an actual dynamical field or retained local coordinate rather than a fitted rank-one matrix term. Construct a fixed, local, invertible update with a common characteristic cone, then test whether the *same action/transport rule* produces (i) all four source response channels, (ii) a conserved positive norm or appropriate indefinite invariant, and (iii) a noninserted mutual coupling. The current φ geometry predicts a rank deficit and exact primitive-edge norm split; it **does not yet determine the four fundamental forces**.
