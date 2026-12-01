@@ -297,3 +297,47 @@ At `W=1.5`, varying the assumed local outcome count gives
 The near-linearity in `m−1` holds because the tested hitting probabilities are small at those distances. The overall coupling also depends strongly on window size; no universal Newton coefficient is found.
 
 **Most important caveat:** selecting `m` available outcomes upon first encounter is an extra *statistical rule*, and its attractive sign is not forced. A source that instead excludes paths would favor repulsion. The first-encounter/escape classification is not yet implemented as a closed **reversible joint source–probe evolution**. An invertible microscopic map cannot create `m` new microstates from one; any extra internal labels must exist in the source/probe state space and be exchanged with other degrees of freedom while preserving total information. Before interpreting this conditional entropy gradient as a force, the outcome multiplicity must be derived from a bijective joint-history rule, its source register accounted for, and actual probe trajectories measured. The stationary-uniform unitary null above still applies and has **not** been contradicted.
+
+## 2026-12-01 · Strict reversible encounter and local hidden-fiber tests
+
+Reproducers:
+
+- `node phi-transport-reversible-encounter.mjs` — an **exact 720-route enumeration** on a six-coordinate elementary cube, with an invertible source-register collision gate and exhaustive inverse checks.
+- `node phi-transport-gravity-fiber.mjs` — **genuine extra local states** attached to a source on the accepted `Z6 → R3` φ graph (`R=4`, `W=1.5`; **3,981 original sites**, **13,548 edges**), plus first-hit and explicitly reversible coherent transport controls.
+
+### A: Can extra first-encounter outcomes arise from reversible collision?
+
+The six-coordinate cube has `6!=720` shortest ordered edge paths from `000000` to `111111`. An interior source `000111` at depth three lies on exactly `3!3!=36` paths, so its uniform-route hit probability is `p=.05`. This is an algebraic Q6-cell control; it does **not** claim that all 64 vertices survive the laboratory perpendicular acceptance window `W=1.5`.
+
+The collision maps `(route, source-register)` to a uniquely invertible pair. When a route hits, the register advances by one modulo `m`, and two *subsequent* route channels swap when the old register is even. The full inverse retrieves the old register and original route. The collision really scatters routes and records source contact, but assumes no stochastic branching, erasure, or postselection.
+
+| Source-register states `m` | Naive hit-only count `720+36(m−1)` | Naive weighted hit probability | Genuine joint states `720m` | Actual hit probability after reversible gate |
+| ---: | ---: | ---: | ---: | ---: |
+| 1 | 720 | 5.000% | 720 | 5.000% |
+| 2 | 756 | 9.524% | 1,440 | 5.000% |
+| 3 | 792 | 13.636% | 2,160 | 5.000% |
+| 4 | 828 | 17.391% | 2,880 | 5.000% |
+| 8 | 972 | 29.630% | 5,760 | 5.000% |
+
+All `720m` inputs for each test map bijectively to distinct outputs and **every inverse was checked exactly**. Even with the source register prepared in a single state `s=0`, there are just **720** outcomes and **36** hits: the collision cannot produce `36(m−1)` extra histories. With a uniform source register, conditioning on any single *final* register value likewise gives 5% encounters. If the source begins prepared at `s=0` and `m≥2`, reading `s_final=1` isolates encounters; this is **postselection**, not unconditional attraction. The source register can retain `H₂(.05)=0.286397` bits of route/encounter information with no change in route probability.
+
+**General obstruction:** any bijection of a complete finite `probe × source` state space preserves the uniform measure. If the source has `m` internal states before contact, *missed* paths carry those same `m` possibilities. Counting `m` for hit paths but only one for misses is an **extra preparation, admissibility, or boundary rule**, not an automatic consequence of reversible contact. This does not exclude forces in nonuniform ensembles, source-coupled energies, nonequilibrium settings, or constrained higher-dimensional geometry; it rules out the naive multiplier alone.
+
+### B: What if the source's hidden local states actually exist?
+
+Attach `m−1` literal leaf states to the original φ graph's source, which has degree `d=12`. Each undirected edge has symmetric transport. The uniform **microscopic** equilibrium measure is invariant under the symmetric continuous-time random-walk generator. When projected back to physical position, the source location has `m` microstates while any ordinary vertex has one; hence the projected equilibrium source-to-neighbor occupancy ratio is exactly `m:1`, and the local entropic contact depth is `−ln m`. **This is a contact enhancement, not a radial `−C/r` potential.**
+
+The new leaves cannot be reached *before* visiting the source, so first-hit paths from outside are **pathwise unchanged for any `m`**. For an outer stopping radius of 3 and 20,000 sampled original-graph paths from three representative start radii `r≈1.026,1.842,2.575`, observed hit fractions were `4.420%,2.405%,0.740%`. These are one-vertex Monte Carlo controls, not shell-averaged fits. Only the **post-encounter residence time** changes: each excursion from the source to a leaf and back consumes two steps, giving exact mean escape hops `1+2(m−1)/12`.
+
+| Local source states `m` | Equilibrium projected source/neighbor density | Expected hops to depart source neighborhood |
+| ---: | ---: | ---: |
+| 1 | 1 | 1.0000 |
+| 2 | 2 | 1.1667 |
+| 4 | 4 | 1.5000 |
+| 8 | 8 | 2.1667 |
+
+This **is** a constructive topological effect: the extra states genuinely increase local source residence and projected bound-state occupancy without duplication or erasure. A symmetric Markov generator satisfies stochastic detailed balance; independently, a symmetric Laplacian supports *unitary* dynamics. We explicitly propagated edge gates `exp[−iθ(|u⟩−|v⟩)(⟨u|−⟨v|)]` across every original and attached edge and exactly reversed their order. In twelve 30-sweep tests (three single-site initial states times `m=1,2,4,8`), wavefunction-norm errors were `<1.5×10⁻¹⁴` and maximum round-trip state errors `<1.3×10⁻¹⁴`.
+
+The finite-time coherent response is **not a reliable inward pull**. From starting projected radius `1.02605`, the final mean radius after 30 sweeps is `1.719924` for `m=1` and `1.723099` for `m=8`: slightly *farther out*. Other initial states show different source-occupation responses; no universal inverse-square acceleration is seen. One finite duration cannot exclude resonances or longer-time localization.
+
+**Result and next direction.** Genuine reversible hidden multiplicity can cause *encounter memory*, *post-contact scattering*, and *local residence*, but no automatic change in pre-encounter first-passage probability or long-range attraction. The preceding statistical `−ln[1+(m−1)h]` formula remains a **conditioned ensemble** rather than a derived force. The next non-arbitrary candidate should propagate a source-created internal/geometry disturbance through the accepted φ graph *as a dynamical state variable*, with a conserved reversible coupling and sign fixed before observing any drift. Compare to an ordinary scalar-mediated control; then audit source/probe exchange, large-distance scaling, window/refinement robustness, and whether gravitational and inertial couplings genuinely coincide. Until those checks pass, a finite hidden lens is a focusing mechanism, not a gravity derivation.
