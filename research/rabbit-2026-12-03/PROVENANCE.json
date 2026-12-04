@@ -1,0 +1,27 @@
+{
+  "research_date": "2026-12-03",
+  "scope": "Rabbit reversible geometry and arithmetic; public priority record, not proof of originality or correctness.",
+  "original_source": {
+    "filename": "rabbit-original-source-3eeb5d1.zip",
+    "sha256": "e3688bd0e20214c3c69151c5751d446f6f7d9cfefe722dcf28279b7325a97c67",
+    "bytes": 15327,
+    "encoding": "base64",
+    "path": "research/rabbit-2026-12-03/rabbit-original-source-3eeb5d1.zip.b64",
+    "source_commit": "3eeb5d13465870ec89703e0b264863e35e5eabdd",
+    "public_archive_commit": "26be48d5fbc9af97148a0698320d0300e2cde415",
+    "description": "Exact ZIP of seven local Cycles research files, created with git archive and integrity tested."
+  },
+  "review_package": {
+    "filename": "rabbit_review_tessera_2026-12-03.zip",
+    "sha256": "0d7900171b48c926b0842d59143013b82e1ba1875d1a53b582fb49d5ab6f6a8c",
+    "status": "Fingerprint published; binary not yet publicly hosted",
+    "description": "Review report, reconstructed and retested code, experimental certificates, WebGPU parity harness; distinct from original source archive."
+  },
+  "limitations": [
+    "Geometric compiler is restricted to one coherent target and fresh controls.",
+    "Modular arithmetic and factoring use a logical gate model, not native spatial routing.",
+    "Factoring runs were selected small-order test cases, not evidence of a speedup.",
+    "GPU kernel not validated on GPU hardware.",
+    "No DOI or independent replication asserted."
+  ]
+}
