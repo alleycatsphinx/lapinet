@@ -19,7 +19,7 @@ export function compile(source){let p=0,controls=[],ops=[],used=new Set();
  let ids=templates.map((tpl,i)=>{let name=op==='X'?null:args[i],s=shift(shift(tpl.s,D,p),tpl.d,-p),idx=controls.length;controls.push({...tpl,s,name,idx});return idx});
  ops.push({op:'NATIVE',kind:op,ids,t:p*PERIOD,end:(p+STAGE)*PERIOD});p+=STAGE;
  if(op==='CCZ')ops.push({op:'H',t:p*PERIOD});
- }if(controls.length>8||ops.length>24)throw Error('prototype capacity exceeded');
+ }if(controls.length>24||ops.length>64)throw Error('prototype capacity exceeded');
  return {ops,controls,ticks:p*PERIOD,inputs:[...used],source};
 }
 function put(m,s,w){let k=key(s);m.set(k,{s,w:(m.get(k)?.w||0n)+w})}
@@ -37,6 +37,38 @@ export function execute(plan,input,target=0){if(![0,1].includes(target))throw Er
  return {numerators:out,hadamards:h,checks,reversed:true};
 }
 export function certify(plan){let n=plan.inputs.length,count=0;for(let i=0;i<2**n;i++){let a=Object.fromEntries(plan.inputs.map((s,k)=>[s,(i>>k)&1]));for(let t of [0,1]){execute(plan,a,t);count++}}return {cases:count,ticks:plan.ticks,inputs:plan.inputs,certified:true}}
+
+// Actual sampled coherent trajectory; not a schematic. Each frame carries full
+// 8D configurations and signed BigInt numerators (serialized as strings).
+export function replay(plan,input,target=0,stride=48){
+ if(!Number.isInteger(stride)||stride<1||stride>240)throw Error('invalid sample stride');
+ if(![0,1].includes(target))throw Error('invalid target');
+ const cs=plan.controls.map(c=>{let bit=c.name===null?1:input[c.name];if(![0,1].includes(bit))throw Error('missing binary input '+c.name);return {...c,bit,init:bit===c.near?c.s:shift(c.s,far,(c.idx+1)*(c.near?1:-1))}});
+ let initial=[...shift(target?Q:P,D,0),...cs.flatMap(c=>c.init)];
+ if(new Set(initial.map(kv)).size!==initial.length)throw Error('overlapping initial sites');
+ let m=new Map(),h=0,v=target?[0n,1n]:[1n,0n],frames=[];put(m,initial,1n);
+ const snapshot=(tick,op,label)=>frames.push({tick,op,label,h,branches:[...m.values()].map(({s,w})=>({sites:s,numerator:String(w)}))});
+ const expected=(tick)=>{let z=new Map();for(let i=0;i<2;i++)if(v[i])put(z,[...shift(i?Q:P,D,tick/PERIOD),...cs.flatMap(c=>shift(c.init,c.d,tick/PERIOD))],v[i]);return z};
+ snapshot(0,-1,'INPUT');
+ for(let [j,op] of plan.ops.entries()){
+  if(op.op==='H'){m=hgate(m,shift(P,D,op.t/PERIOD),shift(Q,D,op.t/PERIOD));v=[v[0]+v[1],v[0]-v[1]];h++;snapshot(op.t,j,'H')}
+  else{
+   for(let t=op.t;t<op.end;t++){
+    let z=new Map();for(let {s,w} of m.values()){let next=step(s,t);if(next.length!==s.length)throw Error('population changed');put(z,next,w)}m=clean(z);
+    if((t+1-op.t)%stride===0||t+1===op.end)snapshot(t+1,j,op.kind)
+   }
+   if(op.ids.every(i=>cs[i].bit))v=[v[1],v[0]];
+  }
+  let t=op.end??op.t;if(!eq(m,expected(t)))throw Error('uncertified routing at tick '+t);
+  if(v.reduce((s,w)=>s+w*w,0n)!==1n<<BigInt(h))throw Error('norm');
+ }
+ const out=v.map(String);
+ // Invert exactly; no logical-state substitution.
+ for(let op of plan.ops.slice().reverse()){if(op.op==='H')m=hgate(m,shift(P,D,op.t/PERIOD),shift(Q,D,op.t/PERIOD));else m=propagate(m,op.t,op.end,-1)}
+ let orig=new Map();put(orig,initial,1n<<BigInt(h));if(!eq(m,orig))throw Error('reversal failed');
+ return {frames,numerators:out,hadamards:h,reversed:true,checks:plan.ops.length};
+}
+
 // CLI: node rabbit_spatial_compiler.mjs 'H; CNOT a; H' [start] [end]
 if(typeof process!=='undefined'&&process.argv[1]&&import.meta.url===new URL('file://'+process.argv[1]).href){
  const source=process.argv[2]||'H; CNOT a; H';
