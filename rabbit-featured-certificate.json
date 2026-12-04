@@ -1,0 +1,75 @@
+{
+  "schema": "rabbit-finite-replay-certificate-v1",
+  "program": "H; CNOT a; CCZ b c; H; TOFFOLI d e; H; CNOT f; H; CCZ g h; H; CNOT i; TOFFOLI j k; H; CCZ l m; H; CNOT n; TOFFOLI o p; H; CNOT q; CCZ r s; H",
+  "controls": [
+    "a",
+    "b",
+    "c",
+    "d",
+    "e",
+    "f",
+    "g",
+    "h",
+    "i",
+    "j",
+    "k",
+    "l",
+    "m",
+    "n",
+    "o",
+    "p",
+    "q",
+    "r",
+    "s"
+  ],
+  "collisionStages": 12,
+  "operations": 29,
+  "ticks": 34560,
+  "testedCases": [
+    {
+      "bits": "1111111111111111111",
+      "target": 0,
+      "numerators": [
+        "-256",
+        "256"
+      ],
+      "hadamards": 17,
+      "checks": 29,
+      "reversed": true
+    },
+    {
+      "bits": "0000000000000000000",
+      "target": 0,
+      "numerators": [
+        "256",
+        "256"
+      ],
+      "hadamards": 17,
+      "checks": 29,
+      "reversed": true
+    },
+    {
+      "bits": "1010101010101010101",
+      "target": 1,
+      "numerators": [
+        "256",
+        "256"
+      ],
+      "hadamards": 17,
+      "checks": 29,
+      "reversed": true
+    },
+    {
+      "bits": "0101010101010101010",
+      "target": 0,
+      "numerators": [
+        "256",
+        "256"
+      ],
+      "hadamards": 17,
+      "checks": 29,
+      "reversed": true
+    }
+  ],
+  "scope": "Finite selected input replays on native 8D geometry with externally scheduled coherent H. Not an exhaustive 20-bit input certificate or a general quantum advantage claim."
+}
