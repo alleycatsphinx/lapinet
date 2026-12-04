@@ -1,0 +1,2 @@
+import {compile,replay} from './rabbit-spatial-compiler.mjs';
+self.onmessage=({data})=>{try{const plan=compile(data.source);const bits=data.bits.trim();if(bits.length!==plan.inputs.length||!/^[01]*$/.test(bits))throw Error('Supply exactly '+plan.inputs.length+' control bits');const input=Object.fromEntries(plan.inputs.map((s,i)=>[s,+bits[i]]));const result=replay(plan,input,data.target,48);self.postMessage({ok:true,plan,result,input})}catch(e){self.postMessage({ok:false,error:e.message})}};
