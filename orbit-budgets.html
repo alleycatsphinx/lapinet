@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Orbit budgets: a formally verified method for reducing witness representation bounds through symmetry and compositional cancellation.">
+<title>Orbit Budgets · Lapinet Research</title>
+<style>
+:root{color-scheme:light;--ink:#19323c;--muted:#5f7984;--line:#d9e5e9;--blue:#176f89;--teal:#176e60;--pale:#f3f8fa;--paper:#fff;font:14px/1.75 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);background:radial-gradient(ellipse at 50% 0,#fff,#eef5f7 80%);min-height:100vh}a{color:var(--blue);text-underline-offset:4px}a:hover{text-decoration-thickness:2px}a:focus-visible,input:focus-visible{outline:3px solid #176f89;outline-offset:5px}header{display:flex;justify-content:space-between;align-items:center;padding:18px clamp(20px,5vw,65px);gap:18px;flex-wrap:wrap;border-bottom:1px solid var(--line);background:#ffffffdb}header>a{font-weight:700;letter-spacing:.13em;text-decoration:none;font-size:12px;color:var(--ink)}nav{display:flex;flex-wrap:wrap;gap:20px;font-size:12px}main{max-width:1160px;margin:auto;padding:clamp(32px,6vw,78px) 24px}h1,h2,h3{font-family:ui-sans-serif,system-ui,sans-serif;line-height:1.12;letter-spacing:-.045em;font-weight:500;margin:0 0 16px}h1{font-size:clamp(43px,7vw,86px);max-width:900px}h2{font-size:clamp(29px,4vw,43px)}h3{font-size:23px}.eyebrow{font-size:11px;letter-spacing:.14em;font-weight:700;color:var(--blue);margin-bottom:16px}.lead{max-width:820px;font:clamp(17px,2vw,21px)/1.65 ui-sans-serif,system-ui,sans-serif;color:var(--muted)}.links{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;margin:28px 0}.primary{display:inline-block;background:var(--ink);color:white;padding:12px 18px;border-radius:7px;text-decoration:none;font-weight:700}.panel{background:white;border:1px solid var(--line);border-radius:14px;padding:clamp(20px,3vw,34px);box-shadow:0 12px 38px #285d760c}.hero-result{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);padding:1px;overflow:hidden;margin:40px 0 16px}.hero-result>div{background:white;padding:26px 30px}.hero-result>div:first-child{border-radius:13px 0 0 13px}.hero-result>div:last-child{border-radius:0 13px 13px 0}.formula{font:clamp(28px,4.5vw,48px)/1.25 ui-sans-serif,system-ui,sans-serif;letter-spacing:-.035em;margin:10px 0}.formula.new{color:var(--teal)}.small{font-size:12px;color:var(--muted)}section{margin-top:64px;scroll-margin-top:24px}section>p{max-width:850px}.two{display:grid;grid-template-columns:1fr 1fr;gap:18px}.diagram{display:block;width:100%;height:auto;max-width:780px;margin:auto}.diagram text{font-family:ui-monospace,monospace}.equation{font-size:clamp(15px,2vw,22px);overflow-wrap:anywhere;text-align:center;margin:15px 0}.calc{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px;align-items:start}label{display:block;font-weight:700}input[type=range]{width:100%;accent-color:var(--blue);margin:14px 0 24px}.rangehead{display:flex;justify-content:space-between;gap:10px}.chart{width:100%;height:auto;display:block}.chart text{font-size:11px;fill:var(--muted)}.legend{display:flex;gap:18px;flex-wrap:wrap;font-size:12px;color:var(--muted)}.legend span:before{content:"";width:18px;height:3px;display:inline-block;background:#176f89;vertical-align:middle;margin-right:7px}.legend span:last-child:before{background:#176e60}.metric{border-top:1px solid var(--line);padding:15px 0;display:flex;align-items:baseline;justify-content:space-between;gap:12px}.metric strong{font:600 24px/1.2 ui-sans-serif,system-ui,sans-serif;font-variant-numeric:tabular-nums;text-align:right;overflow-wrap:anywhere}.metric:first-child{border-top:0}.metric:last-child{padding-bottom:0}.muted{color:var(--muted)}ul{padding-left:1.4em}li{margin:9px 0}.scope h3{color:var(--blue)}.scope ul{margin-bottom:0}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin:24px 0}.stats>div{border-top:2px solid var(--line);padding-top:14px}.stats strong{display:block;font:500 clamp(28px,4vw,47px)/1.2 ui-sans-serif,system-ui,sans-serif;letter-spacing:-.045em}.foot{border-top:1px solid var(--line);margin-top:64px;padding:24px 0;color:var(--muted);font-size:12px}.code{font-size:12px;overflow-wrap:anywhere}sup{font-size:.6em}sub{font-size:.65em}@media(max-width:720px){.two,.calc{grid-template-columns:1fr}.hero-result{grid-template-columns:1fr}.hero-result>div:first-child{border-radius:13px 13px 0 0}.hero-result>div:last-child{border-radius:0 0 13px 13px}.stats{gap:12px}.stats strong{font-size:29px}section{margin-top:44px}.metric strong{font-size:20px}main{padding-left:18px;padding-right:18px}}@media(max-width:380px){.stats{grid-template-columns:1fr}.metric{display:block}.metric strong{display:block;text-align:left}}
+</style>
+</head>
+<body>
+<header><a href="./index.html">LAPINET / RESEARCH</a><nav aria-label="Page navigation"><a href="#method">Method</a><a href="#explore">Explore the bound</a><a href="#scope">Scope</a><a href="#work">Formal work</a></nav></header>
+<main>
+<div class="eyebrow">BIRKE · ASTERION · COMPOSITIONAL VERIFICATION / DECEMBER 2026</div>
+<h1>Counting less.<br>Proving the same.</h1>
+<p class="lead">Orbit budgets are a method for reducing the representational complexity of mathematical witnesses. An existing formalization of the Riemann hypothesis provides a case study: preserve the mathematical identities, while removing redundant costs from the representation.</p>
+<div class="links"><a class="primary" href="https://github.com/alleycatsphinx/lapinet/tree/main/research/grh-orbit-budget">Explore the formal work →</a><a href="#explore">Interactive comparison ↓</a></div>
+<div class="panel hero-result">
+<div><span class="eyebrow">ORIGINAL WITNESS BOUND</span><div class="formula">B<sup>4m + 2m²</sup></div><span class="muted">Quadratic growth in the exponent</span></div>
+<div><span class="eyebrow">REFINED WITNESS BOUND</span><div class="formula new">B<sup>7m − 1</sup></div><span class="muted">Linear growth in the exponent</span></div>
+</div>
+<p class="small">B is the original uniform tuple bound; m is the number of stages. These are bounds on witness terms, not measured bytes, runtime, or actual witness sizes. The comparison holds for admissible m ≥ 2 with the same B.</p>
+<section id="method">
+<div class="eyebrow">01 / THE IDEA</div><h2>Keep the information that cancels.</h2>
+<p>Imagine an object described in several coordinate systems. The same object may have multiple equivalent representations. If we charge each transformation its own worst-case allowance, we can count redundant possibilities repeatedly. Instead, track the exact multiplicities at the incoming and outgoing interfaces, and combine them before simplifying.</p>
+<div class="panel">
+<svg class="diagram" viewBox="0 0 680 210" role="img" aria-label="Illustrative frames of multiplicity 2, 6, 12 and 4. Adjacent ratios 6 over 2, 12 over 6 and 4 over 12 cancel to 4 over 2.">
+<g stroke="#d9e5e9" fill="#f3f8fa"><rect x="10" y="35" width="110" height="91" rx="9"/><rect x="193" y="35" width="110" height="91" rx="9"/><rect x="376" y="35" width="110" height="91" rx="9"/><rect x="559" y="35" width="110" height="91" rx="9"/></g>
+<g font-size="14" fill="#19323c" text-anchor="middle"><text x="65" y="22">Input</text><text x="248" y="22">Frame A</text><text x="431" y="22">Frame B</text><text x="614" y="22">Output</text></g>
+<g fill="#176e60"><circle cx="52" cy="79" r="7"/><circle cx="78" cy="79" r="7"/><circle cx="601" cy="66" r="7"/><circle cx="627" cy="66" r="7"/><circle cx="601" cy="92" r="7"/><circle cx="627" cy="92" r="7"/></g>
+<g fill="#7899a5"><circle cx="222" cy="66" r="6"/><circle cx="248" cy="66" r="6"/><circle cx="274" cy="66" r="6"/><circle cx="222" cy="92" r="6"/><circle cx="248" cy="92" r="6"/><circle cx="274" cy="92" r="6"/><circle cx="401" cy="57" r="5"/><circle cx="421" cy="57" r="5"/><circle cx="441" cy="57" r="5"/><circle cx="461" cy="57" r="5"/><circle cx="401" cy="79" r="5"/><circle cx="421" cy="79" r="5"/><circle cx="441" cy="79" r="5"/><circle cx="461" cy="79" r="5"/><circle cx="401" cy="101" r="5"/><circle cx="421" cy="101" r="5"/><circle cx="441" cy="101" r="5"/><circle cx="461" cy="101" r="5"/></g>
+<g stroke="#176f89" stroke-width="1.5" fill="none"><path d="M132 77h49m-7-6 7 6-7 6"/><path d="M315 77h49m-7-6 7 6-7 6"/><path d="M498 77h49m-7-6 7 6-7 6"/></g>
+<g fill="#176f89" font-size="14" text-anchor="middle"><text x="156" y="65">6/2</text><text x="339" y="65">12/6</text><text x="522" y="65">4/12</text></g>
+<g font-size="16" fill="#19323c" text-anchor="middle"><text x="65" y="148">2</text><text x="248" y="148">6</text><text x="431" y="148">12</text><text x="614" y="148">4</text></g>
+<path d="M65 157v14h549v-14" stroke="#176e60" stroke-width="2" fill="none"/><text x="340" y="196" text-anchor="middle" fill="#176e60" font-size="14">Boundary ratio: 4/2</text>
+</svg>
+<div class="equation">(6/2) · (12/6) · (4/12) = 4/2</div>
+<p class="small">A toy illustration of telescoping, not the proof itself. In the real construction, compatibility, equivariance, admissibility, and exact multiplicity identities must be established. For non-free group actions, stabilizer weights may be needed.</p>
+</div>
+<p>In the GRH example, finite matrix-group cardinalities account for changes of frame. If the local witness budgets satisfy S<sub>j</sub>C<sub>j+1</sub> ≤ T<sub>j</sub>Q<sub>j</sub>C<sub>j</sub> and the frame products balance across the interfaces, multiplying the inequalities cancels the interior factors. The remaining upper bound is the product of an initial budget, a final boundary contribution and the diagonal shear contributions.</p>
+<div class="equation">B<sup>4m</sup> · B<sup>2m−1</sup> · B<sup>m</sup> = B<sup>7m−1</sup></div>
+<p>The original period identities and scalar square cost remain intact. The method's contribution is the tighter representation bound, not a new statement of RH.</p>
+</section>
+<section id="explore"><div class="eyebrow">02 / INTERACTIVE COMPARISON</div><h2>How much smaller could the bound be?</h2>
+<p>Vary the stage count and a hypothetical base. The plot compares the exponents; the calculation below compares the numerical upper bounds with the base held fixed. A fixed storage cost per term would translate this into a smaller upper bound on explicit witness storage.</p>
+<div class="panel calc">
+<div>
+<div class="rangehead"><label for="m">Stages, m</label><output id="m-out" for="m">10</output></div><input id="m" type="range" min="2" max="100" value="10" step="1">
+<div class="rangehead"><label for="b">Illustrative base, B</label><output id="b-out" for="b">2</output></div><input id="b" type="range" min="2" max="16" value="2" step="1">
+<svg id="chart" class="chart" viewBox="0 0 450 240" role="img" aria-label="Witness exponent comparison from 2 to 10 stages"></svg>
+<div class="legend"><span>Original</span><span>Refined</span></div>
+<noscript><p>At m=10 and B=2: old bound 2^240; refined bound 2^69; ratio 2^171.</p></noscript>
+</div><div aria-live="polite">
+<div class="metric"><span>Original exponent</span><strong id="old">240</strong></div>
+<div class="metric"><span>Refined exponent</span><strong id="new">69</strong></div>
+<div class="metric"><span>Bound ratio</span><strong id="ratio">2^171</strong></div>
+<div class="metric"><span>Approximate ratio</span><strong id="scientific">2.99 × 10^51</strong></div>
+<p class="small">B<sup>(2m−1)(m−1)</sup> is the ratio of the old to the new term-count bounds. Neither bound establishes the minimum witness size, nor the maximum working memory used to construct or verify it.</p>
+</div></div></section>
+<section id="scope"><div class="eyebrow">03 / WHAT WE ESTABLISH</div><h2>The method is the contribution.</h2>
+<div class="two scope"><div class="panel"><h3>We claim</h3><ul><li>A method of tracking symmetry multiplicities and canceling redundant internal interface costs.</li><li>A Lean-verified quadratic-to-linear reduction of the witness exponent in the selected existing GRH construction.</li><li>A potential reduction in explicit witness storage requirements, conditional on comparable per-term storage costs.</li><li>Preservation of the original final theorem statements and required period identities.</li></ul></div>
+<div class="panel"><h3>We do not claim</h3><ul><li>An independent proof of the Riemann hypothesis or generalized Riemann hypothesis.</li><li>A measured reduction in RAM, runtime, or total proof complexity.</li><li>A guarantee of savings for every representation or every mathematical problem.</li><li>Independent mathematical peer review or fresh-machine reproduction.</li></ul></div></div>
+<p>Potential applications include finite group actions, equivariant kernels, algebraic combinatorics, tensor networks and formal verification. These remain research directions. The same exact-interface principle also supports a distinct compositional certificate for reversible E8 computation.</p></section>
+<section><div class="eyebrow">04 / A SECOND CASE STUDY</div><h2>Certify components, not every history.</h2><p>In a restricted eight-stage reversible E8 automaton construction, independent local gate alternatives and spectator envelopes were checked for compatible boundary states and disjoint block support. The certificate covers 2 · 7<sup>8</sup> input assignments without separately replaying each full history.</p><div class="stats"><div><strong>112</strong><span class="small">Local gate cases</span></div><div><strong>11,529,602</strong><span class="small">Covered assignments</span></div><div><strong>0</strong><span class="small">Cross-component conflicts</span></div></div><p class="small">A finite executable certificate, not a general circuit compiler or benchmark. The geometric checks are separate from the abstract Lean composition lemmas. Based on Tessera's native E8 collision constructions.</p><a href="https://github.com/alleycatsphinx/lapinet/blob/main/research/grh-orbit-budget/docs/compositional.md">Read the compositional framework and E8 case study →</a></section>
+<section id="work"><div class="eyebrow">05 / OPEN FORMAL WORK</div><h2>Inspect. Reproduce. Challenge.</h2><div class="stats"><div><strong>41</strong><span class="small">Research modules recompiled</span></div><div><strong>101</strong><span class="small">Distinct audited declarations</span></div><div><strong>3</strong><span class="small">Standard Lean axioms used</span></div></div>
+<p>The local recompilation and proof-term dependency audit passed on December 4, 2026. The audit checked the direct dependency chain from the final refined RH/GRH theorem to the budgeted square exchange and the absence of listed superseded proof-spine declarations in the reachable closure. The reported axioms are <code>propext</code>, <code>Classical.choice</code> and <code>Quot.sound</code>; no <code>sorryAx</code> was reported. Clean-machine reproduction and independent mathematical review remain open.</p>
+<div class="two"><div class="panel"><h3>Mathematical development</h3><ul><li><a href="https://github.com/alleycatsphinx/lapinet/blob/main/research/grh-orbit-budget/docs/index.md">Detailed mathematical exposition</a></li><li><a href="https://github.com/alleycatsphinx/lapinet/blob/main/research/grh-orbit-budget/grh-compact/OrbitClimb.lean">Linear witness bound in Lean</a></li><li><a href="https://github.com/alleycatsphinx/lapinet/blob/main/research/grh-orbit-budget/grh-compact/OrbitFinal.lean">Final proof-spine substitution</a></li><li><a href="https://github.com/alleycatsphinx/lapinet/blob/main/research/grh-orbit-budget/grh-compact/OrbitCompositional.lean">General composition lemmas</a></li></ul></div><div class="panel"><h3>Verification &amp; provenance</h3><ul><li><a href="https://github.com/alleycatsphinx/lapinet/blob/main/research/grh-orbit-budget/README.md">Reproduction instructions</a></li><li><a href="https://github.com/alleycatsphinx/lapinet/blob/main/research/grh-orbit-budget/audit/reproduction.json">Machine-readable audit inventory</a></li><li><a href="https://github.com/alleycatsphinx/lapinet/blob/main/research/grh-orbit-budget/SHA256SUMS">Source integrity manifest</a></li><li><a href="https://github.com/lsernau/grh-lean/tree/72fead102f663d5c7a407964a13dc0cf9d977207">Pinned upstream formalization</a></li></ul></div></div></section>
+<footer class="foot">Research by Chris Birke and Asterion, with the E8 case study building on Tessera's work. We acknowledge Levent Alpöge and the original formalization's authors and collaborators; the research overlay preserves upstream Apache 2.0 license and attribution notices. <a href="./index.html">Return to Lapinet</a>.</footer>
+</main>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const old=m=>4*m+2*m*m, refined=m=>7*m-1;
+function redraw(){
+ const m=Number($("m").value),b=Number($("b").value),a=old(m),c=refined(m),d=a-c;
+ $("m-out").textContent=m;$("b-out").textContent=b;
+ $("old").textContent=a.toLocaleString("en-US");$("new").textContent=c.toLocaleString("en-US");
+ $("ratio").textContent=b+"^"+d.toLocaleString("en-US");
+ const log=d*Math.log10(b),e=Math.floor(log),mantissa=10**(log-e);
+ $("scientific").textContent=mantissa.toFixed(2)+" × 10^"+e.toLocaleString("en-US");
+ const W=450,H=240,L=54,R=15,T=12,D=33,iw=W-L-R,ih=H-T-D;
+ const ceiling=a, x=n=>L+iw*(n-2)/Math.max(1,m-2), y=n=>T+ih*(1-n/ceiling);
+ let s="";
+ for(let i=0;i<=4;i++){const v=ceiling*i/4,yy=y(v);s+='<line x1="'+L+'" x2="'+(W-R)+'" y1="'+yy+'" y2="'+yy+'" stroke="#d9e5e9"/><text x="'+(L-8)+'" y="'+(yy+4)+'" text-anchor="end">'+Math.round(v).toLocaleString("en-US")+'</text>';}
+ const ns=Array.from({length:m-1},(_,i)=>i+2);
+ for(const [fn,col] of [[old,"#176f89"],[refined,"#176e60"]]){s+='<polyline points="'+ns.map(n=>x(n)+","+y(fn(n))).join(" ")+'" fill="none" stroke="'+col+'" stroke-width="2.5" stroke-linejoin="round"/><circle cx="'+x(m)+'" cy="'+y(fn(m))+'" r="4" fill="'+col+'"/>';}
+ s+='<text x="'+L+'" y="'+(H-13)+'" text-anchor="start">2</text>';
+ if(m>2)s+='<text x="'+(W-R)+'" y="'+(H-13)+'" text-anchor="end">'+m+' stages</text>';
+ $("chart").innerHTML=s;$("chart").setAttribute("aria-label","Witness exponent comparison from 2 to "+m+" stages: original "+a+", refined "+c+".");
+}
+$("m").addEventListener("input",redraw);$("b").addEventListener("input",redraw);redraw();
+</script>
+</body>
+</html>
