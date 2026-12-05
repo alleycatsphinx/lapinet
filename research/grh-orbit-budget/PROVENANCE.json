@@ -1,0 +1,12 @@
+{
+  "source_commit": null,
+  "source_tree": "78d60e213a0dd9f5edf4bc4f5e8a47de6d5eb9d6",
+  "source_parent": "72fead102f663d5c7a407964a13dc0cf9d977207",
+  "upstream_repository": "https://github.com/lsernau/grh-lean",
+  "upstream_commit": "72fead102f663d5c7a407964a13dc0cf9d977207",
+  "lean": "leanprover/lean4:v4.35.0",
+  "mathlib": "56a005855ea17e0b0958f73ec801ae140b0a1679",
+  "destination": "alleycatsphinx/lapinet:research/grh-orbit-budget/",
+  "review_branch": "research/grh-orbit-budget",
+  "scope": "Source-only overlay; pinned upstream source, toolchain and dependencies fetched separately. Local complete research recompilation passed; clean-machine rerun not yet performed."
+}
