@@ -1,0 +1,1003 @@
+{
+  "date": "2026-12-04",
+  "upstream_commit": "72fead102f663d5c7a407964a13dc0cf9d977207",
+  "lean": "leanprover/lean4:v4.35.0",
+  "mathlib": "56a005855ea17e0b0958f73ec801ae140b0a1679",
+  "scope": "Full local recompilation of all 41 research modules against previously built pinned upstream dependencies; not a clean-machine rerun.",
+  "exit_code": 0,
+  "source_hashes": [
+    {
+      "path": "grh-compact/OrbitBudget.lean",
+      "sha256": "0e5bb69ae1bfd21ab8919f21d5759977def72e1111f22283a9b652232ce0248e"
+    },
+    {
+      "path": "grh-compact/OrbitBudgetAudit.lean",
+      "sha256": "bf4444ca661321487ca2ccf5e7aaa0a090050abfb3f269e93b98dd8bb0add951"
+    },
+    {
+      "path": "grh-compact/OrbitSourceBudget.lean",
+      "sha256": "83ae4d699da9b260a91923b04d01ae867525b60305e90149a010d7b136175138"
+    },
+    {
+      "path": "grh-compact/OrbitBudgetChain.lean",
+      "sha256": "017bddb5e4de856776e590e6b42d39fc9f8a7218d28c5029b5a557ce5a323984"
+    },
+    {
+      "path": "grh-compact/OrbitBudgetEndgame.lean",
+      "sha256": "d89ebdbc5a12af1937197cd9107c33cb7d4c0fa754489873aacdf912a9bbd971"
+    },
+    {
+      "path": "grh-compact/OrbitSourceAction.lean",
+      "sha256": "29236527e16942a5b4633a584e0248ab16802edd7ae0617e575664ad00df2c68"
+    },
+    {
+      "path": "grh-compact/OrbitSourceCharacter.lean",
+      "sha256": "dd6d242fdb04c6a9473d85fd6bbfcffb6c8dad7823906b50bfff876a168c3383"
+    },
+    {
+      "path": "grh-compact/OrbitSquareProjection.lean",
+      "sha256": "641dfe62a7b21b3deb4a5201c42863ba8c67bc84138590393a2d207dcf8a9db8"
+    },
+    {
+      "path": "grh-compact/OrbitFrameIndex.lean",
+      "sha256": "776b862db46244aa30ff2f1963c89b15b50457ef48a0e72d8de2fdaea71d510e"
+    },
+    {
+      "path": "grh-compact/OrbitSourceSupport.lean",
+      "sha256": "4f4f855755915dc03f1dd307870a03240960f7163e07f7289182d21fc794dc98"
+    },
+    {
+      "path": "grh-compact/OrbitSquareInput.lean",
+      "sha256": "4bcbaa8a14c9cbe054685173edd0d230ac6cb88366a31f11cfb71bbbe01d5ec2"
+    },
+    {
+      "path": "grh-compact/OrbitFibers.lean",
+      "sha256": "badb59f00fefba5e30bf5324d3a3bd155ab5ca7b6f09cce72be22e9d024d34fb"
+    },
+    {
+      "path": "grh-compact/OrbitSquareMarginals.lean",
+      "sha256": "69fcd22f0bca4a5cf971eb0bf77c5da8a6eb84a2b44a2fcf0111520e54ad1842"
+    },
+    {
+      "path": "grh-compact/OrbitSourceFrames.lean",
+      "sha256": "98bc85d3a5e60e0cfd491fed3cd74e3e97ddb7411b62c22d1ce38d1c98b4723c"
+    },
+    {
+      "path": "grh-compact/OrbitSourceKernel.lean",
+      "sha256": "c3872ce33ddc0d9b5c815c431549b4fdee2007fc08427708752b698bc123bfb2"
+    },
+    {
+      "path": "grh-compact/OrbitKernelReindex.lean",
+      "sha256": "94d75bfe277599d48c01a7a3280c70f3ccf50aaabc6742db95cad81e6d26a36b"
+    },
+    {
+      "path": "grh-compact/OrbitSquareOutput.lean",
+      "sha256": "9a18ef2e642b42ff82056da6eee6f05a816d7c4f28dab1a12ef7e24f6f73e900"
+    },
+    {
+      "path": "grh-compact/OrbitSquareKernelSum.lean",
+      "sha256": "704c269c148497f733b03bc12cef660ae78798280dfe621f59cd024df4bb56b5"
+    },
+    {
+      "path": "grh-compact/OrbitNormalizedWitness.lean",
+      "sha256": "3cbf36c0851c4cd76afeb9ce04c4cfa9ebdd00a506caaa73725b15c8164721f6"
+    },
+    {
+      "path": "grh-compact/OrbitSquareAssembly.lean",
+      "sha256": "f06c9fed47405a9e25f3fef6a8ddd238a98a89d3e011d8d9d52d2699e47d6746"
+    },
+    {
+      "path": "grh-compact/OrbitFiberAssembly.lean",
+      "sha256": "0f59937c7a44dd5c04d4b5270265f64a7fd7745ad6311eec31b157bdbda86e6f"
+    },
+    {
+      "path": "grh-compact/OrbitSquareAdmissible.lean",
+      "sha256": "a79088d065db506d9e58288b546e72e6cd60b9b3235f05ed101bd946639260bf"
+    },
+    {
+      "path": "grh-compact/OrbitSquareBudget.lean",
+      "sha256": "78362667f9ca193c9ae51d2ed363d8a20b22468dac5361ecde4adc66368dee09"
+    },
+    {
+      "path": "grh-compact/OrbitSquareMove.lean",
+      "sha256": "0463de683fc7a8fee0cb1fde776dd6c38ee92bb69eca9a7b585b692eae47f2bf"
+    },
+    {
+      "path": "grh-compact/OrbitRowLadder.lean",
+      "sha256": "493e4dc13ef903ea970f12956a7a01a2aea753844ab25c72349db911761d1846"
+    },
+    {
+      "path": "grh-compact/OrbitRouteVolume.lean",
+      "sha256": "25d8f19b7e412c57be3919a94932a6f474d090b2a6a54ec6f9045d285862567c"
+    },
+    {
+      "path": "grh-compact/OrbitRouteProduct.lean",
+      "sha256": "cf4f8a2683e1f0a3ce1eac974314a08c3549c279ed82e713a2666134a650a71c"
+    },
+    {
+      "path": "grh-compact/OrbitTwoGrid.lean",
+      "sha256": "4339fa4421657a9013a24ea11c8d2f3768a17732abb3ff45ba17b3bf55c2b327"
+    },
+    {
+      "path": "grh-compact/OrbitCrudeRoute.lean",
+      "sha256": "718c12bd38bf776e539b74bd9a419282908c54101c756be15f327f4d5c3f6873"
+    },
+    {
+      "path": "grh-compact/OrbitRouteBounds.lean",
+      "sha256": "e9e1a31f69d9afd29c71f6ad4a34cc63bd09ed62dc5f982e688b94556dfce2cf"
+    },
+    {
+      "path": "grh-compact/OrbitClimb.lean",
+      "sha256": "7738b1c84c0984323142adebce1207dddc07e6f00aba792650752fbedcaf634f"
+    },
+    {
+      "path": "grh-compact/OrbitCompositional.lean",
+      "sha256": "cc769974cae1300b5021f12556c69e351fc04e47ae20283759f199dc539b581d"
+    },
+    {
+      "path": "grh-compact/OrbitTerminalAdapter.lean",
+      "sha256": "a23f1c6405ea76106a902ac69f866602395c5efb9dae2753d42c76e7aa831c2b"
+    },
+    {
+      "path": "grh-compact/OrbitDownstream.lean",
+      "sha256": "253da7127f5cec9749f12047d58bb781eb390d2f26d0af7cd25d3cb0771b1f23"
+    },
+    {
+      "path": "grh-compact/OrbitFinal.lean",
+      "sha256": "ae11ae8b86aeccca870f0efeb770f6b376a3d3c585ec5a457e8fe29490e52de6"
+    },
+    {
+      "path": "grh-compact/OrbitDependencyAudit.lean",
+      "sha256": "1623a3b53e9885e5a94a77dca7a728f004ce1ca829bfce9e74fbb49ed18180b1"
+    },
+    {
+      "path": "grh-compact/OrbitExchange.lean",
+      "sha256": "57328db6a2c7d20ee5735e7f28ab57a0ca99b6f261bc0d58acd4134985171265"
+    },
+    {
+      "path": "grh-compact/OrbitMarginal.lean",
+      "sha256": "bf6a4aaaac011fcea90e2ec11ccf87b73777a979e73ed6b0fe82e7f7fcbc9b91"
+    },
+    {
+      "path": "grh-compact/OrbitQuotientFrame.lean",
+      "sha256": "f2abc9d2b2b263e93044e14000959012bfa5c6677339ee637b094e7849044fb9"
+    },
+    {
+      "path": "grh-compact/OrbitRouteShear.lean",
+      "sha256": "00c456ad796f8081efd91eed11afe991ddc5a49e86c0ff2ca215485f15255123"
+    },
+    {
+      "path": "grh-compact/OrbitWitness.lean",
+      "sha256": "b933803cfe3c82e838957f25a9aa0d14a058f1e9a4a1ff3692785b77871e800a"
+    }
+  ],
+  "axiom_inventory": [
+    {
+      "declaration": "Asterion.exists_minimum_selector",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "declaration": "Asterion.compose_budget",
+      "axioms": [
+        "propext"
+      ]
+    },
+    {
+      "declaration": "Data.shortSumBudget_iff_order",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "declaration": "Data.IsShortSumBudget.mono",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "declaration": "Data.budgetTidy_iff_order",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "declaration": "Data.IsShortSumBudget.of_fintype",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "declaration": "Data.IsShortSumBudget.bind",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "declaration": "Data.IsShortSumBudget.exists_fin_nonzero",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "declaration": "Asterion.telescope_budget",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "declaration": "Asterion.telescope_budget_pow",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "declaration": "Asterion.route_budget_linear",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "declaration": "Asterion.blockInlGL_restricted",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "declaration": "Asterion.source_columns_gauge",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "declaration": "Asterion.source_columns_gauge_first",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "declaration": "Asterion.source_columns_gauge_shear",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "declaration": "Asterion.source_columns_gauge_reindex",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "declaration": "Data.square_gauge_coordinates",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "declaration": "Data.square_gauge_spectators",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "declaration": "Data.square_gauge_family_exists",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "declaration": "Asterion.blockInlGL_det",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "declaration": "Data.square_gauge_character",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "declaration": "Data.square_projected_equivariant",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "declaration": "Asterion.frameRight_injective",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "declaration": "Asterion.frameOrbitParam_class",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "declaration": "Asterion.frameOrbitParam_bijective",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "declaration": "Asterion.frameOrbitEquiv_value",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "declaration": "Asterion.graphKernel_transfers_leftInv",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "declaration": "Asterion.completed_of_leftInv_block",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "declaration": "Data.exists_square_input_index",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "declaration": "Asterion.sum_fiberTerms_card",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "declaration": "Asterion.sum_fiberTerms_weight",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "declaration": "Asterion.fiberTerms_admissible",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "declaration": "Data.square_fiber_character",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "declaration": "Asterion.lastRows_lastCols",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "declaration": "Asterion.completion_decomposition",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "declaration": "Asterion.quotient_factor_source",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "declaration": "Asterion.compatible_frame_equiv",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "declaration": "Asterion.compatible_frame_card",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "declaration": "Asterion.graphKernel_support_iff",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "declaration": "Asterion.graphKernel_normalized_completion",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "declaration": "Asterion.graphKernel_normalized_finOrder",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "declaration": "Asterion.kernel_support_fixed_orbit",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "declaration": "Asterion.graphKernel_sum_fixed_orbit",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "declaration": "Asterion.squareOutput_frame",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "declaration": "Asterion.squareOutput_shear",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "declaration": "Asterion.squareOutput_phase",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "declaration": "Asterion.square_kernel_sum_reindexed",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "declaration": "Asterion.normalized_kernel_weighted_const",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "declaration": "Asterion.exists_normalized_witness_exchange",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "declaration": "Data.exists_shortSumBudget_of_normalized_exchange",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "declaration": "Data.exists_shortSumBudget_of_orbit_fibers",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "declaration": "Data.square_output_admissible",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "declaration": "Data.square_move_budget",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "declaration": "Data.IsBudgetTidy.exists_square_move_budget",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "declaration": "Data.row_budget_compose",
+      "axioms": [
+        "propext"
+      ]
+    },
+    {
+      "declaration": "Data.descent_past_gridPathMap_budget",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "declaration": "Asterion.triangle_gauge_balance",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "declaration": "Asterion.triangle_gauge_boundary",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "declaration": "Asterion.diagonal_gauge_balance",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "declaration": "Data.gaugeCard_le_tupleBound",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "declaration": "Asterion.product_budget_chain",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "declaration": "Asterion.budget_of_balance",
+      "axioms": [
+        "propext"
+      ]
+    },
+    {
+      "declaration": "Asterion.two_grid_balance",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "declaration": "Asterion.two_grid_budget",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "declaration": "Data.hasBudgetRouteStep",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "declaration": "Data.diagonal_shear_card_le_tupleBound",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "declaration": "Data.diagonal_shear_product_le",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "declaration": "Data.final_boundary_volume_le",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "declaration": "Data.gridPeriod_climb_budget",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "declaration": "Data.gridPeriod_climb_linear",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "declaration": "Asterion.Compositional.block_glue",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "declaration": "Asterion.Compositional.family_glue",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "declaration": "Asterion.Compositional.envelope_separation",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "declaration": "Asterion.Compositional.refinement",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ]
+    },
+    {
+      "declaration": "Asterion.Compositional.quotient_refinement",
+      "axioms": [
+        "propext",
+        "Quot.sound"
+      ]
+    },
+    {
+      "declaration": "Asterion.Compositional.boundary_budget",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "declaration": "Data.orbit_m_pos",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "declaration": "Data.linear_order_lt_original",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "declaration": "Data.IsTidy.orbit_mono",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "declaration": "Data.IsTidy.linear_to_original",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "declaration": "Data.endPeriod_le_explicit",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "declaration": "Data.crude_rows_linear",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "declaration": "Data.heightLe_volume_rows_linear",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "declaration": "Data.integral_forms_long_linear",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "declaration": "star_inequality_linear",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "declaration": "eventually_primeError_le_rpow_linear",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "declaration": "New.grh_linear",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "declaration": "New.zeros_on_line_linear",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "declaration": "New.zeta_zeros_on_line_linear",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "declaration": "Asterion.orbit_sum_eq_card_mul",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "declaration": "Asterion.exists_budgeted_orbit_selector",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "declaration": "Asterion.marginalCoeff_equivariant",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "declaration": "Asterion.weighted_marginal_invariant",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "declaration": "Asterion.marginalCoeff_of_witness",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "declaration": "Asterion.frame_mul_injective",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "declaration": "Asterion.quotient_frame_factor",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "declaration": "Asterion.quotient_frame_change_of_basis",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "declaration": "Asterion.quotient_frame_mul_injective",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "declaration": "Asterion.sum_diagonal_rank",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "declaration": "Asterion.source_diagonal_rank_sum",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    },
+    {
+      "declaration": "Asterion.exists_finite_witness_exchange",
+      "axioms": [
+        "propext",
+        "Classical.choice",
+        "Quot.sound"
+      ]
+    }
+  ],
+  "dependency_audit": [
+    "Verified direct dependency: New.zeta_zeros_on_line_linear -> New.grh_linear",
+    "Verified direct dependency: New.grh_linear -> eventually_primeError_le_rpow_linear",
+    "Verified direct dependency: eventually_primeError_le_rpow_linear -> star_inequality_linear",
+    "Verified direct dependency: star_inequality_linear -> Data.integral_forms_long_linear",
+    "Verified direct dependency: Data.integral_forms_long_linear -> Data.heightLe_volume_rows_linear",
+    "Verified direct dependency: Data.heightLe_volume_rows_linear -> Data.crude_rows_linear",
+    "Verified direct dependency: Data.crude_rows_linear -> Data.gridPeriod_climb_linear",
+    "Verified direct dependency: Data.gridPeriod_climb_linear -> Data.gridPeriod_climb_budget",
+    "Verified direct dependency: Data.gridPeriod_climb_budget -> Data.hasBudgetRouteStep",
+    "Verified direct dependency: Data.hasBudgetRouteStep -> Data.descent_past_gridPathMap_budget",
+    "Verified direct dependency: Data.descent_past_gridPathMap_budget -> Data.IsBudgetTidy.exists_square_move_budget",
+    "Dependency audit passed: New.grh_linear (207845 reachable constants)",
+    "Dependency audit passed: New.zeros_on_line_linear (207850 reachable constants)",
+    "Dependency audit passed: New.zeta_zeros_on_line_linear (207856 reachable constants)"
+  ],
+  "e8": {
+    "stages": 8,
+    "localCases": 112,
+    "freeBoundaryChecks": 512,
+    "blockVisits": 4496448,
+    "collisionCount": 0,
+    "coveredConfigurations": "11529602",
+    "ticks": 23040,
+    "status": "certificate passed",
+    "exit_code": 0
+  }
+}
