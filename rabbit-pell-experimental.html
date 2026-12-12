@@ -9,8 +9,10 @@
 .composition{border-top:1px solid var(--line);margin-top:26px;padding-top:24px}.comparison-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:14px}.comp-cell{min-width:0}.comp-readout{font-size:13px;color:var(--muted);margin:6px 0;font-variant-numeric:tabular-nums}.comp-cell .detail{margin-top:8px}.comp-table{overflow:auto}.comp-table table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums;font-size:13px}.comp-table th,.comp-table td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line)}.comp-table th{color:var(--muted);font-weight:500}.comp-table button{padding:3px 8px;font-size:12px}.composition input[type=text]{border:1px solid var(--line);background:#fff;padding:6px 8px;border-radius:6px;max-width:150px}.comp-cell svg{max-height:420px}@media(max-width:600px){.comparison-grid{grid-template-columns:1fr}}
 
 #ubPair[hidden],#ubOverlayPane[hidden]{display:none!important}#unbounded input[type=text]{border:1px solid var(--line);background:#fff;padding:6px 8px;border-radius:6px;max-width:160px}#ubOverlayPane .canvas{max-width:760px;margin:auto}#ubOverlayPane svg{max-height:650px}#unbounded .tree-info{overflow-wrap:anywhere;min-height:100px}#unbounded .tree-info p{margin:4px 0}#ubError{font-size:12px;color:#333}#unbounded svg .ub-point{cursor:pointer}#unbounded svg .ub-point:focus-visible{outline:none;stroke:#111;stroke-width:3}
+
+#frontier canvas{display:block;width:100%;height:auto;cursor:crosshair}.fr-plots{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:16px}.fr-plots>div{min-width:0}#frInfo,#frDenInfo{overflow-wrap:anywhere;white-space:pre-wrap}#frCoverage{margin:10px 0;font-variant-numeric:tabular-nums}#frLegend{font-size:12px;margin:8px 0}@media(max-width:800px){.fr-plots{grid-template-columns:1fr}}
 </style></head><body>
-<header><div class="eyebrow">Cycles · Tessera / Arithmetic experiments · Experimental copy · v1.4-dev</div><h1>Rabbit &amp; Pell<br>Arithmetic Laboratory</h1><p class="muted">Two substitution systems, two reversible integer transformations, and five interactive views of the arithmetic they generate.</p><nav aria-label="Laboratory pages"><a href="./rabbit-pell.html">← Stable laboratory</a><a data-page="substitutions" href="#substitutions">0 · Substitution sequences</a><a data-page="numbers" href="#numbers">1 · Rabbit–Pell</a><a data-page="rationals" href="#rationals">2 · Unique rational</a><a data-page="prime" href="#prime">3 · Primes</a><a data-page="unbounded" href="#unbounded">4 · Unbounded transport</a></nav></header>
+<header><div class="eyebrow">Cycles · Tessera / Arithmetic experiments · Experimental copy · v1.5-dev</div><h1>Rabbit &amp; Pell<br>Arithmetic Laboratory</h1><p class="muted">Two substitution systems, two reversible integer transformations, and five interactive views of the arithmetic they generate.</p><nav aria-label="Laboratory pages"><a href="./rabbit-pell.html">← Stable laboratory</a><a data-page="substitutions" href="#substitutions">0 · Substitution sequences</a><a data-page="numbers" href="#numbers">1 · Rabbit–Pell</a><a data-page="rationals" href="#rationals">2 · Unique rational</a><a data-page="prime" href="#prime">3 · Primes</a><a data-page="unbounded" href="#unbounded">4 · Unbounded transport</a></nav></header>
 <main>
 <section class="panel lab-page" id="unbounded">
 <div class="eyebrow">4 / Experimental · infinite integer lattice</div><h2>Unbounded Rabbit–Pell transport</h2>
@@ -23,6 +25,16 @@
 <div id="ubOverlayPane" hidden><div class="canvas"><svg id="ubOverlayPlot" viewBox="0 0 420 420" role="img" aria-label="Overlaid unbounded trajectories"></svg></div><div class="detail" id="ubOverlayInfo"></div></div>
 <div class="legend"><span><i class="dot f"></i>Left · solid</span><span><i class="dot p"></i>Right · dashed / diamond</span><span><i class="dot gold"></i>Current frontier</span><span>Click any point for exact integer coordinates.</span></div>
 <p id="ubStatus" class="muted" aria-live="polite"></p><p id="ubOverlap" class="notice"></p>
+<div id="frontier" class="composition">
+<div class="eyebrow">4B / Free F/P · radial and angular arithmetic</div><h2>Fractal frontier explorer</h2>
+<p>Independent positive tree rooted at (1,1), with no modular wrapping. The seed is deliberately different from the transport comparison above, to remove its initial coincident branches. Every word has a unique vector; different vectors can share a denominator b.</p>
+<div class="row"><button id="frPlay" class="primary">▶ Grow</button><button id="frBack">← Back</button><button id="frStep">Step →</button><button id="frReset">Reset</button><label>Depth <select id="frDepth"></select></label><label>Points <select id="frScope"><option value="all">All generations</option><option value="last">Current frontier</option></select></label><label>Radial scale <select id="frRadial"><option value="log">Log radius</option><option value="linear">Linear radius</option></select></label><label>Mark <select id="frMark"><option value="prime">Prime b</option><option value="gen">Generation</option><option value="op">Last F / P</option></select></label></div>
+<div class="stats"><div class="stat"><small>Vectors in view</small><strong id="frVectors"></strong></div><div class="stat"><small>Distinct b</small><strong id="frDistinct"></strong></div><div class="stat"><small>Prime b vectors</small><strong id="frPrime"></strong></div></div>
+<div class="fr-plots"><div><h3>Radius versus angle</h3><div class="canvas"><canvas id="frPolar" width="960" height="500" aria-label="Scatter plot of log radius versus angle"></canvas></div><div id="frLegend" class="muted"></div><div id="frInfo" class="tree-info detail" aria-live="polite">Select a point for its exact coordinates and word.</div></div>
+<div><h3>Angular cylinder intervals</h3><div class="canvas"><svg id="frBands" viewBox="0 0 640 240" aria-label="Nested slope intervals of positive F/P"></svg></div><p class="muted">The limiting slope set lies between (1+√3)/2 and 1+√3. Each row applies one more F or P to every interval. Gaps are properties of the limiting angular set; finite seed points can lie outside it.</p></div></div>
+<h3>Denominator coverage and multiplicity</h3><div class="row"><label>Upper b <select id="frRange"></select></label><label>Coverage <select id="frFilter"><option value="all">All integers</option><option value="prime">Primes only</option></select></label></div>
+<div class="canvas"><canvas id="frDen" width="960" height="210" aria-label="Denominator coverage and multiplicity plot"></canvas></div><div class="legend"><span><i class="dot f"></i>Represented</span><span><i class="dot gold"></i>Prime</span><span>Gray baseline: not represented in the selected generations</span></div><div id="frCoverage" class="notice"></div><div id="frDenInfo" class="tree-info detail" aria-live="polite">Select a denominator to inspect its representations.</div>
+<p class="muted">Prime marks use an exact Eratosthenes sieve on the finite denominator range. They are annotations, not inputs to transport. Coverage is exhaustive for all depths only when the next minimum b exceeds the selected bound, and all earlier generations are included.</p></div>
 <div class="eq"><strong>Geometry without modular closure</strong><code>F(a,b) = (b,a+b) · P(a,b) = (b,a+2b)</code><p>Rabbit and Pell preserve gcd(a,b). Positive forward words from (1,0) grow along rays; inverse words can enter other quadrants. In linear mode both axes have the same scale, so direction and distance ratios are meaningful. Signed-log mode compresses magnitudes and does not preserve Euclidean geometry. The free F/P frontier is limited to ten generations for display, not by the lattice itself.</p></div>
 </section>
 <section class="panel lab-page" id="substitutions" hidden>
@@ -117,7 +129,37 @@ function ubLog(a){let v=ubAbs(a);if(v===0n)return 0;let str=(v+1n).toString(),k=
 function ubRatio(a,m){return Number(a*1000000000000n/m)/1e12}
 function testUnbounded(){let checks=0,check=x=>{if(!x)throw Error('Unbounded check '+checks);checks++};for(const seed of [[1n,0n],[1n,1n],[-3n,7n],[0n,0n],[6n,9n]])for(const w of ['F','FF','P','PP','FP','PF','FFP','FPP','f','p','FPfp','Ff','Pp','both']){const z=ubHistory(seed,w,8),g=ubGcd(...seed);for(let k=0;k<z.levels.length;k++){let row=z.levels[k];check(new Set(row.map(x=>ubKey(x.p))).size===row.length);for(const x of row){check(ubGcd(...x.p)===g);if(k){const parent=z.levels[k-1][x.parent],op=w==='both'?x.word.slice(-1):w;check(ubKey(ubApplyMatrix(wordMatrix(op),parent.p))===ubKey(x.p));const inv=[...op].reverse().map(c=>c===c.toUpperCase()?c.toLowerCase():c.toUpperCase()).join('');check(ubKey(ubApplyMatrix(wordMatrix(inv),x.p))===ubKey(parent.p))}}}}let a=ubHistory([1n,0n],'F',16),b=ubHistory([1n,0n],'FF',8);for(let k=0;k<=8;k++)check(ubKey(a.levels[2*k][0].p)===ubKey(b.levels[k][0].p));check(ubRatio(10n**500n,10n**501n)===.1);check(Math.abs(ubLog(10n**500n)-500)<1e-9);return checks}
 
-if(typeof module!=='undefined')module.exports={modularOrbit,treeLevels,test,substitutionLevels,testSubstitutions,wordMatrix,fixedOrbit,testCompositions,ubHistory,testUnbounded};
+
+function frontierTree(depth){
+ if(!Number.isInteger(depth)||depth<0||depth>16)throw Error('Depth must be 0–16');
+ let levels=[[{a:1,b:1,w:'',d:0}]];
+ for(let d=1;d<=depth;d++)levels.push(levels[d-1].flatMap(({a,b,w})=>[{a:b,b:a+b,w:w+'F',d},{a:b,b:a+2*b,w:w+'P',d}]));
+ return levels
+}
+function frontierSieve(max){
+ let p=new Uint8Array(max+1);p.fill(1,2);for(let i=2;i*i<=max;i++)if(p[i])for(let j=i*i;j<=max;j+=i)p[j]=0;return p
+}
+function frontierIntervals(depth){
+ let rows=[[[(1+Math.sqrt(3))/2,1+Math.sqrt(3)]]];for(let d=1;d<=depth;d++)rows.push(rows[d-1].flatMap(([a,b])=>[[1+1/b,1+1/a],[2+1/b,2+1/a]]).sort((a,b)=>a[0]-b[0]));return rows
+}
+function frontierSummary(levels,depth,scope,limit,prime){
+ let pts=scope==='last'?levels[depth]:levels.slice(0,depth+1).flat(),counts=new Map(),primes=0;
+ for(const p of pts){counts.set(p.b,(counts.get(p.b)||0)+1);primes+=prime[p.b]}
+ let covered=0,primeCovered=0,totalPrime=0;
+ for(let b=1;b<=limit;b++){if(counts.has(b))covered++;if(prime[b]){totalPrime++;if(counts.has(b))primeCovered++}}
+ const nextMin=levels[depth][0].a+levels[depth][0].b;
+ return {pts,counts,primes,covered,primeCovered,totalPrime,nextMin,complete:scope==='all'&&nextMin>limit}
+}
+function testFrontier(){
+ let checks=0,check=x=>{if(!x)throw Error('Frontier check '+checks);checks++};let levels=frontierTree(16),all=levels.flat(),max=levels[16].at(-1).b,prime=frontierSieve(max),seen=new Set();
+ for(let d=0;d<=16;d++){check(levels[d].length===2**d);for(let node of levels[d]){let {a,b,w}=node;check(gcd(a,b)===1);let key=a+','+b;check(!seen.has(key));seen.add(key);let x=1,y=1;for(const c of w)[x,y]=[y,x+(c==='F'?1:2)*y];check(a===x&&b===y)}}
+ for(let n=2;n<=1000;n++){let truth=true;for(let k=2;k*k<=n;k++)if(n%k===0){truth=false;break}check(Boolean(prime[n])===truth)}
+ let z=frontierSummary(levels,16,'all',1000,prime);check(z.covered===507&&z.primeCovered===122&&z.totalPrime===168&&z.complete);check(!z.counts.has(23));check(!frontierSummary(levels,16,'last',1000,prime).complete);
+ for(let row of frontierIntervals(9)){for(let i=1;i<row.length;i++)check(row[i-1][1]<row[i][0]);check(row.every(([a,b])=>a<=b&&a>=1.366-1e-9&&b<=2.733))}
+ return checks
+}
+
+if(typeof module!=='undefined')module.exports={modularOrbit,treeLevels,test,substitutionLevels,testSubstitutions,wordMatrix,fixedOrbit,testCompositions,ubHistory,testUnbounded,frontierTree,frontierSieve,frontierSummary,testFrontier};
 if(typeof document!=='undefined'){
 opt($('mod'),Array.from({length:39},(_,i)=>i+2),5);
 let n=5,mode='both',data,idx=0,timer=null;
@@ -250,13 +292,50 @@ $('ubUseA').onclick=()=>ubCustom('A');$('ubUseB').onclick=()=>ubCustom('B');
 $('ubPlay').onclick=()=>{if(ubTimer!==null){ubStop();ubDraw()}else ubStart()};$('ubStep').onclick=()=>{ubStop();ubSet(ubIndex+1)};$('ubBack').onclick=()=>{ubStop();ubSet(ubIndex-1)};$('ubFinish').onclick=()=>{ubStop();ubSet(ubDepth)};$('ubReset').onclick=()=>{ubStop();ubSet(0)};
 for(const id of ['ubScale','ubFit','ubTrail','ubOverlay'])$(id).onchange=ubDraw;$('ubSpeed').oninput=()=>{if(ubTimer!==null)ubStart()};ubBuild();
 
+
+let frLevels=null,frPrime=null,frTimer=null,frCurrent=null,frHits=[],frDenBounds=null;
+function frInit(){if(frLevels)return;frLevels=frontierTree(16);frPrime=frontierSieve(frLevels[16].at(-1).b)}
+function frStop(){if(frTimer!==null){clearInterval(frTimer);frTimer=null}if($('frPlay'))$('frPlay').textContent=Number($('frDepth').value)===16?'↻ Replay':'▶ Grow'}
+function frBase(canvas){let c=canvas.getContext('2d');c.clearRect(0,0,canvas.width,canvas.height);c.fillStyle='#fff';c.fillRect(0,0,canvas.width,canvas.height);c.font='13px system-ui';c.textBaseline='middle';return c}
+function frLine(c,x,y,u,v,color='#ddd'){c.strokeStyle=color;c.beginPath();c.moveTo(x,y);c.lineTo(u,v);c.stroke()}
+function frPolar(z){let cv=$('frPolar'),c=frBase(cv),L=65,R=930,T=25,B=455,linear=$('frRadial').value==='linear',mark=$('frMark').value,depth=Number($('frDepth').value),rmax=Math.max(2,...frLevels[depth].map(p=>Math.hypot(p.a,p.b))),vmax=linear?rmax:Math.log10(rmax);frHits=[];
+ for(let i=0;i<=5;i++){let x=L+(R-L)*i/5,y=B-(B-T)*i/5;frLine(c,x,T,x,B);frLine(c,L,y,R,y);c.fillStyle='#555';c.textAlign='center';c.fillText((40+35*i/5).toFixed(0)+'°',x,B+18);c.textAlign='right';c.fillText((vmax*i/5).toPrecision(3),L-7,y)}
+ c.textAlign='center';c.fillText('Angle θ = atan2(b,a)',(L+R)/2,490);c.textAlign='left';c.fillText(linear?'Radius √(a²+b²)':'log₁₀ radius',L,12);
+ for(let r of [(1+Math.sqrt(3))/2,Math.sqrt(3),(3+Math.sqrt(3))/2,1+Math.sqrt(3)]){let x=L+(Math.atan(r)*180/Math.PI-40)/35*(R-L);c.setLineDash([5,5]);frLine(c,x,T,x,B,'#888');c.setLineDash([])}
+ for(const p of z.pts){let angle=Math.atan2(p.b,p.a)*180/Math.PI,r=Math.hypot(p.a,p.b),x=L+(angle-40)/35*(R-L),y=B-(linear?r:Math.log10(r))/vmax*(B-T),prime=!!frPrime[p.b],rad=z.pts.length>10000?1.6:z.pts.length>1000?2.2:3.8;frHits.push({x,y,p});
+ if(mark==='prime'){c.strokeStyle=prime?'#111':'#aaa';c.fillStyle=prime?'#111':'#c6c6c6'}else if(mark==='gen'){c.fillStyle='rgb('+[1,2,3].map(()=>Math.round(205-190*p.d/Math.max(1,depth))).join(',')+')';c.strokeStyle=c.fillStyle}else{c.fillStyle=p.w.endsWith('P')?'#fff':'#111';c.strokeStyle='#111'}
+ c.beginPath();if(mark==='op'&&p.w.endsWith('P')){c.moveTo(x,y-rad);c.lineTo(x+rad,y);c.lineTo(x,y+rad);c.lineTo(x-rad,y);c.closePath();c.stroke()}else{c.arc(x,y,rad,0,Math.PI*2);c.fill();if(mark==='prime'&&prime&&rad>=3)c.stroke()}}
+ $('frLegend').textContent=mark==='prime'?'Black: prime b · gray: nonprime b · dashed verticals: limiting band boundaries':mark==='gen'?'Darker: later generation · dashed verticals: limiting band boundaries':'Filled circles: F · hollow diamonds: P · dashed verticals: limiting band boundaries'
+}
+function frBands(depth){let svg=$('frBands'),rows=frontierIntervals(Math.min(depth,9)),L=38,R=623,T=12,B=205,dy=(B-T)/(rows.length||1),x=r=>L+(r-1.3)/1.5*(R-L);svg.replaceChildren();
+ rows.forEach((row,i)=>{let y=T+i*dy;svg.append(s('text',{x:8,y:y+dy*.45,'font-size':11,fill:'#555'},i));for(let [a,b] of row)svg.append(s('rect',{x:x(a),y:y+2,width:Math.max(.25,x(b)-x(a)),height:Math.max(2,dy*.65),fill:'#111'}))});
+ for(let r=1.4;r<2.8;r+=.2)svg.append(s('text',{x:x(r),y:226,'font-size':11,'text-anchor':'middle',fill:'#555'},r.toFixed(1)));
+}
+function frDen(z,limit){let cv=$('frDen'),c=frBase(cv),L=48,R=940,T=15,B=176,filter=$('frFilter').value,peak=1;for(const [b,n] of z.counts)if(b<=limit&&(filter==='all'||frPrime[b]))peak=Math.max(peak,n);let logmax=Math.log1p(peak),x=b=>L+(b-.5)/limit*(R-L);frDenBounds={L,R,limit};frLine(c,L,B,R,B,'#888');
+ for(let b=1;b<=limit;b++){if(filter==='prime'&&!frPrime[b])continue;let n=z.counts.get(b)||0,xx=x(b);c.strokeStyle=n?'#111':'#ccc';c.beginPath();c.moveTo(xx,B);c.lineTo(xx,B-(n?Math.log1p(n)/logmax*(B-T):3));c.stroke();if(frPrime[b]&&limit<=1000){c.strokeStyle=n?'#111':'#888';c.beginPath();c.arc(xx,B+5,1.6,0,Math.PI*2);c.stroke()}}
+ c.fillStyle='#555';c.textAlign='center';for(let i=0;i<=5;i++){let b=Math.max(1,Math.round(limit*i/5));c.fillText(String(b),x(b),198)}c.textAlign='left';c.fillText('Multiplicity · log height · max '+peak,L,8)
+}
+function frDraw(){frInit();let depth=Number($('frDepth').value),limit=Number($('frRange').value),scope=$('frScope').value,z=frontierSummary(frLevels,depth,scope,limit,frPrime);frCurrent=z;$('frVectors').textContent=z.pts.length.toLocaleString();$('frDistinct').textContent=z.counts.size.toLocaleString();$('frPrime').textContent=z.primes.toLocaleString();
+ frPolar(z);frBands(depth);frDen(z,limit);$('frCoverage').textContent='b ≤ '+limit+': '+z.covered+' / '+limit+' integers; '+z.primeCovered+' / '+z.totalPrime+' primes represented. '+(z.complete?'Exhaustive across all future depths (next minimum b = '+z.nextMin+').':'Finite-depth observation only (next minimum b = '+z.nextMin+').');
+ $('frInfo').textContent='Select a point for exact coordinates, primality of b, radius, angle and word.';$('frDenInfo').textContent='Select a denominator to inspect its representations.';$('frBack').disabled=depth===0;$('frStep').disabled=depth===16;$('frPlay').textContent=frTimer!==null?'Ⅱ Pause':depth===16?'↻ Replay':'▶ Grow';
+}
+function frSet(d){$('frDepth').value=Math.max(0,Math.min(16,d));frDraw()}
+function frStart(){frStop();if(Number($('frDepth').value)===16)frSet(0);frTimer=setInterval(()=>{let d=Number($('frDepth').value);if(d>=15){frStop();frSet(16)}else frSet(d+1)},650);$('frPlay').textContent='Ⅱ Pause'}
+function frClick(canvas,e){let b=canvas.getBoundingClientRect();return [(e.clientX-b.left)*canvas.width/b.width,(e.clientY-b.top)*canvas.height/b.height]}
+$('frPolar').onclick=e=>{let [x,y]=frClick($('frPolar'),e),best=null,dist=Infinity;for(const q of frHits){let d=(q.x-x)**2+(q.y-y)**2;if(d<dist){dist=d;best=q.p}}if(best&&dist<300){let {a,b,w,d}=best;$('frInfo').textContent='('+a+', '+b+') · '+(w||'identity')+' · depth '+d+'\nb is '+(frPrime[b]?'prime':b===1?'1 (neither prime nor composite)':'composite')+' · gcd = 1\nRadius '+Math.hypot(a,b).toPrecision(8)+' · angle '+(Math.atan2(b,a)*180/Math.PI).toFixed(6)+'° · slope '+(b/a).toFixed(8)}};
+$('frDen').onclick=e=>{let [x]=frClick($('frDen'),e),{L,R,limit}=frDenBounds,b=Math.max(1,Math.min(limit,1+Math.floor((x-L)/(R-L)*limit))),matches=frCurrent.pts.filter(p=>p.b===b);$('frDenInfo').textContent='b = '+b+' · '+(frPrime[b]?'prime':b===1?'neither prime nor composite':'composite')+' · '+matches.length+' representations in view\n'+matches.slice(0,24).map(p=>'('+p.a+', '+p.b+') : '+(p.w||'identity')).join('\n')+(matches.length>24?'\n… '+(matches.length-24)+' more':'')};
+opt($('frDepth'),Array.from({length:17},(_,i)=>i),10);opt($('frRange'),[100,250,500,1000,2000,5000,10000],1000);
+$('frPlay').onclick=()=>{if(frTimer!==null)frStop();else frStart()};$('frBack').onclick=()=>{frStop();frSet(Number($('frDepth').value)-1)};$('frStep').onclick=()=>{frStop();frSet(Number($('frDepth').value)+1)};$('frReset').onclick=()=>{frStop();frSet(0)};
+for(const id of ['frDepth','frScope','frRadial','frMark','frRange','frFilter'])$(id).onchange=()=>{frStop();frDraw()};
+
 const pages=['substitutions','numbers','rationals','prime','unbounded'];
 function showPage(){
  const requested=location.hash.slice(1),page=pages.includes(requested)?requested:requested==='primes'?'prime':'unbounded';
  if(page!=='prime'){stop();render();compStop();compDraw()}
  if(page!=='substitutions')stopSub();
- if(page!=='unbounded'){ubStop();ubDraw()}
+ if(page!=='unbounded'){ubStop();ubDraw();frStop()}
  for(const p of pages)$(p).hidden=p!==page;
+ if(page==='unbounded'&&!frCurrent)frDraw();
  for(const a of document.querySelectorAll('nav a[data-page]')){if(a.dataset.page===page)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}
 }
 for(const a of document.querySelectorAll('nav a[data-page]'))a.addEventListener('click',e=>{e.preventDefault();if(location.hash!==a.hash)history.pushState(null,'',a.hash);showPage();window.scrollTo(0,0)});
