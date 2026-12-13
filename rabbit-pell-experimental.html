@@ -36,6 +36,8 @@
 <div class="row"><label>Second word / central symbol <input id="algOther" value="P" maxlength="120" spellcheck="false"></label><label>Operation <select id="algOp"><option value="join">Concatenate w·v</option><option value="reverse">Reverse w</option><option value="even">Even reflection w·rev(w)</option><option value="oddF">Odd reflection w·F·rev(w)</option><option value="oddP">Odd reflection w·P·rev(w)</option><option value="repeat">Repeat w·w</option><option value="left">Boundary rewrite at left</option><option value="right">Boundary rewrite at right</option><option value="sub">Coefficient substitution F→v, P→w</option></select></label><button id="algCompose">Compose</button></div><p id="algComposeInfo" class="notice detail"></p>
 <h3>6 · Recursive block substitution</h3><p>Maintain two coefficient words U,V and apply the standard concatenation recurrence (U,V) → (V,VᵏU), with k=1 or 2. This is a substitution on blocks, distinct from changing a single coefficient. Matrices compose exactly in parallel with the growing words; their determinants remain ±1.</p>
 <div class="row"><label>U <input id="algU" value="F" maxlength="120" spellcheck="false"></label><label>V <input id="algV" value="P" maxlength="120" spellcheck="false"></label><button id="algPairReset">Set pair</button><button id="algPairF">Rabbit refinement</button><button id="algPairP">Pell refinement</button><button id="algPairUse">Inspect V above</button></div><div id="algPair" class="eq detail"></div>
+<h3>7 · Compose even reflections as norms</h3><p>For each word w, take A=K(w), B=K(w without its last coefficient). The even mirror has norm A²+B². Complex multiplication and conjugation compose two norms into two representations of the same integer. A proper gcd of their cross-products certifies a factor.</p>
+<div class="row"><label>First half <input id="algNormU" value="P" maxlength="60" spellcheck="false"></label><label>Second half <input id="algNormV" value="PF" maxlength="60" spellcheck="false"></label><button id="algNormRun">Compose norms</button></div><div id="algNormInfo" class="eq detail"></div>
 <div class="eq"><strong>Composition law</strong><code>M(uv)=M(v)M(u); P=F+E₂₂</code><p>For a chosen set of coefficient sites S, the mixed derivative is the product of the continuants of the intervening blocks. Expanding in these derivatives gives every substitution result exactly. Divisibility certificates are preserved only where their hypotheses hold; the existence of an unclassified value is not a primality certificate.</p></div>
 </section>
 <section class="panel lab-page" id="recurrence" hidden>
@@ -271,7 +273,7 @@ function algCube(w,sites){
 function algCertificates(w){
  const n=algK(w),out=[];
  function add(kind,message){out.push({kind,message})}
- let rev=algReverse(w);if(w===rev&&w.length%2===1){let h=w.slice(0,w.length>>1),A=algK(h),B=h?algK(h.slice(0,-1)):0n,c=w[w.length>>1]==='F'?1n:2n,Q=c*A+2n*B;add('Odd reflection',n+' = '+A+' × '+Q+(A>1n&&Q>1n?' · proper factorization':' · trivial factor allowed'))}
+ let rev=algReverse(w);if(w===rev&&w.length%2===1){let h=w.slice(0,w.length>>1),A=algK(h),B=h?algK(h.slice(0,-1)):0n,c=w[w.length>>1]==='F'?1n:2n,Q=c*A+2n*B;add('Odd reflection',n+' = '+A+' × '+Q+(A>1n&&Q>1n?' · proper factorization':' · trivial factor allowed'));if(c===2n)add('Central Pell',n+' = '+(2n*A)+' × '+(A+B)+(A+B>1n?' · proper factorization':' · trivial factor allowed'))}
  if(w===rev&&w.length%2===0){let h=w.slice(0,w.length/2),A=algK(h),B=algK(h.slice(0,-1));add('Even reflection',n+' = '+A+'² + '+B+'²; gcd = '+algGcd(A,B))}
  for(let i=1;i<w.length-1;i++){let A=algK(w.slice(0,i)),C=algK(w.slice(i+1)),g=algGcd(A,C);if(g>1n&&g<n)add('Shared block factor','site '+(i+1)+': '+g+' divides '+A+' and '+C+'; '+n+' = '+g+' × '+n/g)}
  if(w.startsWith('FF'))add('Left boundary','FF → P: '+('P'+w.slice(2)));else if(w.startsWith('P'))add('Left boundary','P → FF: '+('FF'+w.slice(1)));
@@ -292,13 +294,14 @@ function algComposeWord(w,v,op){
  algValidate(t);return {w:t,proof}
 }
 function algPairStep(u,v,k){algValidate(u);algValidate(v);if(k!==1&&k!==2)throw Error('Use 1 or 2');let w=v.repeat(k)+u;algValidate(w);let V=algMat(v),U=algMat(u),pred=algMul(U,k===1?V:algMul(V,V));return {u:v,v:w,pred}}
+function algNorm(u,v){algValidate(u);algValidate(v);let U=algMat(u),V=algMat(v),a=U[3],b=U[1],c=V[3],d=V[1],N1=a*a+b*b,N2=c*c+d*d,N=N1*N2,x=a*c-b*d,y=a*d+b*c,z=a*c+b*d,t=a*d-b*c,g1=algGcd(N,x*t-y*z),g2=algGcd(N,x*t+y*z);return {a,b,c,d,N1,N2,N,x,y,z,t,g1,g2}}
 function testAlgebra(){let checks=0,check=x=>{if(!x)throw Error('Algebra check '+checks);checks++},eq=(a,b)=>a.every((x,i)=>x===b[i]);
- const sample=algCube('PFFFFF',[3,5]);check(sample.vertices.map(x=>x.value).join(',')==='21,31,34,49');check(sample.terms.map(x=>x.coef).join(',')==='21,10,13,5');check(sample.g===1n&&sample.diagonal===7n);
+ const norm=algNorm('P','PF');check(norm.N===65n&&norm.x===4n&&norm.y===7n&&norm.z===8n&&norm.t===1n);check(norm.g1===13n&&norm.g2===5n);check(algK('FFPP')===12n);const sample=algCube('PFFFFF',[3,5]);check(sample.vertices.map(x=>x.value).join(',')==='21,31,34,49');check(sample.terms.map(x=>x.coef).join(',')==='21,10,13,5');check(sample.g===1n&&sample.diagonal===7n);
  for(let len=1;len<=8;len++)for(let i=0;i<1<<len;i++){let w=i.toString(2).padStart(len,'0').replaceAll('0','F').replaceAll('1','P'),m=algMat(w);check(m[0]*m[3]-m[1]*m[2]===(len%2?-1n:1n));let a=0n,b=1n;for(let c of w)[a,b]=[b,a+(c==='F'?1n:2n)*b];check(b===m[3]);check(eq(algMat(algReverse(w)),[m[0],m[2],m[1],m[3]]));for(let j=0;j<=len;j++)check(eq(m,algMul(algMat(w.slice(j)),algMat(w.slice(0,j)))));let sites=Array.from({length:len},(_,j)=>j).filter(j=>j%2===0),z=algCube(w,sites);for(const x of z.vertices)check(x.value===algK(x.w));check(z.g===z.vertices.reduce((a,x)=>algGcd(a,x.value),0n));let A=m[3],B=m[1];check(algK(w+algReverse(w))===A*A+B*B);for(let c of ['F','P'])check(algK(w+c+algReverse(w))===A*((c==='F'?1n:2n)*A+2n*B));check(algK('FF'+w)===algK('P'+w));check(algK(w+'FF')===algK(w+'P'));for(let k of [1,2]){let p=algPairStep(w,'FP',k);check(eq(algMat(p.v),p.pred))}}
  return checks
 }
 
-if(typeof module!=='undefined')module.exports={modularOrbit,treeLevels,test,substitutionLevels,testSubstitutions,wordMatrix,fixedOrbit,testCompositions,ubHistory,testUnbounded,frontierTree,frontierSieve,frontierSummary,testFrontier,bridgeProjection,bridgePath,testBridge,recurrenceData,reverseCollisions,testRecurrence,algMat,algK,algCube,algCertificates,algComposeWord,algPairStep,testAlgebra};
+if(typeof module!=='undefined')module.exports={modularOrbit,treeLevels,test,substitutionLevels,testSubstitutions,wordMatrix,fixedOrbit,testCompositions,ubHistory,testUnbounded,frontierTree,frontierSieve,frontierSummary,testFrontier,bridgeProjection,bridgePath,testBridge,recurrenceData,reverseCollisions,testRecurrence,algMat,algK,algCube,algCertificates,algComposeWord,algPairStep,algNorm,testAlgebra};
 if(typeof document!=='undefined'){
 opt($('mod'),Array.from({length:39},(_,i)=>i+2),5);
 let n=5,mode='both',data,idx=0,timer=null;
@@ -545,11 +548,13 @@ function algDraw(){
 }
 function algPairDraw(){let {u,v}=algPairState,U=algMat(u),V=algMat(v);$('algU').value=u;$('algV').value=v;algText('algPair','U = '+u+'\nK(U) = '+U[3]+'; M(U) = ['+U.join(', ')+']\nV = '+v+'\nK(V) = '+V[3]+'; M(V) = ['+V.join(', ')+']')}
 function algPairAdvance(k){algGuard(()=>{let p=algPairStep(algPairState.u,algPairState.v,k);algPairState={u:p.u,v:p.v};algPairDraw()})}
-$('algLoad').onclick=()=>algGuard(()=>{let p=$('algPreset').value;let preset={'49':['PFFFFF',[3,5]],'4':['FPF',[]],'65':['FPFFFFPF',[]],'12':['FFPPP',[]],'121':['PFFFPPP',[]]}[p];algSet(...preset);algText('algComposeInfo','')});
+$('algLoad').onclick=()=>algGuard(()=>{let p=$('algPreset').value;let preset={'49':['PFFFFF',[3,5]],'4':['FPF',[]],'65':['FPFFFFPF',[]],'12':['FFPP',[]],'121':['PFFFPPP',[]]}[p];algSet(...preset);algText('algComposeInfo','')});
 $('algApply').onclick=()=>algGuard(()=>algSet(algRead('algWord')));$('algClear').onclick=()=>{algMarked=[];algDraw()};$('algCommit').onclick=()=>algGuard(()=>algSet(algCube(algBase,algMarked).vertices.at(-1).w));$('algUndo').onclick=()=>{let p=algUndoStack.pop();if(p)algSet(p.w,p.sites,false)};
 $('algCompose').onclick=()=>algGuard(()=>{let p=algComposeWord(algBase,algRead('algOther'),$('algOp').value);algSet(p.w);algText('algComposeInfo',p.proof+'; result K = '+algK(p.w))});
 $('algPairReset').onclick=()=>algGuard(()=>{let u=algRead('algU'),v=algRead('algV');algValidate(u);algValidate(v);algPairState={u,v};algPairDraw()});$('algPairF').onclick=()=>algPairAdvance(1);$('algPairP').onclick=()=>algPairAdvance(2);$('algPairUse').onclick=()=>algGuard(()=>algSet(algPairState.v));
 
+function algNormDraw(){let q=algNorm(algRead('algNormU'),algRead('algNormV'));algText('algNormInfo','('+q.a+'² + '+q.b+'²) × ('+q.c+'² + '+q.d+'²) = '+q.N1+' × '+q.N2+' = '+q.N+' = ('+q.x+')² + ('+q.y+')² = ('+q.z+')² + ('+q.t+')². Cross-product gcds: '+q.g1+', '+q.g2+'. '+([q.g1,q.g2].some(g=>g>1n&&g<q.N)?'Proper factor certificate.':'No proper factor from these cross-products.'))}
+$('algNormRun').onclick=()=>algGuard(algNormDraw);
 const pages=['substitutions','numbers','rationals','prime','unbounded','bridge','recurrence','algebra'];
 function showPage(){
  const requested=location.hash.slice(1),page=pages.includes(requested)?requested:requested==='primes'?'prime':requested==='frontier'?'unbounded':'unbounded';
@@ -560,7 +565,7 @@ function showPage(){
  if(page==='unbounded'&&!frCurrent)frDraw();
  if(page==='bridge'&&!brData)brBuild();else if(page!=='bridge')brStop();
  if(page==='recurrence'){if(!rcData)rcBuild();if(!rvData)rvBuild()}else rcStop();
- if(page==='algebra'&&!algReady){algDraw();algPairDraw()}
+ if(page==='algebra'&&!algReady){algDraw();algPairDraw();algNormDraw()}
  for(const a of document.querySelectorAll('nav a[data-page]')){if(a.dataset.page===page)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}
 }
 for(const a of document.querySelectorAll('nav a[data-page]'))a.addEventListener('click',e=>{e.preventDefault();if(location.hash!==a.hash)history.pushState(null,'',a.hash);showPage();window.scrollTo(0,0)});
