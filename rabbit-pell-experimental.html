@@ -15,9 +15,29 @@
 .bridge-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.bridge-grid>div{min-width:0}#bridge canvas{display:block;width:100%;height:auto}#brGrid{cursor:crosshair}#bridge input[type=number]{width:80px;border:1px solid var(--line);border-radius:6px;padding:6px;background:white}#brWitness,#brAxisInfo{white-space:pre-wrap;overflow-wrap:anywhere}#brDen{margin:10px 0}@media(max-width:650px){.bridge-grid{grid-template-columns:1fr}}
 
 #recurrence canvas{display:block;width:100%;height:auto}#rcWitness,#rvWitness{white-space:pre-wrap;overflow-wrap:anywhere}#rcIndex{width:min(340px,55vw)}#rvChart{cursor:crosshair}#rcRows td{overflow-wrap:anywhere}#rcRows tr.selected{background:#e5e5e5}
+
+#algebra input[type=text],#algebra input:not([type]){border:1px solid var(--line);border-radius:6px;padding:7px;max-width:220px;background:white}#algebra .alg-sites button{padding:5px 8px;min-width:38px;font-family:ui-monospace,monospace}#algebra .alg-sites button[aria-pressed=true]{background:#111;color:#fff}#algebra .alg-sites small{display:block;font-size:10px;color:inherit}#algebra .alg-table{overflow:auto;max-height:320px;background:white;border:1px solid var(--line);border-radius:6px;margin:10px 0 20px}#algebra table{border-collapse:collapse;width:100%;font-size:13px;text-align:left}#algebra td,#algebra th{padding:6px 10px;border-bottom:1px solid #ddd;vertical-align:top;overflow-wrap:anywhere}#algebra th{position:sticky;top:0;background:#eee}#algebra td:nth-child(2){font-family:ui-monospace,monospace}#algPolynomial{max-height:180px;overflow:auto}#algPair{white-space:pre-wrap}#algebra .stats{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))}#algebra .stat strong{overflow-wrap:anywhere;font-size:18px}
 </style></head><body>
-<header><div class="eyebrow">Cycles · Tessera / Arithmetic experiments · Experimental copy · v1.7-dev</div><h1>Rabbit &amp; Pell<br>Arithmetic Laboratory</h1><p class="muted">Two substitution systems, two reversible integer transformations, and seven interactive views of the arithmetic they generate.</p><nav aria-label="Laboratory pages"><a href="./rabbit-pell.html">← Stable laboratory</a><a data-page="substitutions" href="#substitutions">0 · Substitution sequences</a><a data-page="numbers" href="#numbers">1 · Rabbit–Pell</a><a data-page="rationals" href="#rationals">2 · Unique rational</a><a data-page="prime" href="#prime">3 · Primes</a><a data-page="unbounded" href="#unbounded">4 · Unbounded transport</a><a data-page="bridge" href="#bridge">5 · Prime bridge</a><a data-page="recurrence" href="#recurrence">6 · Recurrence</a></nav></header>
+<header><div class="eyebrow">Cycles · Tessera / Arithmetic experiments · Experimental copy · v1.8-dev</div><h1>Rabbit &amp; Pell<br>Arithmetic Laboratory</h1><p class="muted">Two substitution systems, two reversible integer transformations, and eight interactive views of the arithmetic they generate.</p><nav aria-label="Laboratory pages"><a href="./rabbit-pell.html">← Stable laboratory</a><a data-page="substitutions" href="#substitutions">0 · Substitution sequences</a><a data-page="numbers" href="#numbers">1 · Rabbit–Pell</a><a data-page="rationals" href="#rationals">2 · Unique rational</a><a data-page="prime" href="#prime">3 · Primes</a><a data-page="unbounded" href="#unbounded">4 · Unbounded transport</a><a data-page="bridge" href="#bridge">5 · Prime bridge</a><a data-page="recurrence" href="#recurrence">6 · Recurrence</a><a data-page="algebra" href="#algebra">7 · Substitution algebra</a></nav></header>
 <main>
+<section class="panel lab-page" id="algebra" hidden>
+<div class="eyebrow">7 / Exact symbolic arithmetic · small-number laboratory</div><h2>Arithmetic substitution algebra</h2>
+<p>Build coefficient words over F = 1 and P = 2. A word carries a unimodular integer matrix, not just its terminal continuant. Concatenation, reflection, repetition and coefficient substitution act on this same object. All arithmetic below is exact BigInt; no primality oracle is used to derive the certificates.</p>
+<div class="row"><label>Example <select id="algPreset"><option value="49">49 · cooperating substitutions</option><option value="4">4 · odd reflection</option><option value="65">65 · even reflection</option><option value="12">12 · shared block factor</option><option value="121">121 · prime-square exception</option></select></label><button id="algLoad">Load example</button></div>
+<div class="row"><label>Coefficient word <input id="algWord" value="PFFFFF" maxlength="120" spellcheck="false"></label><button id="algApply" class="primary">Apply</button><button id="algClear">Clear marked sites</button><button id="algCommit">Apply marked flips</button><button id="algUndo">Undo word edit</button></div>
+<p id="algError" role="status" class="muted"></p>
+<h3>1 · Mark sites to change F ↔ P</h3><div id="algSites" class="row alg-sites"></div><p class="muted">Click up to eight sites. Each marked coefficient is a binary variable xᵢ ∈ {0,1}; its change is +1 for F → P and −1 for P → F. The unmarked symbols remain fixed.</p>
+<div id="algStats" class="stats"></div><div id="algMatrix" class="eq detail"></div>
+<h3>2 · Exact interaction expansion</h3><div id="algPolynomial" class="eq detail"></div>
+<div id="algCubeInfo" class="eq"></div><div class="alg-table"><table><thead><tr><th>Subset of sites</th><th>Signed coefficient</th><th>Unmarked blocks</th></tr></thead><tbody id="algTerms"></tbody></table></div>
+<h3>3 · Every substitution outcome</h3><p class="muted">The expansion predicts every vertex without reconstructing its word matrix. Select a vertex to make it the next base word. The common divisor of the coefficients is exactly the common divisor of all vertices.</p><div class="alg-table"><table><thead><tr><th>Flips</th><th>Word</th><th>Exact value</th><th>Load</th></tr></thead><tbody id="algVertices"></tbody></table></div>
+<h3>4 · Structural certificates</h3><div id="algCert" class="eq detail"></div>
+<h3>5 · Compose operations on a word</h3>
+<div class="row"><label>Second word / central symbol <input id="algOther" value="P" maxlength="120" spellcheck="false"></label><label>Operation <select id="algOp"><option value="join">Concatenate w·v</option><option value="reverse">Reverse w</option><option value="even">Even reflection w·rev(w)</option><option value="oddF">Odd reflection w·F·rev(w)</option><option value="oddP">Odd reflection w·P·rev(w)</option><option value="repeat">Repeat w·w</option><option value="left">Boundary rewrite at left</option><option value="right">Boundary rewrite at right</option><option value="sub">Coefficient substitution F→v, P→w</option></select></label><button id="algCompose">Compose</button></div><p id="algComposeInfo" class="notice detail"></p>
+<h3>6 · Recursive block substitution</h3><p>Maintain two coefficient words U,V and apply the standard concatenation recurrence (U,V) → (V,VᵏU), with k=1 or 2. This is a substitution on blocks, distinct from changing a single coefficient. Matrices compose exactly in parallel with the growing words; their determinants remain ±1.</p>
+<div class="row"><label>U <input id="algU" value="F" maxlength="120" spellcheck="false"></label><label>V <input id="algV" value="P" maxlength="120" spellcheck="false"></label><button id="algPairReset">Set pair</button><button id="algPairF">Rabbit refinement</button><button id="algPairP">Pell refinement</button><button id="algPairUse">Inspect V above</button></div><div id="algPair" class="eq detail"></div>
+<div class="eq"><strong>Composition law</strong><code>M(uv)=M(v)M(u); P=F+E₂₂</code><p>For a chosen set of coefficient sites S, the mixed derivative is the product of the continuants of the intervening blocks. Expanding in these derivatives gives every substitution result exactly. Divisibility certificates are preserved only where their hypotheses hold; the existence of an unclassified value is not a primality certificate.</p></div>
+</section>
 <section class="panel lab-page" id="recurrence" hidden>
 <div class="eyebrow">6 / Experimental · relations and arithmetic generation</div><h2>Recurrence laboratory</h2>
 <p>Every non-discovery edge creates a relation between two histories. Trace the actual breadth-first traversal rooted at (1,0), lift its collisions to ℤ² and recover the displacement gcd. The graph retains both labeled edges even if they connect the same points.</p>
@@ -234,7 +254,51 @@ function testRecurrence(){let checks=0,check=x=>{if(!x)throw Error('Recurrence c
  for(let depth=1;depth<=9;depth++)for(let scope of ['last','all']){let z=reverseCollisions(depth,scope);check(z.pairs===z.pts*(z.pts-1)/2);check(z.collisions===z.rows.reduce((s,r)=>s+r.count,0));for(let row of z.rows){check(row.g===gcd(Math.abs(row.dx),Math.abs(row.dy)));for(let n of rcDivisors(row.g))check(row.a.a%n===row.b.a%n&&row.a.b%n===row.b.b%n)}}
  let z=recurrenceData(23);check(z.revisits.length===529&&z.strict===527&&z.exact===255);return checks}
 
-if(typeof module!=='undefined')module.exports={modularOrbit,treeLevels,test,substitutionLevels,testSubstitutions,wordMatrix,fixedOrbit,testCompositions,ubHistory,testUnbounded,frontierTree,frontierSieve,frontierSummary,testFrontier,bridgeProjection,bridgePath,testBridge,recurrenceData,reverseCollisions,testRecurrence};
+
+function algValidate(w,empty=false){if(typeof w!=='string'||w.length>120||(!empty&&!w.length)||!/^[FP]*$/.test(w))throw Error('Use '+(empty?'0':'1')+'–120 coefficient letters F or P.');return w}
+function algMul(a,b){return [a[0]*b[0]+a[1]*b[2],a[0]*b[1]+a[1]*b[3],a[2]*b[0]+a[3]*b[2],a[2]*b[1]+a[3]*b[3]]}
+function algMat(w){algValidate(w,true);let m=[1n,0n,0n,1n];for(const c of w)m=algMul(compositionLetters[c],m);return m}
+function algK(w){return algMat(w)[3]}
+function algReverse(w){return [...w].reverse().join('')}
+function algGcd(a,b){return ubGcd(a,b)}
+function algCube(w,sites){
+ algValidate(w);sites=[...sites].sort((a,b)=>a-b);if(sites.length>8||new Set(sites).size!==sites.length||sites.some(i=>!Number.isInteger(i)||i<0||i>=w.length))throw Error('Choose at most eight distinct sites.');
+ let size=1<<sites.length,terms=[],vertices=[],g=0n;
+ for(let mask=0;mask<size;mask++){let blocks=[],last=0,sign=1n,chosen=[];for(let j=0;j<sites.length;j++)if(mask>>j&1){let i=sites[j];blocks.push(w.slice(last,i));last=i+1;chosen.push(i+1);if(w[i]==='P')sign=-sign}blocks.push(w.slice(last));let coef=blocks.reduce((p,b)=>p*algK(b),sign);terms.push({mask,chosen,blocks,coef});g=algGcd(g,coef)}
+ for(let mask=0;mask<size;mask++){let value=0n;for(let sub=mask;;sub=(sub-1)&mask){value+=terms[sub].coef;if(!sub)break}let chars=[...w];for(let j=0;j<sites.length;j++)if(mask>>j&1)chars[sites[j]]=chars[sites[j]]==='F'?'P':'F';vertices.push({mask,w:chars.join(''),value})}
+ return {sites,terms,vertices,g,diagonal:algGcd(vertices[0].value,vertices.at(-1).value)}
+}
+function algCertificates(w){
+ const n=algK(w),out=[];
+ function add(kind,message){out.push({kind,message})}
+ let rev=algReverse(w);if(w===rev&&w.length%2===1){let h=w.slice(0,w.length>>1),A=algK(h),B=h?algK(h.slice(0,-1)):0n,c=w[w.length>>1]==='F'?1n:2n,Q=c*A+2n*B;add('Odd reflection',n+' = '+A+' × '+Q+(A>1n&&Q>1n?' · proper factorization':' · trivial factor allowed'))}
+ if(w===rev&&w.length%2===0){let h=w.slice(0,w.length/2),A=algK(h),B=algK(h.slice(0,-1));add('Even reflection',n+' = '+A+'² + '+B+'²; gcd = '+algGcd(A,B))}
+ for(let i=1;i<w.length-1;i++){let A=algK(w.slice(0,i)),C=algK(w.slice(i+1)),g=algGcd(A,C);if(g>1n&&g<n)add('Shared block factor','site '+(i+1)+': '+g+' divides '+A+' and '+C+'; '+n+' = '+g+' × '+n/g)}
+ if(w.startsWith('FF'))add('Left boundary','FF → P: '+('P'+w.slice(2)));else if(w.startsWith('P'))add('Left boundary','P → FF: '+('FF'+w.slice(1)));
+ if(w.endsWith('FF'))add('Right boundary','FF → P: '+(w.slice(0,-2)+'P'));else if(w.endsWith('P'))add('Right boundary','P → FF: '+(w.slice(0,-1)+'FF'));
+ add('Reversal',rev+' has the same continuant '+n);
+ return out
+}
+function algComposeWord(w,v,op){
+ algValidate(w);let t,proof='',m=algMat(w);
+ if(op==='join'){algValidate(v);t=w+v;proof='M(v)M(w) = M(w·v)'}
+ else if(op==='reverse'){t=algReverse(w);proof='M(rev(w)) = M(w)ᵀ'}
+ else if(op==='even'){t=w+algReverse(w);proof='K = '+m[3]+'² + '+m[1]+'²'}
+ else if(op==='oddF'||op==='oddP'){let c=op==='oddF'?'F':'P',k=c==='F'?1n:2n;t=w+c+algReverse(w);proof='K = '+m[3]+' × '+(k*m[3]+2n*m[1])}
+ else if(op==='repeat'){t=w+w;proof='M(w²)=M(w)²'}
+ else if(op==='left'||op==='right'){if(op==='left'){if(w.startsWith('FF'))t='P'+w.slice(2);else if(w.startsWith('P'))t='FF'+w.slice(1)}else{if(w.endsWith('FF'))t=w.slice(0,-2)+'P';else if(w.endsWith('P'))t=w.slice(0,-1)+'FF'}if(!t)throw Error('This boundary has neither FF nor P.');proof='Terminal continuant is conserved; the full matrix need not be.'}
+ else if(op==='sub'){algValidate(v);t=[...w].map(c=>c==='F'?v:w).join('');proof='Block morphism applied simultaneously to original symbols, not recursively to replacements.'}
+ else throw Error('Unknown operation');
+ algValidate(t);return {w:t,proof}
+}
+function algPairStep(u,v,k){algValidate(u);algValidate(v);if(k!==1&&k!==2)throw Error('Use 1 or 2');let w=v.repeat(k)+u;algValidate(w);let V=algMat(v),U=algMat(u),pred=algMul(U,k===1?V:algMul(V,V));return {u:v,v:w,pred}}
+function testAlgebra(){let checks=0,check=x=>{if(!x)throw Error('Algebra check '+checks);checks++},eq=(a,b)=>a.every((x,i)=>x===b[i]);
+ const sample=algCube('PFFFFF',[3,5]);check(sample.vertices.map(x=>x.value).join(',')==='21,31,34,49');check(sample.terms.map(x=>x.coef).join(',')==='21,10,13,5');check(sample.g===1n&&sample.diagonal===7n);
+ for(let len=1;len<=8;len++)for(let i=0;i<1<<len;i++){let w=i.toString(2).padStart(len,'0').replaceAll('0','F').replaceAll('1','P'),m=algMat(w);check(m[0]*m[3]-m[1]*m[2]===(len%2?-1n:1n));let a=0n,b=1n;for(let c of w)[a,b]=[b,a+(c==='F'?1n:2n)*b];check(b===m[3]);check(eq(algMat(algReverse(w)),[m[0],m[2],m[1],m[3]]));for(let j=0;j<=len;j++)check(eq(m,algMul(algMat(w.slice(j)),algMat(w.slice(0,j)))));let sites=Array.from({length:len},(_,j)=>j).filter(j=>j%2===0),z=algCube(w,sites);for(const x of z.vertices)check(x.value===algK(x.w));check(z.g===z.vertices.reduce((a,x)=>algGcd(a,x.value),0n));let A=m[3],B=m[1];check(algK(w+algReverse(w))===A*A+B*B);for(let c of ['F','P'])check(algK(w+c+algReverse(w))===A*((c==='F'?1n:2n)*A+2n*B));check(algK('FF'+w)===algK('P'+w));check(algK(w+'FF')===algK(w+'P'));for(let k of [1,2]){let p=algPairStep(w,'FP',k);check(eq(algMat(p.v),p.pred))}}
+ return checks
+}
+
+if(typeof module!=='undefined')module.exports={modularOrbit,treeLevels,test,substitutionLevels,testSubstitutions,wordMatrix,fixedOrbit,testCompositions,ubHistory,testUnbounded,frontierTree,frontierSieve,frontierSummary,testFrontier,bridgeProjection,bridgePath,testBridge,recurrenceData,reverseCollisions,testRecurrence,algMat,algK,algCube,algCertificates,algComposeWord,algPairStep,testAlgebra};
 if(typeof document!=='undefined'){
 opt($('mod'),Array.from({length:39},(_,i)=>i+2),5);
 let n=5,mode='both',data,idx=0,timer=null;
@@ -459,7 +523,34 @@ opt($('rvDepth'),Array.from({length:9},(_,i)=>i+1),7);$('rvRun').onclick=rvBuild
 $('rvOpen').onclick=()=>{let g=Number($('rvSelect').value);if(g>=2&&g<=64){$('rcN').value=g;rcBuild();$('rcGraph').scrollIntoView?.({block:'center'})}};
 $('rvChart').onclick=e=>{if(!rvShown.length)return;let [x]=frClick($('rvChart'),e),max=Math.max(2,...rvData.rows.map(r=>r.g)),g=1+(x-48)/892*(max-1),row=rvShown.reduce((a,b)=>Math.abs(a.g-g)<=Math.abs(b.g-g)?a:b);$('rvSelect').value=row.g;rvWitness()};
 
-const pages=['substitutions','numbers','rationals','prime','unbounded','bridge','recurrence'];
+
+let algBase='PFFFFF',algMarked=[3,5],algUndoStack=[],algPairState={u:'F',v:'P'},algReady=false;
+function algEl(tag,text){let el=document.createElement(tag);if(text!==undefined)el.textContent=text;return el}
+function algText(id,text){$(id).textContent=text}
+function algRead(id){return $(id).value.trim().toUpperCase()}
+function algError(e){algText('algError',e?e.message:'')}
+function algGuard(fn){try{fn();algError(null)}catch(e){algError(e)}}
+function algSet(w,sites=[],save=true){algValidate(w);if(save)algUndoStack.push({w:algBase,sites:[...algMarked]});algBase=w;algMarked=sites; $('algWord').value=w;algDraw()}
+function algDraw(){
+ algReady=true;let z=algCube(algBase,algMarked),m=algMat(algBase),last=z.vertices.at(-1),sitebox=$('algSites');sitebox.replaceChildren();
+ [...algBase].forEach((c,i)=>{let b=algEl('button',c);b.append(algEl('small',String(i+1)));b.setAttribute('aria-pressed',String(algMarked.includes(i)));b.setAttribute('aria-label','Toggle site '+(i+1)+' '+c);b.onclick=()=>algGuard(()=>{if(algMarked.includes(i))algMarked=algMarked.filter(j=>j!==i);else{if(algMarked.length===8)throw Error('At most eight marked sites.');algMarked=[...algMarked,i].sort((a,b)=>a-b)}algDraw()});sitebox.append(b)});
+ let stats=$('algStats');stats.replaceChildren();for(const [label,val] of [['Base K',z.vertices[0].value],['All marked flips',last.value],['Common divisor of entire cube',z.g],['Common divisor of base & all-flipped',z.diagonal]]){let d=algEl('div');d.className='stat';d.append(algEl('small',label),algEl('strong',String(val)));stats.append(d)}
+ algText('algMatrix','M(w) = [['+m[0]+', '+m[1]+'], ['+m[2]+', '+m[3]+']] · det = '+(m[0]*m[3]-m[1]*m[2])+' · K(w) = bottom-right entry');
+ let expr=z.terms.map((t,i)=>{let abs=t.coef<0n?-t.coef:t.coef;return (i?(t.coef<0n?' − ':' + '):'')+abs+(t.chosen.length?'·'+t.chosen.map(j=>'x'+j).join('·'):'')}).join('');algText('algPolynomial','K(x) = '+expr);
+ algText('algCubeInfo','All '+z.vertices.length+' outcomes are divisible by '+z.g+'. The two opposite vertices share divisor '+z.diagonal+'. A divisor of every coefficient is conserved under arbitrary marked flips; a larger opposite-vertex divisor can arise through coordinated flips without being conserved at intermediate vertices.');
+ let body=$('algTerms');body.replaceChildren();for(const t of z.terms){let tr=algEl('tr');for(const value of [t.chosen.join(', ')||'constant',String(t.coef),t.blocks.map(x=>x||'∅').join(' | ')])tr.append(algEl('td',value));body.append(tr)}
+ body=$('algVertices');body.replaceChildren();for(const v of z.vertices){let tr=algEl('tr');for(const value of [z.sites.filter((_,j)=>v.mask>>j&1).map(i=>i+1).join(', ')||'none',v.w,String(v.value)])tr.append(algEl('td',value));let td=algEl('td'),b=algEl('button','Inspect');b.onclick=()=>algSet(v.w);td.append(b);tr.append(td);body.append(tr)}
+ let cert=$('algCert');cert.replaceChildren();for(const c of algCertificates(algBase)){let p=algEl('p');p.append(algEl('strong',c.kind+': '),document.createTextNode(c.message));cert.append(p)}
+ $('algUndo').disabled=!algUndoStack.length;$('algCommit').disabled=!algMarked.length;
+}
+function algPairDraw(){let {u,v}=algPairState,U=algMat(u),V=algMat(v);$('algU').value=u;$('algV').value=v;algText('algPair','U = '+u+'\nK(U) = '+U[3]+'; M(U) = ['+U.join(', ')+']\nV = '+v+'\nK(V) = '+V[3]+'; M(V) = ['+V.join(', ')+']')}
+function algPairAdvance(k){algGuard(()=>{let p=algPairStep(algPairState.u,algPairState.v,k);algPairState={u:p.u,v:p.v};algPairDraw()})}
+$('algLoad').onclick=()=>algGuard(()=>{let p=$('algPreset').value;let preset={'49':['PFFFFF',[3,5]],'4':['FPF',[]],'65':['FPFFFFPF',[]],'12':['FFPPP',[]],'121':['PFFFPPP',[]]}[p];algSet(...preset);algText('algComposeInfo','')});
+$('algApply').onclick=()=>algGuard(()=>algSet(algRead('algWord')));$('algClear').onclick=()=>{algMarked=[];algDraw()};$('algCommit').onclick=()=>algGuard(()=>algSet(algCube(algBase,algMarked).vertices.at(-1).w));$('algUndo').onclick=()=>{let p=algUndoStack.pop();if(p)algSet(p.w,p.sites,false)};
+$('algCompose').onclick=()=>algGuard(()=>{let p=algComposeWord(algBase,algRead('algOther'),$('algOp').value);algSet(p.w);algText('algComposeInfo',p.proof+'; result K = '+algK(p.w))});
+$('algPairReset').onclick=()=>algGuard(()=>{let u=algRead('algU'),v=algRead('algV');algValidate(u);algValidate(v);algPairState={u,v};algPairDraw()});$('algPairF').onclick=()=>algPairAdvance(1);$('algPairP').onclick=()=>algPairAdvance(2);$('algPairUse').onclick=()=>algGuard(()=>algSet(algPairState.v));
+
+const pages=['substitutions','numbers','rationals','prime','unbounded','bridge','recurrence','algebra'];
 function showPage(){
  const requested=location.hash.slice(1),page=pages.includes(requested)?requested:requested==='primes'?'prime':requested==='frontier'?'unbounded':'unbounded';
  if(page!=='prime'){stop();render();compStop();compDraw()}
@@ -469,6 +560,7 @@ function showPage(){
  if(page==='unbounded'&&!frCurrent)frDraw();
  if(page==='bridge'&&!brData)brBuild();else if(page!=='bridge')brStop();
  if(page==='recurrence'){if(!rcData)rcBuild();if(!rvData)rvBuild()}else rcStop();
+ if(page==='algebra'&&!algReady){algDraw();algPairDraw()}
  for(const a of document.querySelectorAll('nav a[data-page]')){if(a.dataset.page===page)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current')}
 }
 for(const a of document.querySelectorAll('nav a[data-page]'))a.addEventListener('click',e=>{e.preventDefault();if(location.hash!==a.hash)history.pushState(null,'',a.hash);showPage();window.scrollTo(0,0)});
