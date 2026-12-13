@@ -24,7 +24,7 @@
 <div class="eyebrow">9 / Tessera · From binary sequences to reversible maps</div><h2>Reversible sequence maps</h2><p>Grow an ordered binary word, watch the count vector evolve, then use the word as a phase-addressed control tape for integer and modular maps. <a href="./rabbit-pell-sequence-maps.html">Open standalone lab</a>.</p><iframe id="sequenceMapFrame" title="Reversible sequence maps" src="./rabbit-pell-sequence-maps.html" loading="lazy" style="display:block;width:100%;height:1800px;border:0;border-radius:9px"></iframe>
 </section>
 <section class="panel lab-page" id="clocks" hidden>
-<div class="eyebrow">8 / Tessera · Independent constructions · 2026-12-13</div><h2>Word clocks and the forward square</h2><p>Native clock emergence, reflected exclusion words, recursive forward horizons, residue-square obstructions and compression. <a href="./rabbit-pell-word-clocks.html">Open the standalone lab</a>.</p><iframe id="wordClockFrame" title="Rabbit–Pell word clocks and forward square" src="./rabbit-pell-word-clocks.html" loading="lazy" style="display:block;width:100%;height:1500px;border:0;border-radius:9px"></iframe>
+<div class="eyebrow">8 / Tessera · Independent constructions · 2026-12-13</div><h2>Word clocks and the forward square</h2><p>Native clock emergence, reflected exclusion words, recursive forward horizons, residue-square obstructions and compression. <a href="./rabbit-pell-word-clocks.html">Open the standalone lab</a>.</p><iframe id="wordClockFrame" title="Rabbit–Pell word clocks and forward square" src="./rabbit-pell-word-clocks.html?v=20261213-crt" loading="lazy" style="display:block;width:100%;height:1500px;border:0;border-radius:9px"></iframe>
 </section>
 <section class="panel lab-page" id="algebra" hidden>
 <div class="eyebrow">7 / Exact symbolic arithmetic · small-number laboratory</div><h2>Arithmetic substitution algebra</h2>
@@ -574,7 +574,7 @@ function showPage(){
  if(page!=='substitutions')stopSub();
  if(page!=='unbounded'){ubStop();ubDraw();frStop()}
  for(const p of pages)$(p).hidden=p!==page;
- if(page==='clocks')requestAnimationFrame(sizeClockFrame);
+ if(page==='clocks')requestAnimationFrame(sizeClockFrame);else wordClockFrame.contentWindow?.postMessage('pause-word-clocks',location.origin);
  if(page==='sequence-maps')requestAnimationFrame(sizeSequenceFrame);else sequenceMapFrame.contentWindow?.postMessage('pause-sequence-maps',location.origin);
  if(page==='unbounded'&&!frCurrent)frDraw();
  if(page==='bridge'&&!brData)brBuild();else if(page!=='bridge')brStop();
